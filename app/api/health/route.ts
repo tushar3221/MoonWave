@@ -1,0 +1,30 @@
+import { NextResponse } from "next/server";
+import clientPromise from "@/lib/mongodb";
+
+export const runtime = "nodejs";
+
+export async function GET() {
+  try {
+    const client = await clientPromise;
+
+    await client.db().command({ ping: 1 });
+
+    return NextResponse.json({
+      success: true,
+      application: "MoonWave",
+      database: "connected",
+      message: "MoonWave backend is operational.",
+    });
+  } catch (error) {
+    console.error("MoonWave health check failed:", error);
+
+    return NextResponse.json(
+      {
+        success: false,
+        application: "MoonWave",
+        database: "disconnected",
+      },
+      { status: 503 }
+    );
+  }
+}

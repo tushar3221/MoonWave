@@ -1,0 +1,694 @@
+@import "tailwindcss";
+
+/* ==========================================================
+   MOONWAVE — GLOBAL DESIGN FOUNDATION
+   ========================================================== */
+
+:root {
+  color-scheme: dark;
+
+  --mw-bg: #030305;
+  --mw-bg-elevated: #07070b;
+
+  --mw-surface: rgba(255, 255, 255, 0.045);
+  --mw-surface-strong: rgba(255, 255, 255, 0.07);
+  --mw-surface-hover: rgba(255, 255, 255, 0.085);
+
+  --mw-border: rgba(255, 255, 255, 0.085);
+  --mw-border-strong: rgba(255, 255, 255, 0.14);
+
+  --mw-text: #fafafa;
+  --mw-text-secondary: rgba(250, 250, 250, 0.68);
+  --mw-text-muted: rgba(250, 250, 250, 0.42);
+
+  --mw-violet: #8b5cf6;
+  --mw-violet-bright: #a855f7;
+  --mw-fuchsia: #d946ef;
+  --mw-cyan: #06b6d4;
+
+  --mw-success: #34d399;
+
+  --mw-radius-sm: 12px;
+  --mw-radius-md: 18px;
+  --mw-radius-lg: 24px;
+  --mw-radius-xl: 32px;
+  --mw-radius-full: 999px;
+
+  --mw-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* ==========================================================
+   RESET / BASE
+   ========================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--mw-bg);
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+
+  background:
+    radial-gradient(
+      circle at 72% -8%,
+      rgba(124, 58, 237, 0.13),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 20% 100%,
+      rgba(168, 85, 247, 0.055),
+      transparent 28%
+    ),
+    var(--mw-bg);
+
+  color: var(--mw-text);
+  font-family: Arial, Helvetica, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* ==========================================================
+   ACCESSIBILITY
+   ========================================================== */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid rgba(168, 85, 247, 0.85);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: rgba(139, 92, 246, 0.35);
+  color: #fff;
+}
+
+/* ==========================================================
+   GLOBAL SCROLLBAR
+   ========================================================== */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.018);
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  border: 2px solid rgba(3, 3, 5, 0.85);
+  background: rgba(139, 92, 246, 0.32);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.52);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(139, 92, 246, 0.35) transparent;
+}
+
+/* ==========================================================
+   HOME — ACTIVE GLOBAL SHELL
+   ========================================================== */
+
+.app-shell {
+  background:
+    radial-gradient(
+      ellipse 70% 55% at 67% 2%,
+      #24113d 0%,
+      #090914 43%,
+      #050607 75%
+    );
+}
+
+/* ==========================================================
+   MOONWAVE ROUTE FRAME
+   ========================================================== */
+
+.mw-page-shell {
+  position: relative;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 74% -12%, rgba(109, 40, 217, 0.12), transparent 28%),
+    linear-gradient(145deg, #05060b 0%, #030305 55%, #05050a 100%);
+  color: var(--mw-text);
+}
+
+.mw-sidebar {
+  display: none;
+  width: 306px;
+  flex-shrink: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.055);
+}
+
+.mw-page-scroll {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 1024px) {
+  .mw-sidebar {
+    display: block;
+  }
+}
+
+/* ==========================================================
+   MOONWAVE GLASS SYSTEM
+   ========================================================== */
+
+.mw-glass {
+  border: 1px solid var(--mw-border);
+
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.065),
+    rgba(255, 255, 255, 0.025)
+  );
+
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.07),
+    0 24px 80px rgba(0, 0, 0, 0.35);
+
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+}
+
+.mw-glow {
+  box-shadow:
+    0 0 0 1px rgba(168, 85, 247, 0.14),
+    0 0 36px rgba(139, 92, 246, 0.16),
+    0 18px 60px rgba(0, 0, 0, 0.35);
+}
+
+.mw-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(168, 85, 247, 0.35) transparent;
+}
+
+.mw-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.mw-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.mw-scrollbar::-webkit-scrollbar-thumb {
+  border: 0;
+  border-radius: 999px;
+  background: rgba(168, 85, 247, 0.32);
+}
+
+.mw-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(168, 85, 247, 0.52);
+}
+
+/* ==========================================================
+   MOONWAVE AURORA ENGINE
+   ========================================================== */
+
+.aurora {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(180px);
+  opacity: 0.28;
+  will-change: transform;
+  transform: translateZ(0);
+
+  animation: auroraFloat 22s ease-in-out infinite;
+}
+
+.aurora-1 {
+  width: 900px;
+  height: 900px;
+  left: -250px;
+  top: -250px;
+}
+
+.aurora-2 {
+  width: 1000px;
+  height: 1000px;
+  right: -260px;
+  bottom: -260px;
+  animation-duration: 28s;
+}
+
+.light-sweep {
+  position: absolute;
+  inset: -20% 0;
+  pointer-events: none;
+  filter: blur(80px);
+  will-change: transform, opacity;
+}
+
+@keyframes auroraFloat {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  25% {
+    transform: translate(80px, -40px) scale(1.1);
+  }
+
+  50% {
+    transform: translate(-50px, 70px) scale(1.18);
+  }
+
+  75% {
+    transform: translate(40px, -20px) scale(1.08);
+  }
+
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+/* ==========================================================
+   CINEMATIC BACKGROUND LAYERS
+   ========================================================== */
+
+.spotlight {
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.noise-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0.02;
+  pointer-events: none;
+
+  background-image:
+    radial-gradient(
+      circle at 1px 1px,
+      #fff 1px,
+      transparent 0
+    );
+
+  background-size: 22px 22px;
+}
+
+.overlay-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.08),
+      transparent 25%,
+      transparent 75%,
+      rgba(0, 0, 0, 0.35)
+    );
+}
+
+.vignette-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      circle,
+      transparent 45%,
+      rgba(0, 0, 0, 0.55) 100%
+    );
+}
+
+/* ==========================================================
+   LIBRARY SCROLL SYSTEM
+   ========================================================== */
+
+.library-scroll {
+  scrollbar-width: thin;
+  scrollbar-color:
+    rgba(139, 92, 246, 0.55)
+    rgba(255, 255, 255, 0.035);
+
+  scrollbar-gutter: stable;
+}
+
+.library-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.library-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.library-scroll::-webkit-scrollbar-thumb {
+  border: 2px solid rgba(6, 7, 11, 0.9);
+
+  background: linear-gradient(
+    180deg,
+    rgba(167, 139, 250, 0.72),
+    rgba(124, 58, 237, 0.52)
+  );
+
+  border-radius: 999px;
+}
+
+.library-scroll::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(196, 181, 253, 0.9),
+    rgba(139, 92, 246, 0.75)
+  );
+}
+
+/* ==========================================================
+   REDUCED MOTION
+   ========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+
+/* =========================================
+   MOONWAVE 2060 — RESPONSIVE HOME SYSTEM
+   ========================================= */
+
+.mw-dynamic-hero {
+  min-height: 280px;
+  isolation: isolate;
+}
+
+.home-content {
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.home-content > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.home-content img {
+  max-width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .mw-dynamic-hero {
+    min-height: 340px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .home-content {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .mw-dynamic-hero {
+    min-height: 300px;
+    border-radius: 19px;
+  }
+
+  .home-content {
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-bottom: 190px;
+  }
+
+  .home-content h2 {
+    font-size: 19px;
+  }
+
+  .home-content section {
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mw-dynamic-hero,
+  .mw-dynamic-hero * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+
+/* ============================================
+   MOONWAVE 2060 — LOCKED HOME DESIGN SYSTEM
+   ============================================ */
+
+.mw-home-hero,
+.mw-home-explore,
+.mw-home-quick,
+.mw-home-listen,
+.mw-home-releases {
+  width: 100%;
+  min-width: 0;
+}
+
+.mw-home-hero {
+  margin-bottom: 0;
+}
+
+.mw-home-hero .mw-dynamic-hero {
+  min-height: 270px;
+  height: 270px;
+  border-radius: 22px;
+}
+
+.mw-home-explore > * {
+  min-width: 0;
+}
+
+.mw-home-quick,
+.mw-home-listen,
+.mw-home-releases {
+  overflow: hidden;
+}
+
+.mw-home-quick > *,
+.mw-home-listen > *,
+.mw-home-releases > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.mw-home-quick img,
+.mw-home-listen img,
+.mw-home-releases img {
+  object-fit: cover;
+}
+
+.mw-home-quick [class*="overflow-x-auto"],
+.mw-home-listen [class*="overflow-x-auto"],
+.mw-home-releases [class*="overflow-x-auto"] {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.mw-home-quick [class*="overflow-x-auto"]::-webkit-scrollbar,
+.mw-home-listen [class*="overflow-x-auto"]::-webkit-scrollbar,
+.mw-home-releases [class*="overflow-x-auto"]::-webkit-scrollbar {
+  display: none;
+}
+
+.mw-home-quick h2,
+.mw-home-listen h2,
+.mw-home-releases h2 {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.mw-home-quick [class*="w-[154px]"] {
+  width: 142px;
+}
+
+.mw-home-explore {
+  overflow: hidden;
+}
+
+.mw-home-explore > section,
+.mw-home-explore > div {
+  min-width: 0;
+}
+
+.home-content {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.home-content > div {
+  min-width: 0;
+}
+
+@media (min-width: 1280px) {
+  .mw-home-hero .mw-dynamic-hero {
+    min-height: 270px;
+    height: 270px;
+  }
+
+  .mw-home-quick [class*="gap-3"] {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 1279px) {
+  .mw-home-hero .mw-dynamic-hero {
+    min-height: 260px;
+    height: auto;
+  }
+}
+
+@media (max-width: 1023px) {
+  .mw-home-hero .mw-dynamic-hero {
+    min-height: 250px;
+  }
+
+  .home-content {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .mw-home-hero .mw-dynamic-hero {
+    min-height: 270px;
+    height: auto;
+    border-radius: 17px;
+  }
+
+  .mw-home-hero .mw-dynamic-hero > div:first-of-type {
+    opacity: 0.8;
+  }
+
+  .mw-home-quick,
+  .mw-home-listen,
+  .mw-home-releases {
+    margin-top: 4px;
+  }
+
+  .mw-home-quick [class*="w-[142px]"] {
+    width: 138px;
+  }
+
+  .home-content {
+    padding-left: 11px;
+    padding-right: 11px;
+    padding-bottom: 170px;
+  }
+}
+
+
+
+/* MOONWAVE HOME — HERO CLIPPING FIX */
+.mw-home-hero {
+  position: relative;
+  height: auto !important;
+  min-height: 390px !important;
+  margin-bottom: 18px !important;
+  overflow: visible !important;
+}
+
+.mw-home-hero > * {
+  height: 390px !important;
+  min-height: 390px !important;
+  max-height: none !important;
+}
+
+.mw-home-hero > * > * {
+  min-height: 390px;
+}
+
+.mw-home-explore {
+  position: relative;
+  margin-top: 18px !important;
+  clear: both;
+}
+
+@media (max-width: 1023px) {
+  .mw-home-hero,
+  .mw-home-hero > *,
+  .mw-home-hero > * > * {
+    min-height: 420px !important;
+    height: auto !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .mw-home-hero,
+  .mw-home-hero > *,
+  .mw-home-hero > * > * {
+    min-height: 460px !important;
+    height: auto !important;
+  }
+}
+
+/* MoonWave Expanded Player — responsive two-column stage */
+.expanded-player-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1024px) {
+  .expanded-player-stage {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+}
