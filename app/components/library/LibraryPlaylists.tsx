@@ -56,7 +56,7 @@ export default function LibraryPlaylists() {
               <h2 className="text-3xl font-black tracking-[-0.04em] text-white sm:text-4xl">
                 Playlists
               </h2>
-              <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-semibold text-white/50">
+              <span className="rounded-full bg-white/[0.04] px-3 py-1 text-xs font-semibold text-white/50">
                 {playlists.length}
               </span>
             </div>
@@ -68,7 +68,7 @@ export default function LibraryPlaylists() {
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex h-11 items-center gap-2 rounded-full border border-violet-300/25 bg-violet-500/15 px-5 text-sm font-semibold text-violet-100 transition hover:border-violet-300/50 hover:bg-violet-500/25"
+            className="inline-flex h-11 items-center gap-2 rounded-full border-violet-300/25 bg-violet-500/15 px-5 text-sm font-semibold text-violet-100 transition hover:border-violet-300/50 hover:bg-violet-500/25"
           >
             <Plus size={17} />
             Create playlist
@@ -79,9 +79,9 @@ export default function LibraryPlaylists() {
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="group flex min-h-[210px] flex-col items-center justify-center rounded-[24px] border border-dashed border-violet-300/25 bg-gradient-to-br from-violet-500/[0.12] to-fuchsia-500/[0.04] p-5 text-center transition hover:border-violet-300/50 hover:from-violet-500/20"
+            className="group flex min-h-[210px] flex-col items-center justify-center rounded-[24px] border-dashed border-violet-300/25 bg-gradient-to-br from-violet-500/[0.12] to-fuchsia-500/[0.04] p-5 text-center transition hover:border-violet-300/50 hover:from-violet-500/20"
           >
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-violet-300/20 bg-violet-400/15 text-violet-200 transition group-hover:scale-110">
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl border-violet-300/20 bg-violet-400/15 text-violet-200 transition group-hover:scale-110">
               <Plus size={27} />
             </span>
             <span className="mt-4 text-sm font-bold text-white">
@@ -113,7 +113,7 @@ export default function LibraryPlaylists() {
                   sizes="(max-width: 640px) 45vw, 220px"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/10" />
-                <span className="absolute right-3 top-3 rounded-full border border-white/15 bg-black/40 px-2.5 py-1 text-[10px] text-white/80 backdrop-blur-md">
+                <span className="absolute right-3 top-3 rounded-full bg-black/40 px-2.5 py-1 text-[10px] text-white/80 backdrop-blur-md">
                   {playlist.songs.length} tracks
                 </span>
                 <span className="absolute bottom-3 left-3 right-3 truncate text-base font-bold text-white">
@@ -132,7 +132,7 @@ export default function LibraryPlaylists() {
 
         {selectedPlaylist && (
           <div
-            className="relative overflow-hidden rounded-[28px] border border-white/10"
+            className="relative overflow-hidden rounded-[28px]"
             style={{
               boxShadow: `0 0 80px ${selectedPlaylist.theme.primary}16`,
             }}
@@ -189,7 +189,7 @@ export default function LibraryPlaylists() {
         )}
 
         {selectedPlaylist && (
-          <div className="rounded-[24px] border border-white/[0.08] bg-white/[0.025] p-5 sm:p-6">
+          <div className="rounded-[24px] border-white/[0.08] bg-white/[0.025] p-5 sm:p-6">
             <div className="mb-5 flex items-center justify-between">
               <div>
                 <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-violet-300/60">

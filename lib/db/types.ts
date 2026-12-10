@@ -4,6 +4,7 @@ import type { Song } from "../../app/types/song";
 import type { Album } from "../../app/types/album";
 import type { Artist } from "../../app/types/artist";
 import type { Playlist } from "../../app/types/playlist";
+import type { Lyrics } from "../../app/types/lyrics";
 
 // USER ACCOUNTS
 export type UserDocument = Document & {
@@ -70,6 +71,13 @@ export type ListeningHistoryDocument = Document & {
   completed: boolean;
 };
 
+// LYRICS
+export type LyricsDocument = Document &
+  Omit<Lyrics, "createdAt" | "updatedAt"> & {
+    createdAt: Date;
+    updatedAt: Date;
+  };
+
 // AUDIO EXPERIENCES
 export type AudioExperienceDocument = Document & {
   songId: string;
@@ -94,4 +102,18 @@ export type AudioExperienceDocument = Document & {
   };
   createdAt: Date;
   updatedAt: Date;
+};
+// RATE LIMITING
+export type RateLimitDocument = Document & {
+  _id: string;
+  count: number;
+  expiresAt: Date;
+  createdAt: Date;
+};
+// AUTHENTICATION SESSIONS
+export type SessionDocument = Document & {
+  _id: string;
+  userId: string;
+  expiresAt: Date;
+  createdAt: Date;
 };

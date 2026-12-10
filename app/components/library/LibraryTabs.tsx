@@ -52,7 +52,7 @@ export default function LibraryTabs({
     <section className="relative">
       <div className="pointer-events-none absolute -inset-x-10 -top-10 h-24 bg-violet-500/[0.035] blur-3xl" />
 
-      <div className="relative flex w-full overflow-x-auto rounded-[22px] border border-white/[0.07] bg-white/[0.025] p-1.5 shadow-[0_20px_70px_rgba(0,0,0,0.22)] backdrop-blur-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="relative flex w-full overflow-x-auto rounded-[22px] border-white/[0.07] bg-white/[0.025] p-1.5 shadow-[0_20px_70px_rgba(0,0,0,0.22)] backdrop-blur-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {tabs.map((tab) => {
           const selected = activeTab === tab.label;
           const Icon = tab.icon;
@@ -72,7 +72,7 @@ export default function LibraryTabs({
                     stiffness: 420,
                     damping: 32,
                   }}
-                  className="absolute inset-0 rounded-[16px] border border-violet-400/20 bg-gradient-to-r from-violet-500/20 via-fuchsia-500/10 to-cyan-500/10 shadow-[0_12px_35px_rgba(124,58,237,0.14)]"
+                  className="absolute inset-0 rounded-[16px] border-violet-400/20 bg-gradient-to-r from-violet-500/20 via-fuchsia-500/10 to-cyan-500/10 shadow-[0_12px_35px_rgba(124,58,237,0.14)]"
                 />
               )}
 

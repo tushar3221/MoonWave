@@ -10,9 +10,9 @@ import {
   Play,
 } from "lucide-react";
 
-import { songs } from "@/app/data/songs";
 import type { Song } from "@/app/types/song";
-import { usePlayer } from "@/app/context/AudioProvider";
+import { useCatalogue } from "@/app/context/CatalogueProvider";
+import { useLibrary } from "@/app/context/LibraryProvider";
 
 interface Props {
   onSelectSong: (song: Song) => void;
@@ -21,10 +21,11 @@ interface Props {
 export default function DownloadsSection({
   onSelectSong,
 }: Props) {
+  const { songs } = useCatalogue();
   const {
     downloadedSongs,
     toggleDownload,
-  } = usePlayer();
+  } = useLibrary();
 
   const downloaded = songs.filter((song) =>
     downloadedSongs.includes(song.id)
@@ -53,7 +54,7 @@ export default function DownloadsSection({
 
       {/* Empty State */}
       {downloaded.length === 0 && (
-        <div className="flex min-h-56 flex-col items-center justify-center rounded-[28px] border border-white/10 bg-white/5 p-8 text-center backdrop-blur-2xl">
+        <div className="flex min-h-56 flex-col items-center justify-center rounded-[28px] bg-white/5 p-8 text-center backdrop-blur-2xl">
           <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10">
             <Download
               size={28}
@@ -82,7 +83,7 @@ export default function DownloadsSection({
                 y: -6,
                 scale: 1.02,
               }}
-              className="group relative overflow-hidden rounded-[28px] border border-white/10 bg-white/5 p-6 shadow-[0_25px_80px_rgba(0,0,0,0.35)] backdrop-blur-2xl"
+              className="group relative overflow-hidden rounded-[28px] bg-white/5 p-6 shadow-[0_25px_80px_rgba(0,0,0,0.35)] backdrop-blur-2xl"
             >
               <div className="flex items-start justify-between gap-4">
                 {/* Song Information */}
@@ -168,7 +169,7 @@ export default function DownloadsSection({
 
                 <button
                   type="button"
-                  onClick={() => toggleDownload(song)}
+                  onClick={() => toggleDownload(song.id)}
                   className="text-xs font-semibold text-zinc-500 transition hover:text-red-400"
                 >
                   Remove

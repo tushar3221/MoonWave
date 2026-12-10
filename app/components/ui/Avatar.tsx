@@ -13,7 +13,7 @@ export default function Avatar({
       alt="Avatar"
       width={48}
       height={48}
-      className="rounded-full border-2 border-red-500 object-cover"
+      className="rounded-full border-red-500 object-cover"
     />
   );
 }

@@ -14,6 +14,7 @@ import {
 import { songs } from "@/app/data/songs";
 import { artists } from "@/app/data/artists";
 import { usePlayer } from "@/app/context/AudioProvider";
+import { useLibrary } from "@/app/context/LibraryProvider";
 
 export default function PopularSongs() {
   const {
@@ -21,11 +22,14 @@ export default function PopularSongs() {
     isPlaying,
     playSong,
     togglePlay,
-    toggleLike,
-    toggleDownload,
-    likedSongs,
-    downloadedSongs,
   } = usePlayer();
+
+  const {
+    library: likedSongs,
+    downloadedSongs,
+    toggleFavorite,
+    toggleDownload,
+  } = useLibrary();
 
   const artist = artists[0];
 
@@ -161,7 +165,7 @@ export default function PopularSongs() {
 
                   <button
                     type="button"
-                    onClick={() => toggleLike(song)}
+                    onClick={() => toggleFavorite(song.id)}
                     aria-label={
                       liked
                         ? `Unlike ${song.title}`
@@ -185,7 +189,7 @@ export default function PopularSongs() {
 
                   <button
                     type="button"
-                    onClick={() => toggleDownload(song)}
+                    onClick={() => toggleDownload(song.id)}
                     aria-label={
                       downloaded
                         ? `Remove ${song.title} from downloads`

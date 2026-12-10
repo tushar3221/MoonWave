@@ -27,15 +27,7 @@ export default function QueueButton({
       aria-label="Open queue"
       aria-pressed={active}
       title="Queue"
-      className="
-        relative flex h-10 w-10
-        shrink-0 items-center justify-center
-        rounded-full border
-        transition-all duration-300
-        focus:outline-none
-        focus-visible:ring-2
-        focus-visible:ring-white/30
-      "
+      className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all duration-300 focus:outline-none"
       style={{
         borderColor: active
           ? `${primary}55`

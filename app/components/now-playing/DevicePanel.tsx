@@ -74,7 +74,7 @@ export default function DevicePanel() {
             whileTap={{
               scale: 0.98,
             }}
-            className="rounded-[30px] border border-white/10 bg-white/5 p-6 backdrop-blur-3xl shadow-[0_25px_80px_rgba(0,0,0,.35)]"
+            className="rounded-[30px] bg-white/5 p-6 backdrop-blur-3xl shadow-[0_25px_80px_rgba(0,0,0,.35)]"
           >
             <div
               className={`flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br ${card.color}`}

@@ -7,7 +7,6 @@ export const colors = {
   surfaceStrong: "rgba(255,255,255,0.07)",
 
   glass: "rgba(255,255,255,0.05)",
-  border: "rgba(255,255,255,0.085)",
   borderStrong: "rgba(255,255,255,0.14)",
 
   text: "#FAFAFA",

@@ -1,3 +1,4 @@
+
 import clientPromise from "../mongodb";
 
 import type {
@@ -9,6 +10,9 @@ import type {
   UserLibraryDocument,
   ListeningHistoryDocument,
   AudioExperienceDocument,
+  LyricsDocument,
+  RateLimitDocument,
+  SessionDocument,
 } from "./types";
 
 export async function getCollections() {
@@ -28,5 +32,8 @@ export async function getCollections() {
     audioExperiences: db.collection<AudioExperienceDocument>(
       "audioExperiences"
     ),
+    lyrics: db.collection<LyricsDocument>("lyrics"),
+    rateLimits: db.collection<RateLimitDocument>("rateLimits"),
+    sessions: db.collection<SessionDocument>("sessions"),
   };
 }

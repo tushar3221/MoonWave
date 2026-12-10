@@ -25,21 +25,7 @@ export default function Volume() {
         onClick={toggleMute}
         aria-label={muted ? "Unmute" : "Mute"}
         title={muted ? "Unmute" : "Mute"}
-        className="
-          flex h-10 w-10 shrink-0
-          items-center justify-center
-          rounded-full border
-          border-white/[0.08]
-          bg-white/[0.035]
-          text-zinc-400
-          transition-all duration-300
-          hover:border-white/[0.16]
-          hover:bg-white/[0.07]
-          hover:text-white
-          focus:outline-none
-          focus-visible:ring-2
-          focus-visible:ring-white/30
-        "
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-white/[0.08] bg-white/[0.035] text-zinc-400 transition-all duration-300 hover:border-white/[0.16] hover:bg-white/[0.07] hover:text-white focus:outline-none"
         style={
           muted
             ? {
@@ -66,14 +52,7 @@ export default function Volume() {
             setVolume(Number(e.target.value) / 100)
           }
           aria-label="Volume"
-          className="
-            h-1 w-20
-            cursor-pointer
-            appearance-none
-            rounded-full
-            bg-white/[0.10]
-            accent-white
-          "
+          className="h-1 w-20 cursor-pointer appearance-none rounded-full bg-white/[0.10] accent-white"
           style={{
             accentColor: currentSong.theme.primary,
           }}

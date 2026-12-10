@@ -13,7 +13,7 @@ export default function AlbumTabs() {
   return (
     <nav
       aria-label="Album sections"
-      className="flex w-fit max-w-full flex-wrap items-center gap-1 rounded-full border border-violet-300/20 bg-[#0c0917]/90 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,.3)] backdrop-blur-xl"
+      className="flex w-fit max-w-full flex-wrap items-center gap-1 rounded-full border-violet-300/20 bg-[#0c0917]/90 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,.3)] backdrop-blur-xl"
     >
       {tabs.map(({ label, href, icon: Icon }, index) => (
         <a

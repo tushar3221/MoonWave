@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   Play,
@@ -12,6 +13,7 @@ import {
 import { albums } from "@/app/data/albums";
 import { songs } from "@/app/data/songs";
 import { usePlayer } from "@/app/context/AudioProvider";
+import { useLibrary } from "@/app/context/LibraryProvider";
 
 export default function TrackList() {
   const {
@@ -19,11 +21,14 @@ export default function TrackList() {
     isPlaying,
     playSong,
     togglePlay,
-    toggleLike,
-    toggleDownload,
-    likedSongs,
-    downloadedSongs,
   } = usePlayer();
+
+  const {
+    library: likedSongs,
+    downloadedSongs,
+    toggleFavorite,
+    toggleDownload,
+  } = useLibrary();
 
   const album = albums[0];
 
@@ -50,7 +55,7 @@ export default function TrackList() {
         <span className="text-right">Actions</span>
       </div>
 
-      <div className="overflow-hidden rounded-[23px] border border-violet-300/25 bg-[#0b0814]/90 p-2 shadow-[0_18px_55px_rgba(0,0,0,.28)] backdrop-blur-xl">
+      <div className="overflow-hidden rounded-[23px] border-violet-300/25 bg-[#0b0814]/90 p-2 shadow-[0_18px_55px_rgba(0,0,0,.28)] backdrop-blur-xl">
         {albumSongs.map((song, index) => {
           const active = currentSong?.id === song.id;
           const playing = active && isPlaying;
@@ -94,12 +99,8 @@ export default function TrackList() {
                 onClick={handlePlay}
                 className="flex min-w-0 items-center gap-2.5 text-left"
               >
-                <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-white/15">
-                  <img
-                    src={song.image}
-                    alt=""
-                    className="h-full w-full object-cover"
-                  />
+                <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg">
+                  <Image src={song.image} alt={song.title} fill unoptimized sizes="40px" className="object-cover" />
                 </div>
 
                 <div className="min-w-0">
@@ -133,7 +134,7 @@ export default function TrackList() {
               <div className="flex items-center justify-end gap-0">
                 <button
                   type="button"
-                  onClick={() => toggleLike(song)}
+                  onClick={() => toggleFavorite(song.id)}
                   aria-label={liked ? `Unlike ${song.title}` : `Like ${song.title}`}
                   className={`flex h-8 w-8 items-center justify-center rounded-full transition ${
                     liked ? "text-fuchsia-300" : "text-white/40 hover:text-white"
@@ -144,7 +145,7 @@ export default function TrackList() {
 
                 <button
                   type="button"
-                  onClick={() => toggleDownload(song)}
+                  onClick={() => toggleDownload(song.id)}
                   aria-label={
                     downloaded
                       ? `Remove ${song.title} from downloads`

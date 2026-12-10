@@ -1,3 +1,4 @@
+
 import { getCollections } from "./collections";
 
 export async function ensureDatabaseIndexes() {
@@ -63,13 +64,38 @@ export async function ensureDatabaseIndexes() {
       { name: "history_song_recent" }
     ),
 
+    collections.lyrics.createIndex(
+      { id: 1 },
+      { unique: true, name: "lyrics_id_unique" }
+    ),
+    collections.lyrics.createIndex(
+      { songId: 1, audioExperienceId: 1, language: 1, status: 1 },
+      { name: "lyrics_song_experience_language_status" }
+    ),
+
     collections.audioExperiences.createIndex(
       { songId: 1, type: 1 },
       { name: "experiences_song_type" }
     ),
+
     collections.audioExperiences.createIndex(
       { songId: 1, status: 1 },
       { name: "experiences_song_status" }
+    ),
+
+    collections.rateLimits.createIndex(
+      { expiresAt: 1 },
+      {
+        expireAfterSeconds: 0,
+        name: "rate_limits_expiry",
+      }
+    ),
+    collections.sessions.createIndex(
+      { expiresAt: 1 },
+      {
+        expireAfterSeconds: 0,
+        name: "sessions_expiry",
+      }
     ),
   ]);
 

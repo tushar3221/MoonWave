@@ -12,14 +12,32 @@ export async function GET() {
       .sort({ title: 1 })
       .toArray();
 
+    const data = results.map((song) => ({
+      id: song.id,
+      title: song.title,
+      artist: song.artist,
+      album: song.album,
+      image: song.image,
+      audio: song.audio,
+      duration: song.duration,
+      durationLabel: song.durationLabel,
+      year: song.year,
+      genre: song.genre,
+      streams: song.streams,
+      plays: song.plays,
+      explicit: song.explicit,
+      featured: song.featured,
+      lyrics: song.lyrics,
+      theme: song.theme,
+    }));
+
     return NextResponse.json({
       success: true,
-      count: results.length,
-      data: results,
+      count: data.length,
+      data,
     });
   } catch (error) {
     console.error("Songs API error:", error);
-
     return NextResponse.json(
       { success: false, message: "Unable to retrieve songs." },
       { status: 500 }

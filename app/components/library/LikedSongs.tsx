@@ -10,8 +10,8 @@ import {
 } from "lucide-react";
 
 import type { Song } from "@/app/types/song";
-import { songs } from "@/app/data/songs";
-import { usePlayer } from "@/app/context/AudioProvider";
+import { useCatalogue } from "@/app/context/CatalogueProvider";
+import { useLibrary } from "@/app/context/LibraryProvider";
 
 interface Props {
   onSelectSong: (song: Song) => void;
@@ -20,13 +20,11 @@ interface Props {
 export default function LikedSongs({
   onSelectSong,
 }: Props) {
-  const {
-    likedSongs,
-    toggleLike,
-  } = usePlayer();
+  const { songs } = useCatalogue();
+  const { library, removeFavorite } = useLibrary();
 
   const liked = songs.filter((song) =>
-    likedSongs.includes(song.id)
+    library.includes(song.id)
   );
 
   return (
@@ -75,20 +73,7 @@ export default function LikedSongs({
             opacity: 1,
             y: 0,
           }}
-          className="
-            flex
-            min-h-55
-            flex-col
-            items-center
-            justify-center
-            rounded-[28px]
-            border
-            border-white/10
-            bg-white/5
-            px-6
-            text-center
-            backdrop-blur-2xl
-          "
+          className="flex min-h-55 flex-col items-center justify-center rounded-[28px] bg-white/5 px-6 text-center backdrop-blur-2xl"
         >
           <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-red-500/10">
             <Heart
@@ -128,20 +113,7 @@ export default function LikedSongs({
               whileHover={{
                 y: -2,
               }}
-              className="
-                group
-                flex
-                items-center
-                gap-4
-                rounded-2xl
-                border
-                border-white/10
-                bg-white/5
-                p-3
-                backdrop-blur-xl
-                transition
-                hover:bg-white/10
-              "
+              className="group flex items-center gap-4 rounded-2xl bg-white/5 p-3 backdrop-blur-xl transition hover:bg-white/10"
             >
               {/* Number */}
               <div className="hidden w-8 shrink-0 text-center text-sm text-zinc-600 sm:block">
@@ -153,39 +125,17 @@ export default function LikedSongs({
                 type="button"
                 onClick={() => onSelectSong(song)}
                 aria-label={`Play ${song.title}`}
-                className="
-                  relative
-                  h-14
-                  w-14
-                  shrink-0
-                  overflow-hidden
-                  rounded-xl
-                "
+                className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl"
               >
                 <Image
                   src={song.image}
                   alt={song.title}
                   fill
                   sizes="56px"
-                  className="
-                    object-cover
-                    transition
-                    duration-500
-                    group-hover:scale-110
-                  "
+                  className="object-cover transition duration-500 group-hover:scale-110"
                 />
 
-                <div className="
-                  absolute
-                  inset-0
-                  flex
-                  items-center
-                  justify-center
-                  bg-black/40
-                  opacity-0
-                  transition
-                  group-hover:opacity-100
-                ">
+                <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition group-hover:opacity-100">
                   <Play
                     size={18}
                     fill="white"
@@ -225,20 +175,9 @@ export default function LikedSongs({
               {/* Like */}
               <button
                 type="button"
-                onClick={() => toggleLike(song)}
+                onClick={() => removeFavorite(song.id)}
                 aria-label={`Unlike ${song.title}`}
-                className="
-                  flex
-                  h-9
-                  w-9
-                  shrink-0
-                  items-center
-                  justify-center
-                  rounded-full
-                  text-red-500
-                  transition
-                  hover:bg-red-500/10
-                "
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-red-500 transition hover:bg-red-500/10"
               >
                 <Heart
                   size={18}
@@ -250,20 +189,7 @@ export default function LikedSongs({
               <button
                 type="button"
                 aria-label={`More options for ${song.title}`}
-                className="
-                  hidden
-                  h-9
-                  w-9
-                  shrink-0
-                  items-center
-                  justify-center
-                  rounded-full
-                  text-zinc-500
-                  transition
-                  hover:bg-white/10
-                  hover:text-white
-                  sm:flex
-                "
+                className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-500 transition hover:bg-white/10 hover:text-white sm:flex"
               >
                 <MoreHorizontal size={19} />
               </button>

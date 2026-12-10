@@ -67,9 +67,9 @@ export default function RelatedArtists() {
               y: -8,
               scale: 1.03,
             }}
-            className="rounded-[30px] border border-white/10 bg-white/5 p-6 text-center backdrop-blur-2xl transition-colors hover:border-white/15 hover:bg-white/[0.07]"
+            className="rounded-[30px] bg-white/5 p-6 text-center backdrop-blur-2xl transition-colors hover:bg-white/[0.07]"
           >
-            <div className="relative mx-auto h-36 w-36 overflow-hidden rounded-full border border-white/10 bg-white/[0.03]">
+            <div className="relative mx-auto h-36 w-36 overflow-hidden rounded-full bg-white/[0.03]">
               <Image
                 src={artist.image}
                 alt={artist.name}
@@ -96,7 +96,7 @@ export default function RelatedArtists() {
 
             <button
               type="button"
-              className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2 text-sm font-semibold text-white transition hover:border-white/15 hover:bg-white/10"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/5 px-5 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
             >
               <UserPlus size={16} />
               Follow

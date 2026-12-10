@@ -2,9 +2,11 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { usePlayer } from "@/app/context/AudioProvider";
+import { SONIC_PRESETS } from "@/app/player/sonicEngine";
 
 export default function SongInfo() {
-  const { currentSong } = usePlayer();
+  const { currentSong, sonicMode, spatialOrbit, playbackRate } = usePlayer();
+  const preset = SONIC_PRESETS[sonicMode];
 
   return (
     <div className="min-w-0">
@@ -18,11 +20,7 @@ export default function SongInfo() {
           className="min-w-0"
         >
           <h3
-            className="
-              truncate text-sm font-bold
-              tracking-[-0.01em] text-white
-              md:text-[15px]
-            "
+            className="truncate text-sm font-bold tracking-[-0.01em] text-white md:text-[15px]"
           >
             {currentSong.title}
           </h3>
@@ -35,13 +33,25 @@ export default function SongInfo() {
             <span
               className="h-1.5 w-1.5 shrink-0 rounded-full"
               style={{
-                background: currentSong.theme.primary,
-                boxShadow: `0 0 8px ${currentSong.theme.primary}`,
+                background: spatialOrbit ? "#22d3ee" : currentSong.theme.primary,
+                boxShadow: `0 0 8px ${spatialOrbit ? "#22d3ee" : currentSong.theme.primary}`,
               }}
             />
 
             <span className="truncate text-[9px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
               {currentSong.album}
+            </span>
+
+            <span
+              className="hidden shrink-0 rounded-full px-1.5 py-0.5 text-[7px] font-black uppercase tracking-[0.16em] sm:inline-flex"
+              style={{
+                borderColor: `${preset.accent}45`,
+                background: `${preset.accent}14`,
+                color: preset.accent,
+              }}
+            >
+              {spatialOrbit ? "360°" : preset.shortLabel}
+              {playbackRate !== 1 ? ` · ${playbackRate}x` : ""}
             </span>
           </div>
         </motion.div>

@@ -11,6 +11,7 @@ export default function EnergyCore() {
   const {
     isPlaying,
     togglePlay,
+    spatialOrbit,
     analyserRef,
     dataArrayRef,
   } = usePlayer();
@@ -19,6 +20,8 @@ export default function EnergyCore() {
   const [energy, setEnergy] = useState(1);
 
   useEffect(() => {
+    if (!isPlaying) return;
+
     let frame = 0;
 
     const update = () => {
@@ -36,76 +39,86 @@ export default function EnergyCore() {
         const average = sum / data.length;
 
         setEnergy((previous) => {
-          const target = 1 + average / 500;
-          return previous + (target - previous) * 0.12;
+          const target = 1 + average / 420;
+          return previous + (target - previous) * 0.14;
         });
       }
 
       frame = requestAnimationFrame(update);
     };
 
-    update();
+    frame = requestAnimationFrame(update);
 
     return () => cancelAnimationFrame(frame);
-  }, [analyserRef, dataArrayRef]);
+  }, [isPlaying, analyserRef, dataArrayRef]);
 
-  const pulse = Math.min(energy, 1.12);
+  const pulse = isPlaying ? Math.min(energy, 1.16) : 1;
+  const accent = spatialOrbit ? "#22d3ee" : theme.primary;
 
   return (
-    <div className="relative flex h-[76px] w-[76px] shrink-0 items-center justify-center">
-      {/* Outer violet-pink aura */}
+    <div className="relative flex h-[78px] w-[78px] shrink-0 items-center justify-center">
+      {/* Outer holographic aura */}
       <motion.div
         animate={{
-          scale: isPlaying ? [0.88, 1.16, 0.88] : 0.92,
-          opacity: isPlaying ? [0.35, 0.65, 0.35] : 0.2,
+          scale: isPlaying ? [0.9, 1.18, 0.9] : 0.92,
+          opacity: isPlaying ? [0.35, 0.68, 0.35] : 0.22,
         }}
         transition={{
-          duration: 2.4,
+          duration: 2.2,
           repeat: Infinity,
           ease: "easeInOut",
         }}
-        className="absolute h-[74px] w-[74px] rounded-full blur-2xl"
+        className="absolute h-[76px] w-[76px] rounded-full blur-2xl"
         style={{
-          background: `linear-gradient(135deg,${theme.primary},#ec4899,${theme.secondary})`,
+          background: `linear-gradient(135deg,${accent},#ec4899,${theme.secondary})`,
         }}
       />
 
-      {/* Rotating spectral ring */}
+      {/* Outer gyroscopic cyan-violet arc */}
       <motion.div
         animate={{
           rotate: 360,
-          scale: isPlaying ? [1, 1.035, 1] : 1,
+          scale: isPlaying ? pulse : 1,
         }}
         transition={{
           rotate: {
-            duration: 9,
+            duration: isPlaying ? 7 : 18,
             repeat: Infinity,
             ease: "linear",
           },
           scale: {
-            duration: 2.4,
-            repeat: Infinity,
-            ease: "easeInOut",
+            duration: 0.2,
           },
         }}
-        className="absolute h-[72px] w-[72px] rounded-full p-[2px]"
+        className="absolute h-[74px] w-[74px] rounded-full p-[2px]"
         style={{
-          background: `conic-gradient(from 0deg,#f0abfc,${theme.primary},#ec4899,#ffffff,${theme.secondary},#f0abfc)`,
-          boxShadow: `0 0 20px ${theme.primary}80, 0 0 38px ${theme.secondary}45`,
+          background: `conic-gradient(from 0deg,transparent 0deg,#22d3ee 75deg,${theme.primary} 170deg,transparent 230deg,#f0abfc 300deg,transparent 360deg)`,
+          boxShadow: `0 0 22px ${accent}75, 0 0 40px ${theme.secondary}38`,
         }}
       >
-        <div className="h-full w-full rounded-full bg-[#090410]" />
+        <div className="h-full w-full rounded-full bg-[#07040f]" />
       </motion.div>
 
-      {/* Inner light */}
+      {/* Inner counter-rotating orbital ring */}
+      <motion.div
+        animate={{ rotate: -360 }}
+        transition={{
+          duration: isPlaying ? 11 : 28,
+          repeat: Infinity,
+          ease: "linear",
+        }}
+        className="pointer-events-none absolute h-[64px] w-[64px] rounded-full border-dashed border-cyan-300/35"
+      />
+
+      {/* Inner plasma glow */}
       <motion.div
         animate={{
           scale: isPlaying ? pulse : 0.88,
-          opacity: isPlaying ? 0.45 : 0.14,
+          opacity: isPlaying ? 0.48 : 0.16,
         }}
-        transition={{ duration: 0.3 }}
+        transition={{ duration: 0.25 }}
         className="absolute h-12 w-12 rounded-full blur-xl"
-        style={{ background: theme.primary }}
+        style={{ background: accent }}
       />
 
       {/* Playback button */}
@@ -126,12 +139,12 @@ export default function EnergyCore() {
         onClick={togglePlay}
         aria-label={isPlaying ? "Pause" : "Play"}
         title={isPlaying ? "Pause" : "Play"}
-        className="relative z-20 flex h-[58px] w-[58px] items-center justify-center rounded-full border border-fuchsia-100/40 bg-[#09040f] text-white shadow-[0_0_20px_rgba(217,70,239,.35),inset_0_0_15px_rgba(168,85,247,.14)] transition-all hover:border-white/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300"
+        className="relative z-20 flex h-[56px] w-[56px] items-center justify-center rounded-full bg-[#080412]/95 text-white shadow-[0_0_24px_rgba(34,211,238,.25),inset_0_0_16px_rgba(168,85,247,.18)] backdrop-blur-xl transition-all hover:border-cyan-200/80 focus:outline-none focus-visible:ring-cyan-300"
       >
         {isPlaying ? (
-          <Pause size={24} fill="currentColor" />
+          <Pause size={22} fill="currentColor" />
         ) : (
-          <Play size={24} fill="currentColor" className="ml-1" />
+          <Play size={22} fill="currentColor" className="ml-0.5" />
         )}
       </motion.button>
     </div>

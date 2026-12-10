@@ -12,14 +12,26 @@ export async function GET() {
       .sort({ year: -1, title: 1 })
       .toArray();
 
+    const data = results.map((album) => ({
+      id: album.id,
+      title: album.title,
+      artist: album.artist,
+      cover: album.cover,
+      year: album.year,
+      genre: album.genre,
+      description: album.description,
+      duration: album.duration,
+      songs: album.songs,
+      theme: album.theme,
+    }));
+
     return NextResponse.json({
       success: true,
-      count: results.length,
-      data: results,
+      count: data.length,
+      data,
     });
   } catch (error) {
     console.error("Albums API error:", error);
-
     return NextResponse.json(
       { success: false, message: "Unable to retrieve albums." },
       { status: 500 }

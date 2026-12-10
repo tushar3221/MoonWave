@@ -27,20 +27,7 @@ export default function Hero() {
     return (
 
         <section
-            className="
-        relative
-        overflow-hidden
-        rounded-[32px]
-        border
-        border-white/10
-        bg-black
-
-        min-h-[640px]
-
-        lg:h-[560px]
-
-        lg:rounded-[42px]
-      "
+            className="relative overflow-hidden rounded-[32px] bg-black min-h-[640px] lg:h-[560px] lg:rounded-[42px]"
         >
 
 
@@ -52,29 +39,12 @@ export default function Hero() {
                 fill
                 priority
                 sizes="100vw"
-                className="
-          object-cover
-          scale-[1.8]
-          opacity-20
-          blur-[90px]
-        "
+                className="object-cover scale-[1.8] opacity-20 blur-[90px]"
             />
 
 
             <div
-                className="
-          absolute
-          inset-0
-          bg-gradient-to-b
-          from-black/70
-          via-black/80
-          to-black
-
-          lg:bg-gradient-to-r
-          lg:from-black
-          lg:via-black/70
-          lg:to-black/20
-        "
+                className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/80 to-black lg:bg-gradient-to-r lg:from-black lg:via-black/70 lg:to-black/20"
             />
 
 
@@ -97,16 +67,7 @@ export default function Hero() {
                     backgroundColor: `${song.theme.primary}44`
                 }}
 
-                className="
-          absolute
-          -top-40
-          left-1/2
-          h-[420px]
-          w-[420px]
-          -translate-x-1/2
-          rounded-full
-          blur-[150px]
-        "
+                className="absolute -top-40 left-1/2 h-[420px] w-[420px] -translate-x-1/2 rounded-full blur-[150px]"
             />
 
 
@@ -115,26 +76,7 @@ export default function Hero() {
 
             <button
                 onClick={previousSong}
-                className="
-          absolute
-          left-3
-          top-1/2
-          z-40
-          flex
-          h-10
-          w-10
-          -translate-y-1/2
-          items-center
-          justify-center
-          rounded-full
-          border
-          border-white/10
-          bg-black/50
-          text-white
-          backdrop-blur-xl
-
-          lg:left-8
-        "
+                className="absolute left-3 top-1/2 z-40 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-xl lg:left-8"
             >
 
                 <ChevronLeft size={20} />
@@ -145,26 +87,7 @@ export default function Hero() {
 
             <button
                 onClick={nextSong}
-                className="
-          absolute
-          right-3
-          top-1/2
-          z-40
-          flex
-          h-10
-          w-10
-          -translate-y-1/2
-          items-center
-          justify-center
-          rounded-full
-          border
-          border-white/10
-          bg-black/50
-          text-white
-          backdrop-blur-xl
-
-          lg:right-8
-        "
+                className="absolute right-3 top-1/2 z-40 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-xl lg:right-8"
             >
 
                 <ChevronRight size={20} />
@@ -176,27 +99,7 @@ export default function Hero() {
             {/* CONTENT */}
 
             <div
-                className="
-          relative
-          z-20
-
-          flex
-          flex-col
-
-          px-5
-          pt-8
-          pb-32
-
-          sm:px-8
-
-
-          lg:h-full
-          lg:flex-row
-          lg:items-center
-          lg:justify-between
-          lg:px-16
-          lg:pb-0
-        "
+                className="relative z-20 flex flex-col px-5 pt-8 pb-32 sm:px-8 lg:h-full lg:flex-row lg:items-center lg:justify-between lg:px-16 lg:pb-0"
             >
 
 
@@ -219,23 +122,7 @@ export default function Hero() {
                         duration: .6
                     }}
 
-                    className="
-            mx-auto
-            mb-8
-
-            h-[210px]
-            w-[210px]
-
-            overflow-hidden
-            rounded-[30px]
-
-            border
-            border-white/10
-
-            shadow-2xl
-
-            lg:hidden
-          "
+                    className="mx-auto mb-8 h-[210px] w-[210px] overflow-hidden rounded-[30px] shadow-2xl lg:hidden"
 
                     style={{
                         boxShadow:
@@ -262,21 +149,13 @@ export default function Hero() {
 
 
                 <div
-                    className="
-            max-w-[650px]
-          "
+                    className="max-w-[650px]"
                 >
 
 
 
                     <p
-                        className="
-              text-xs
-              font-bold
-              uppercase
-              tracking-[0.35em]
-              text-white/50
-            "
+                        className="text-xs font-bold uppercase tracking-[0.35em] text-white/50"
                     >
                         MADE FOR YOU
                     </p>
@@ -284,21 +163,7 @@ export default function Hero() {
 
 
                     <h1
-                        className="
-              mt-4
-
-              text-[40px]
-              font-black
-              leading-none
-              tracking-[-0.05em]
-
-              text-white
-
-
-              sm:text-5xl
-
-              lg:text-8xl
-            "
+                        className="mt-4 text-[40px] font-black leading-none tracking-[-0.05em] text-white sm:text-5xl lg:text-8xl"
                     >
 
                         {song.title}
@@ -309,22 +174,11 @@ export default function Hero() {
 
 
                     <div
-                        className="
-              mt-3
-              flex
-              items-center
-              gap-2
-            "
+                        className="mt-3 flex items-center gap-2"
                     >
 
                         <h2
-                            className="
-                text-lg
-                font-bold
-                text-white
-
-                lg:text-3xl
-              "
+                            className="text-lg font-bold text-white lg:text-3xl"
                         >
                             {song.artist}
                         </h2>
@@ -346,16 +200,7 @@ export default function Hero() {
 
 
                     <p
-                        className="
-              mt-5
-
-              text-sm
-              leading-6
-
-              text-white/50
-
-              lg:text-lg
-            "
+                        className="mt-5 text-sm leading-6 text-white/50 lg:text-lg"
                     >
 
                         Experience{" "}
@@ -381,11 +226,7 @@ export default function Hero() {
 
 
                     <div
-                        className="
-              mt-7
-              flex
-              gap-3
-            "
+                        className="mt-7 flex gap-3"
                     >
 
 
@@ -397,17 +238,7 @@ export default function Hero() {
                                     song.theme.primary
                             }}
 
-                            className="
-                flex
-                h-11
-                items-center
-                gap-2
-                rounded-full
-                px-6
-                text-sm
-                font-bold
-                text-white
-              "
+                            className="flex h-11 items-center gap-2 rounded-full px-6 text-sm font-bold text-white"
                         >
 
                             <Play
@@ -426,20 +257,7 @@ export default function Hero() {
 
                             onClick={playShuffle}
 
-                            className="
-                flex
-                h-11
-                items-center
-                gap-2
-                rounded-full
-                border
-                border-white/10
-                bg-white/5
-                px-6
-                text-sm
-                font-bold
-                text-white
-              "
+                            className="flex h-11 items-center gap-2 rounded-full bg-white/5 px-6 text-sm font-bold text-white"
                         >
 
                             <Shuffle size={18} />
@@ -459,11 +277,7 @@ export default function Hero() {
 
 
                     <div
-                        className="
-              mt-8
-              flex
-              gap-10
-            "
+                        className="mt-8 flex gap-10"
                     >
 
                         <div>
@@ -519,16 +333,7 @@ export default function Hero() {
 
 
                 <div
-                    className="
-            hidden
-
-            lg:block
-
-            relative
-
-            h-[430px]
-            w-[430px]
-          "
+                    className="hidden lg:block relative h-[430px] w-[430px]"
                 >
 
                     <Image
@@ -537,13 +342,7 @@ export default function Hero() {
 
                         fill
 
-                        className="
-              rounded-[36px]
-              object-cover
-
-              border
-              border-white/10
-            "
+                        className="rounded-[36px] object-cover"
                     />
 
 

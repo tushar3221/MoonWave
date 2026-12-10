@@ -67,7 +67,7 @@ const routes = [
 
 export default function RouteHub() {
   return (
-    <section className="relative overflow-hidden rounded-[30px] border border-white/[0.075] bg-[#06070b] px-5 py-6 shadow-[0_30px_100px_rgba(0,0,0,0.45)] sm:px-6">
+    <section className="relative overflow-hidden rounded-[30px] border-white/[0.075] bg-[#06070b] px-5 py-6 shadow-[0_30px_100px_rgba(0,0,0,0.45)] sm:px-6">
       {/* ATMOSPHERE */}
       <div className="pointer-events-none absolute -left-32 -top-32 h-72 w-72 rounded-full bg-violet-600/[0.11] blur-[90px]" />
       <div className="pointer-events-none absolute -right-32 -bottom-32 h-72 w-72 rounded-full bg-cyan-500/[0.08] blur-[90px]" />
@@ -77,7 +77,7 @@ export default function RouteHub() {
       <div className="relative mb-6 flex items-end justify-between gap-5">
         <div>
           <div className="mb-2 flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-violet-400/20 bg-violet-500/10 text-violet-300">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg border-violet-400/20 bg-violet-500/10 text-violet-300">
               <Orbit size={15} strokeWidth={1.7} />
             </span>
 
@@ -113,7 +113,6 @@ export default function RouteHub() {
               description,
               href,
               icon: Icon,
-              accent,
             },
             index,
           ) => (
@@ -129,7 +128,7 @@ export default function RouteHub() {
             >
               <Link
                 href={href}
-                className="group relative block h-full overflow-hidden rounded-[22px] border border-white/[0.07] bg-white/[0.018] p-4 transition-all duration-300 hover:-translate-y-1 hover:border-violet-400/25 hover:bg-white/[0.045] hover:shadow-[0_18px_55px_rgba(0,0,0,0.38)]"
+                className="group relative block h-full overflow-hidden rounded-[22px] border-white/[0.07] bg-white/[0.018] p-4 transition-all duration-300 hover:-translate-y-1 hover:border-violet-400/25 hover:bg-white/[0.045] hover:shadow-[0_18px_55px_rgba(0,0,0,0.38)]"
               >
                 {/* HOVER LIGHT */}
                 <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-violet-500/[0.12] via-transparent to-cyan-500/[0.035] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
@@ -138,7 +137,7 @@ export default function RouteHub() {
                 <div className="pointer-events-none absolute left-5 right-5 top-0 h-px bg-linear-to-r from-transparent via-violet-400/40 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
                 <div className="relative flex items-start justify-between">
-                  <div className="relative flex h-11 w-11 items-center justify-center rounded-[14px] border border-white/[0.09] bg-black/20 text-zinc-300 transition-all duration-300 group-hover:border-violet-400/30 group-hover:bg-violet-500/10 group-hover:text-violet-200 group-hover:shadow-[0_0_25px_rgba(139,92,246,.16)]">
+                  <div className="relative flex h-11 w-11 items-center justify-center rounded-[14px] border-white/[0.09] bg-black/20 text-zinc-300 transition-all duration-300 group-hover:border-violet-400/30 group-hover:bg-violet-500/10 group-hover:text-violet-200 group-hover:shadow-[0_0_25px_rgba(139,92,246,.16)]">
                     <Icon size={20} strokeWidth={1.6} />
 
                     <span className="absolute -right-1 -top-1 h-1.5 w-1.5 rounded-full bg-violet-400 opacity-0 shadow-[0_0_10px_rgba(167,139,250,.9)] transition-opacity duration-300 group-hover:opacity-100" />
@@ -178,7 +177,7 @@ export default function RouteHub() {
       </div>
 
       {/* FOOTER SYSTEM LINE */}
-      <div className="relative mt-5 flex items-center justify-between border-t border-white/[0.05] pt-4">
+      <div className="relative mt-5 flex items-center justify-between border-white/[0.05] pt-4">
         <div className="flex items-center gap-2">
           <Sparkles size={13} className="text-violet-400/70" />
           <span className="text-[8px] font-semibold uppercase tracking-[0.25em] text-zinc-700">

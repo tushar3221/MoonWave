@@ -1,15 +1,39 @@
 const KEY = "moonwave-library";
+const DOWNLOADS_KEY = "moonwave-downloads";
 
-export function loadLibrary(): number[] {
+function readStringList(storageKey: string): string[] {
   if (typeof window === "undefined") return [];
 
-  const data = localStorage.getItem(KEY);
-
-  return data ? JSON.parse(data) : [];
+  try {
+    const data = localStorage.getItem(storageKey);
+    if (!data) return [];
+    const parsed = JSON.parse(data);
+    return Array.isArray(parsed)
+      ? parsed.filter((item): item is string => typeof item === "string")
+      : [];
+  } catch {
+    return [];
+  }
 }
 
-export function saveLibrary(ids: number[]) {
+function writeStringList(storageKey: string, ids: string[]) {
   if (typeof window === "undefined") return;
 
-  localStorage.setItem(KEY, JSON.stringify(ids));
+  localStorage.setItem(storageKey, JSON.stringify(ids));
+}
+
+export function loadLibrary(): string[] {
+  return readStringList(KEY);
+}
+
+export function saveLibrary(ids: string[]) {
+  writeStringList(KEY, ids);
+}
+
+export function loadDownloads(): string[] {
+  return readStringList(DOWNLOADS_KEY);
+}
+
+export function saveDownloads(ids: string[]) {
+  writeStringList(DOWNLOADS_KEY, ids);
 }

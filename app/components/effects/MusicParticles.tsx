@@ -17,12 +17,7 @@ export default function MusicParticles({
 
   return (
     <div
-      className="
-        pointer-events-none
-        absolute
-        inset-0
-        overflow-hidden
-      "
+      className="pointer-events-none absolute inset-0 overflow-hidden"
     >
 
       {particles.map((particle) => (
@@ -40,11 +35,7 @@ export default function MusicParticles({
             repeat: Infinity,
           }}
 
-          className="
-            absolute
-            rounded-full
-            blur-sm
-          "
+          className="absolute rounded-full blur-sm"
 
           style={{
             left: `${particle * 5}%`,

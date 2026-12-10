@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MoonWave – Beyond Sound</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07041a;--panel:#0d0826;--line:#2a1b5e;--text:#f1ecff;--mute:#9a8fc4;--p:#8b3dff;--p2:#c04bff;--cy:#35c8ff;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(ellipse at 10% 90%,#2a0f6b55,transparent 50%),var(--bg);color:var(--text);font-family:Poppins,system-ui,sans-serif;font-size:12px;display:grid;grid-template-columns:170px 1fr;min-height:100vh;padding-bottom:90px}
+aside{padding:14px 12px;display:flex;flex-direction:column;gap:6px;border-right:1px solid #ffffff0d;position:sticky;top:0;height:100vh;overflow:auto}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;margin-bottom:14px}
+.logo i{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 65% 35%,#0b1030 45%,var(--cy) 47%,var(--p));display:block}
+.logo small{display:block;font-size:6px;letter-spacing:2px;color:var(--mute)}
+.nav a{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;color:var(--mute);text-decoration:none;font-size:11px}
+.nav a b{width:16px;height:16px;border:1.5px solid currentColor;border-radius:5px;display:block}
+.nav a.on{background:linear-gradient(90deg,var(--p),#5a2bd8);color:#fff}
+.promo{margin:14px 0;border-radius:12px;padding:12px;min-height:96px;background:linear-gradient(135deg,#3a1590,#1a0b4a 60%,#6c2bd9);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end;gap:8px;font-size:10px;font-weight:500}
+.btn{border:1px solid #7b4bd8;background:#1a0f40;color:#fff;border-radius:8px;padding:6px 10px;font:500 9px Poppins;cursor:pointer}
+.side h6{font-size:9px;color:var(--mute);margin:6px 0 4px;font-weight:400}
+.user{display:flex;align-items:center;gap:8px;margin-top:10px}
+.av{width:30px;height:30px;border-radius:50%;background:conic-gradient(#8b3dff,#35c8ff,#ff5ec8,#8b3dff);flex:none}
+.user small{display:block;color:var(--cy);font-size:8px}
+.tog{margin-left:auto;width:28px;height:15px;border-radius:9px;background:var(--p);border:0;position:relative;cursor:pointer}
+.tog::after{content:"";position:absolute;right:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#fff}
+.tog.off{background:#3a2d6b}.tog.off::after{right:auto;left:2px}
+main{padding:12px 20px 20px;min-width:0}
+.top{display:flex;gap:10px;align-items:center}
+.search{flex:0 1 330px;border:1px solid var(--line);background:#0e0a2a;border-radius:10px;padding:10px 14px;color:var(--mute);display:flex;justify-content:space-between;font-size:10px}
+.top .sp{flex:1}
+.pill{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:9px;font-weight:600;background:#0e0a2a}
+.ic{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#0e0a2a}
+.hero{margin:8px -20px 0;position:relative;height:225px;padding:24px 30px;overflow:hidden;background:radial-gradient(circle at 62% 28%,#9a7bff 0 6%,#5b2fd0 14%,transparent 30%),radial-gradient(circle at 80% 30%,#c04bff55,transparent 40%),linear-gradient(180deg,#14083f,#2a1470 55%,#0a0628)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(170deg,transparent 45%,#120a3a 46%),linear-gradient(190deg,transparent 40%,#1b0f55 41%);opacity:.9}
+.hero>*{position:relative;z-index:1}
+.tag{display:inline-block;background:#3a1b8a;border-radius:5px;padding:3px 8px;font-size:8px}
+.hero h1{font-size:30px;font-weight:600;font-style:italic;margin:8px 0 2px;color:#d9c4ff}
+.hero p{margin:3px 0}
+.row{display:flex;gap:10px;margin-top:12px}
+.btn.big{padding:10px 24px;font-size:10px;border-radius:20px}.btn.fill{background:linear-gradient(90deg,#7a2cff,#a24bff);border:0}
+.eq{display:flex;align-items:flex-end;gap:2px;height:26px;margin-top:10px}
+.eq i{width:3px;background:linear-gradient(var(--p2),var(--p));display:block;animation:b 1.2s ease-in-out infinite alternate}
+@keyframes b{to{transform:scaleY(.35)}}
+.paused .eq i{animation:none}
+.brand{position:absolute;right:30px;top:60px;text-align:center;font-size:9px;letter-spacing:3px;z-index:1}
+.pg{position:absolute;right:20px;bottom:10px;display:flex;gap:8px;align-items:center;z-index:1}
+.pg b{width:28px;height:28px;border-radius:50%;border:1px solid #fff5;display:grid;place-items:center;cursor:pointer}
+h2{font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center;margin:22px 0 2px}
+h2::before{content:"✦";color:var(--p2);font-size:15px}
+.sub{font-size:8px;letter-spacing:1.5px;color:var(--mute);margin:0 0 8px 23px;text-transform:uppercase}
+.sec{display:flex;justify-content:space-between;align-items:flex-end}
+.sec a{font-size:9px;color:var(--mute)}
+.grid{display:grid;gap:10px}
+.g6{grid-template-columns:repeat(6,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g8{grid-template-columns:repeat(8,1fr)}
+.card{border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;min-height:80px;font-size:10px}
+.card small{color:#d5cbff;font-size:8px}.card b{font-weight:500;font-size:11px}
+.card .pl{position:absolute;right:10px;bottom:10px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font-size:9px;background:#0007}
+.g4 .card{min-height:84px;padding:14px}.g4 .card b{font-size:14px}
+.tile{aspect-ratio:1/.9;min-height:0;padding:8px;font-size:10px}
+.two{display:grid;grid-template-columns:1fr 1.15fr;gap:20px}
+.cont{border:1px solid var(--line);border-radius:12px;background:#0b0724;padding:12px;display:flex;gap:16px;align-items:center}
+.cover{width:100px;height:100px;border-radius:8px;background:linear-gradient(135deg,#ffd9b0,#ff7a8a,#f2a);flex:none;display:grid;place-items:center;font:italic 600 16px Poppins;color:#e8244f}
+.bar{height:3px;background:#3a2d6b;border-radius:2px;width:90px;position:relative}.bar i{position:absolute;inset:0 40% 0 0;background:#fff;border-radius:2px}
+.play{width:36px;height:36px;border-radius:50%;border:2px solid var(--p2);display:grid;place-items:center;cursor:pointer;margin-left:auto}
+.nr{min-height:0;aspect-ratio:1/1.2}
+.new{background:#3a1b8a;border-radius:3px;font-size:6px;padding:1px 5px;display:inline-block;margin-top:2px}
+.journey{display:grid;grid-template-columns:1fr 150px;gap:10px}
+.wave{height:100px;border-radius:12px;border:1px solid var(--cy);background:linear-gradient(90deg,#0a1850,#1b0b55 50%,#0a1850);position:relative;overflow:hidden;display:flex;justify-content:space-around;align-items:flex-end;padding:0 20px 10px;font-size:8px;color:var(--mute);text-align:center}
+.wave svg{position:absolute;inset:0;width:100%;height:100%}
+.wave span{position:relative;z-index:1}
+.orb{position:absolute;left:50%;top:50%;transform:translate(-50%,-60%);width:56px;height:56px;border-radius:50%;background:radial-gradient(#1a0f55,#0a0630);border:2px solid #a24bff;box-shadow:0 0 30px #8b3dff;z-index:1}
+.sig{background:#3a1b8a;border-radius:6px;padding:2px 8px;font-size:8px}
+.comm{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:20px;align-items:center}
+.faces{display:flex}.faces i{width:34px;height:34px;border-radius:50%;border:2px solid var(--p2);margin-left:-8px;display:block}
+.join{border-radius:12px;border:1px solid var(--line);background:linear-gradient(100deg,#150a3d,#5a24c9);padding:14px 18px;font-size:9px;display:flex;flex-direction:column;gap:6px}
+.player{position:fixed;left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));height:68px;border:1px solid var(--cy);border-radius:16px;background:#0a0830f2;backdrop-filter:blur(10px);display:grid;grid-template-columns:240px 1fr 250px;align-items:center;padding:0 18px;z-index:20}
+.pt{display:flex;gap:10px;align-items:center}.pt .cover{width:38px;height:38px;font-size:8px}
+.ctl{display:flex;gap:18px;justify-content:center;align-items:center}
+.ctl b{width:28px;height:28px;border-radius:50%;border:1px solid #fff3;display:grid;place-items:center;cursor:pointer;font-size:10px}
+.ctl b.pp{width:42px;height:42px;border:2px solid var(--p2);box-shadow:0 0 14px var(--p)}
+.prog{display:flex;gap:8px;align-items:center;font-size:8px;color:var(--mute);margin-top:4px;justify-content:center}
+.prog i{flex:1;height:3px;background:#3a2d6b;border-radius:2px;position:relative;max-width:300px}.prog i::after{content:"";position:absolute;left:0;width:35%;top:0;bottom:0;background:#a24bff}
+.pr{display:flex;gap:10px;align-items:center;justify-content:flex-end}
+@media(max-width:900px){body{grid-template-columns:1fr}aside{display:none}.g6,.g8{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(2,1fr)}.two,.journey,.comm{grid-template-columns:1fr}.player{grid-template-columns:1fr auto}.player .pr,.player .prog{display:none}.brand{display:none}.hero h1{font-size:24px}.wave{font-size:6px;padding:0 6px 8px}.search{flex:1}.pill{display:none}}
+@media(prefers-reduced-motion:reduce){.eq i{animation:none}}
+.hero{background:linear-gradient(90deg,#07041a 0,#07041a00 48%),url(assets/hero.png) right center/auto 100% no-repeat,#07041a}
+.hero::after{display:none}
+.wave{background:url(assets/wave.png) center/100% 100%;height:auto;aspect-ratio:834/101;min-height:100px}
+.cover{background:url(assets/cover.png) center/cover;font-size:0}
+.g4 .card.wd{min-height:0;aspect-ratio:257/88;padding:0}
+.g6 .card{aspect-ratio:153/81;min-height:0;padding:0}
+.tile{aspect-ratio:97/89}.nr{aspect-ratio:107/115}
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo"><img src="assets/logo.png" alt="MoonWave" style="width:140px"></div>
+  <nav class="nav"><a class="on" href="#"><b></b>Home</a><a href="#"><b></b>Explore</a><a href="#"><b></b>Library</a><a href="#"><b></b>Albums</a><a href="#"><b></b>Artists</a><a href="#"><b></b>Playlists</a><a href="#"><b></b>Now Playing</a></nav>
+  <div class="promo">Feel the Universe<br>in Every Beat<button class="btn">Explore MoonWave</button></div>
+  <div class="side"><h6>Your Universe</h6><nav class="nav"><a href="#"><b></b>Favorites</a><a href="#"><b></b>Spatial Audio</a><a href="#"><b></b>Downloads</a></nav></div>
+  <div class="user"><span class="av"></span><div>Moon Gupta<small>Premium Member</small></div></div>
+  <div class="user"><span>☾</span>Dark Mode<button class="tog" id="tg" aria-label="Toggle dark mode"></button></div>
+</aside>
+
+<main>
+  <div class="top"><div class="search"><span>⌕ Search songs, artists, albums…</span><span>Ctrl K</span></div><div class="sp"></div><div class="pill">SPATIAL</div><div class="ic"></div><div class="ic"></div><div class="av"></div></div>
+
+  <section class="hero" id="hero">
+    <span class="tag">Now Playing</span>
+    <h1>Moonlight Dreams</h1>
+    <p style="font-size:14px">Moon Gupta <span style="color:var(--cy)">✔</span></p>
+    <p>Let the music take you beyond…</p>
+    <div class="row"><button class="btn big fill" id="pb">❚❚ Pause</button><button class="btn big">▷ Explore Album ›</button></div>
+    <div class="eq" id="eq"></div>
+
+    <div class="pg"><span id="pgn">1 / 6</span><b id="pv">‹</b><b id="nx">›</b></div>
+  </section>
+
+  <div class="sec"><h2>Your Sound Universe</h2><a href="#">Explore All ›</a></div><p class="sub">Discover music through experiences</p>
+  <div class="grid g6" id="uni"></div>
+
+  <div class="sec"><h2>Made for Your World</h2><a href="#">View All ›</a></div><p class="sub">Personalized listening environments</p>
+  <div class="grid g4" id="world"></div>
+
+  <h2>The Sonic Journey <span class="sig">Signature</span></h2><p class="sub">A musical journey like never before</p>
+  <div class="journey">
+    <div class="wave" role="img" aria-label="The Sonic Journey"></div>
+    <div class="cont" style="flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;font-size:10px">Let the music<br>take you on a journey…<button class="btn">Start Journey ›</button></div>
+  </div>
+
+  <div class="sec"><h2>Quick Picks</h2><a href="#">See all ›</a></div><p class="sub">Handpicked for you</p>
+  <div class="grid g8" id="quick"></div>
+
+  <div class="two">
+    <div><div class="sec"><h2>Continue Listening</h2><a href="#">See all ›</a></div><p class="sub" style="text-transform:none;letter-spacing:0">Pick up where you left off</p>
+      <div class="cont"><div class="cover">BeCAlive</div><div style="font-size:11px"><b style="font-size:13px;font-weight:500">BECALIVE</b><br><span style="color:var(--mute)">Moon Gupta</span><br><br><button class="btn fill" style="border:0">› Continue</button></div><div class="bar"><i></i></div><span style="font-size:8px;color:var(--mute)">1:24 / 3:53</span><div class="play">▶</div></div></div>
+    <div><div class="sec"><h2>New Releases</h2><a href="#">Explore All ›</a></div><p class="sub" style="text-transform:none;letter-spacing:0">Fresh sounds for you</p><div class="grid g4" id="nr"></div></div>
+  </div>
+
+  <h2>Our Musical Community</h2><p class="sub" style="text-transform:none;letter-spacing:0">Join a universe of music lovers</p>
+  <div class="comm"><div style="display:flex;align-items:center;gap:16px"><img src="assets/faces.png" alt="Listeners" style="width:170px;border-radius:22px"><div style="font-size:18px;font-weight:500">5M+<small style="display:block;font-size:9px;color:var(--mute)">Listeners</small></div></div>
+    <div style="text-align:center;font-size:13px;color:#d9c4ff;font-style:italic">“MoonWave is not just a player, it’s a feeling.”<small style="display:block;margin-top:10px;font-size:9px;font-style:normal;color:var(--mute)">— Moon Gupta</small></div>
+    <div class="join"><b style="font-size:12px;font-weight:500">Be a part of MoonWave</b>Create. Share. Discover.<button class="btn fill" style="border:0;width:70px">Join Now ›</button></div></div>
+</main>
+
+<div class="player" id="pl">
+  <div class="pt"><div class="cover">BeCAlive</div><div><b style="font-weight:500;font-size:11px">BECALIVE</b><br><small style="color:var(--mute)">● Moon Gupta</small> <span class="new" style="font-size:7px">PURE</span></div></div>
+  <div><div class="ctl"><b>⤨</b><b>⏮</b><b class="pp" id="pp">❚❚</b><b>⏭</b><b>⟲</b></div><div class="prog">1:24<i></i>3:53</div></div>
+  <div class="pr"><div class="eq" id="eq2" style="margin:0;height:20px"></div><b class="ic" style="display:grid;place-items:center">♡</b><b class="ic" style="display:grid;place-items:center">🔈</b><span style="width:60px;height:3px;background:#a24bff;border-radius:2px"></span></div>
+</div>
+
+<script>
+var G=function(a,b,c){return "linear-gradient(135deg,"+a+","+b+(c?","+c:"")+")"};
+var uni=[["AI DJ","Your Personal DJ",G("#1a0b55","#6a2bd8")],["Spatial Audio","Feel the Depth",G("#0a1c5a","#2a7bff")],["Mood","Every Emotion",G("#ff7a30","#8a2a8a")],["Genres","Explore Vibes",G("#1a0f55","#8b3dff")],["Activities","Music for You",G("#0a2a7a","#3a1b8a")],["New Releases","Fresh Drops",G("#1a1060","#35c8ff")]];
+var world=[["Moon Vibes","Your mood. Our music.",G("#3a1590","#1a0b4a","#7a4bd8")],["Chill Zone","Relax. Breathe. Listen.",G("#ff8a3a","#c0408a","#3a1b8a")],["Focus Flow","Deep Work. Deep Sound.",G("#0a1a4a","#2a3a8a")],["Late Night","Music for dreamers.",G("#2a1070","#6a2bd8","#0a0630")]];
+var quick=[["Today’s Mix",G("#ff8aa0","#5a2bd8")],["Focus Flow",G("#0a3a7a","#0a1050")],["Feel Good",G("#ffb030","#e0503a")],["Workout",G("#4a1090","#c0308a")],["Lo-Fi Beats",G("#0a1a50","#3a4aa0")],["Chill Vibes",G("#c04bff","#2a1a7a")],["Top Hits",G("#8b3dff","#2a0a60")],["Dreamscape",G("#1a3aa0","#0a1050")]];
+var nr=[["After Hours",G("#ff8a8a","#2a1070")],["The Weekend",G("#c0308a","#2a1070")],["Cosmic Love",G("#d06a4a","#0a1050")],["Beyond Time",G("#8b3dff","#0a0630")]];
+var h="";
+function img(n,k,cl,t){return '<div class="card '+cl+'" role="img" aria-label="'+t+'" style="background:url(assets/'+n+k+'.png) center/100% 100%"></div>'}
+["AI DJ","Spatial Audio","Mood","Genres","Activities","New Releases"].forEach(function(t,i){h+=img("uni",i,"",t)});document.getElementById("uni").innerHTML=h;
+h="";["Moon Vibes","Chill Zone","Focus Flow","Late Night"].forEach(function(t,i){h+=img("world",i,"wd",t)});document.getElementById("world").innerHTML=h;
+h="";["Today’s Mix","Focus Flow","Feel Good","Workout","Lo-Fi Beats","Chill Vibes","Top Hits","Dreamscape"].forEach(function(t,i){h+=img("quick",i,"tile",t)});document.getElementById("quick").innerHTML=h;
+h="";["After Hours","The Weekend","Cosmic Love","Beyond Time"].forEach(function(t,i){h+=img("nr",i,"nr",t)});document.getElementById("nr").innerHTML=h;
+["eq","eq2"].forEach(function(id){var e=document.getElementById(id),s="";for(var i=0;i<(id=="eq"?28:22);i++){s+='<i style="height:'+(6+Math.abs(Math.sin(i*1.7))*20)+'px;animation-delay:'+(i*.07)+'s"></i>'}e.innerHTML=s});
+var playing=true,pb=document.getElementById("pb"),pp=document.getElementById("pp");
+function sync(){pb.textContent=playing?"❚❚ Pause":"▶ Play";pp.textContent=playing?"❚❚":"▶";document.body.classList.toggle("paused",!playing);document.querySelectorAll(".eq i").forEach(function(i){i.style.animationPlayState=playing?"running":"paused"})}
+pb.onclick=pp.onclick=function(){playing=!playing;sync()};
+var n=1,pg=document.getElementById("pgn");
+document.getElementById("nx").onclick=function(){n=n%6+1;pg.textContent=n+" / 6"};
+document.getElementById("pv").onclick=function(){n=(n+4)%6+1;pg.textContent=n+" / 6"};
+document.getElementById("tg").onclick=function(){this.classList.toggle("off")};
+</script>
+</body>
+</html>

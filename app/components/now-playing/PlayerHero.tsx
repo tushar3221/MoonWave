@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { usePlayer } from "@/app/context/AudioProvider";
+import { useLibrary } from "@/app/context/LibraryProvider";
 
 const VIOLET = "#8B5CF6";
 const CYAN = "#06B6D4";
@@ -22,16 +23,21 @@ export default function PlayerHero() {
     currentSong,
     isPlaying,
     togglePlay,
-    isLiked,
-    toggleLike,
-    isDownloaded,
-    toggleDownload,
   } = usePlayer();
+  const {
+    isFavorite,
+    toggleFavorite,
+    isDownloaded: checkDownloaded,
+    toggleDownload,
+  } = useLibrary();
 
   if (!currentSong) return null;
 
+  const isLiked = isFavorite(currentSong.id);
+  const isDownloaded = checkDownloaded(currentSong.id);
+
   return (
-    <section className="relative min-h-[700px] overflow-hidden rounded-[34px] border border-white/[0.07] bg-[#070812]/65 backdrop-blur-xl">
+    <section className="relative min-h-[700px] overflow-hidden rounded-[34px] border-white/[0.07] bg-[#070812]/65 backdrop-blur-xl">
       {/* =====================================================
           MOONWAVE COSMIC FIELD
       ====================================================== */}
@@ -68,7 +74,7 @@ export default function PlayerHero() {
       <div className="relative z-20 flex items-center justify-between px-6 pt-6">
         <div className="flex items-center gap-2.5">
           <div
-            className="flex h-8 w-8 items-center justify-center rounded-full border"
+            className="flex h-8 w-8 items-center justify-center rounded-full"
             style={{
               borderColor: `${VIOLET}55`,
               background: `${VIOLET}12`,
@@ -88,7 +94,7 @@ export default function PlayerHero() {
         </div>
 
         <span
-          className="rounded-full border px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.2em]"
+          className="rounded-full px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.2em]"
           style={{
             borderColor: `${VIOLET}45`,
             background: `${VIOLET}0d`,
@@ -106,12 +112,12 @@ export default function PlayerHero() {
       <div className="relative mx-auto mt-7 flex h-[370px] w-full max-w-[610px] items-center justify-center sm:h-[410px]">
         {/* outer orbit */}
         <div
-          className="pointer-events-none absolute h-[300px] w-[540px] rotate-[-12deg] rounded-[50%] border opacity-35"
+          className="pointer-events-none absolute h-[300px] w-[540px] rotate-[-12deg] rounded-[50%] opacity-35"
           style={{ borderColor: `${VIOLET}65` }}
         />
 
         <div
-          className="pointer-events-none absolute h-[330px] w-[570px] rotate-[10deg] rounded-[50%] border opacity-20"
+          className="pointer-events-none absolute h-[330px] w-[570px] rotate-[10deg] rounded-[50%] opacity-20"
           style={{ borderColor: `${CYAN}75` }}
         />
 
@@ -134,12 +140,12 @@ export default function PlayerHero() {
 
         {/* radial rings */}
         <div
-          className="pointer-events-none absolute h-[330px] w-[330px] rounded-full border opacity-20"
+          className="pointer-events-none absolute h-[330px] w-[330px] rounded-full opacity-20"
           style={{ borderColor: VIOLET }}
         />
 
         <div
-          className="pointer-events-none absolute h-[360px] w-[360px] rounded-full border opacity-10"
+          className="pointer-events-none absolute h-[360px] w-[360px] rounded-full opacity-10"
           style={{ borderColor: CYAN }}
         />
 
@@ -153,7 +159,7 @@ export default function PlayerHero() {
 
         {/* artwork */}
         <div
-          className="relative h-[280px] w-[280px] overflow-hidden rounded-full border-2 sm:h-[310px] sm:w-[310px]"
+          className="relative h-[280px] w-[280px] overflow-hidden rounded-full sm:h-[310px] sm:w-[310px]"
           style={{
             borderColor: `${VIOLET}aa`,
             boxShadow: `
@@ -174,11 +180,11 @@ export default function PlayerHero() {
 
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-white/5" />
 
-          <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/20" />
+          <div className="pointer-events-none absolute inset-0" />
 
           {/* live indicator */}
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2">
-            <span className="flex items-center gap-2 rounded-full border border-white/10 bg-black/55 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.2em] text-white/75 backdrop-blur-xl">
+            <span className="flex items-center gap-2 rounded-full bg-black/55 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.2em] text-white/75 backdrop-blur-xl">
               <span
                 className="h-1.5 w-1.5 rounded-full"
                 style={{
@@ -231,9 +237,9 @@ export default function PlayerHero() {
       <div className="relative z-10 mt-5 flex items-center justify-center gap-2">
         <button
           type="button"
-          onClick={() => toggleLike(currentSong)}
+          onClick={() => toggleFavorite(currentSong.id)}
           aria-label={isLiked ? "Unlike song" : "Like song"}
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.035] text-white/55 transition hover:bg-white/[0.08] hover:text-white"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.035] text-white/55 transition hover:bg-white/[0.08] hover:text-white"
         >
           <Heart
             size={18}
@@ -253,7 +259,7 @@ export default function PlayerHero() {
           }}
         >
           <span
-            className="absolute -inset-1.5 rounded-full border opacity-35"
+            className="absolute -inset-1.5 rounded-full opacity-35"
             style={{ borderColor: VIOLET }}
           />
 
@@ -266,9 +272,9 @@ export default function PlayerHero() {
 
         <button
           type="button"
-          onClick={() => toggleDownload(currentSong)}
+          onClick={() => toggleDownload(currentSong.id)}
           aria-label={isDownloaded ? "Remove download" : "Download song"}
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.035] text-white/55 transition hover:bg-white/[0.08] hover:text-white"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.035] text-white/55 transition hover:bg-white/[0.08] hover:text-white"
         >
           {isDownloaded ? (
             <Check size={18} style={{ color: CYAN }} />
@@ -280,7 +286,7 @@ export default function PlayerHero() {
         <button
           type="button"
           aria-label="More options"
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.035] text-white/40 transition hover:bg-white/[0.08] hover:text-white"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.035] text-white/40 transition hover:bg-white/[0.08] hover:text-white"
         >
           <MoreHorizontal size={18} />
         </button>
@@ -317,9 +323,9 @@ function Capability({
   icon: "wave" | "diamond" | "orb";
 }) {
   return (
-    <div className="flex min-w-[135px] items-center gap-2.5 rounded-full border border-white/[0.09] bg-black/20 px-3 py-2 backdrop-blur-xl">
+    <div className="flex min-w-[135px] items-center gap-2.5 rounded-full border-white/[0.09] bg-black/20 px-3 py-2 backdrop-blur-xl">
       <div
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
         style={{
           borderColor: `${VIOLET}40`,
           background: `${VIOLET}10`,
@@ -340,7 +346,7 @@ function Capability({
 
         {icon === "orb" && (
           <span
-            className="h-3 w-3 rounded-full border"
+            className="h-3 w-3 rounded-full"
             style={{ borderColor: CYAN }}
           />
         )}

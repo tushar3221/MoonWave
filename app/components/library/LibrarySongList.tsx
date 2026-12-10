@@ -13,6 +13,7 @@ import {
 
 import type { Song } from "@/app/types/song";
 import { usePlayer } from "@/app/context/AudioProvider";
+import { useLibrary } from "@/app/context/LibraryProvider";
 
 interface LibrarySongListProps {
   songs: Song[];
@@ -30,17 +31,20 @@ export default function LibrarySongList({
     isPlaying,
     playSong,
     togglePlay,
-    toggleLike,
-    toggleDownload,
-    likedSongs,
-    downloadedSongs,
   } = usePlayer();
+
+  const {
+    isFavorite,
+    toggleFavorite,
+    isDownloaded,
+    toggleDownload,
+  } = useLibrary();
 
   if (songs.length === 0) {
     return (
-      <div className="flex min-h-[250px] items-center justify-center rounded-[28px] border border-white/[0.07] bg-white/[0.025] px-6 text-center shadow-[0_25px_80px_rgba(0,0,0,0.22)] backdrop-blur-2xl">
+      <div className="flex min-h-[250px] items-center justify-center rounded-[28px] border-white/[0.07] bg-white/[0.025] px-6 text-center shadow-[0_25px_80px_rgba(0,0,0,0.22)] backdrop-blur-2xl">
         <div>
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-white/[0.07] bg-white/[0.04]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border-white/[0.07] bg-white/[0.04]">
             <MusicIcon />
           </div>
 
@@ -57,9 +61,9 @@ export default function LibrarySongList({
   }
 
   return (
-    <div className="overflow-hidden rounded-[28px] border border-white/[0.07] bg-white/[0.02] shadow-[0_30px_90px_rgba(0,0,0,0.25)] backdrop-blur-2xl">
+    <div className="overflow-hidden rounded-[28px] border-white/[0.07] bg-white/[0.02] shadow-[0_30px_90px_rgba(0,0,0,0.25)] backdrop-blur-2xl">
       {/* Table header */}
-      <div className="hidden grid-cols-[42px_minmax(220px,1.7fr)_minmax(140px,1fr)_110px_90px] items-center gap-4 border-b border-white/[0.06] px-5 py-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-white/25 md:grid">
+      <div className="hidden grid-cols-[42px_minmax(220px,1.7fr)_minmax(140px,1fr)_110px_90px] items-center gap-4 border-white/[0.06] px-5 py-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-white/25 md:grid">
         <span>#</span>
         <span>Track</span>
         <span>Album</span>
@@ -71,6 +75,8 @@ export default function LibrarySongList({
         {songs.map((song, index) => {
           const active = currentSong.id === song.id;
           const playing = active && isPlaying;
+          const liked = isFavorite(song.id);
+          const downloaded = isDownloaded(song.id);
 
           return (
             <motion.div
@@ -147,7 +153,7 @@ export default function LibrarySongList({
                 onClick={() => playSong(song)}
                 className="flex min-w-0 items-center gap-3 text-left"
               >
-                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.04]">
+                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border-white/[0.07] bg-white/[0.04]">
                   <Image
                     src={song.image}
                     alt={song.title}
@@ -200,14 +206,14 @@ export default function LibrarySongList({
               <div className="ml-auto flex items-center gap-1">
                 <button
                   type="button"
-                  onClick={() => toggleLike(song)}
+                  onClick={() => toggleFavorite(song.id)}
                   aria-label={
-                    likedSongs.includes(song.id)
+                    liked
                       ? `Unlike ${song.title}`
                       : `Like ${song.title}`
                   }
                   className={`flex h-8 w-8 items-center justify-center rounded-full transition ${
-                    likedSongs.includes(song.id)
+                    liked
                       ? "text-fuchsia-300"
                       : "text-white/20 hover:bg-white/[0.06] hover:text-white"
                   }`}
@@ -215,7 +221,7 @@ export default function LibrarySongList({
                   <Heart
                     size={15}
                     fill={
-                      likedSongs.includes(song.id)
+                      liked
                         ? "currentColor"
                         : "none"
                     }
@@ -224,13 +230,17 @@ export default function LibrarySongList({
 
                 <button
                   type="button"
-                  onClick={() => toggleDownload(song)}
+                  onClick={() => toggleDownload(song.id)}
                   aria-label={
-                    downloadedSongs.includes(song.id)
+                    downloaded
                       ? `Remove ${song.title} from downloads`
                       : `Download ${song.title}`
                   }
-                  className="hidden h-8 w-8 items-center justify-center rounded-full text-white/20 transition hover:bg-white/[0.06] hover:text-cyan-200 sm:flex"
+                  className={`hidden h-8 w-8 items-center justify-center rounded-full transition sm:flex ${
+                    downloaded
+                      ? "text-cyan-300"
+                      : "text-white/20 hover:bg-white/[0.06] hover:text-cyan-200"
+                  }`}
                 >
                   <Download size={14} />
                 </button>

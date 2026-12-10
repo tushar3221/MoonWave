@@ -29,13 +29,23 @@ async function main() {
     const albumForTitle = (title: string) =>
       albums.find((album) => album.title === title);
 
-    let insertedSongs = 0;
-    let insertedAlbums = 0;
-    let insertedArtists = 0;
-    let insertedPlaylists = 0;
+
+    const activePlaylistIds = playlists.map((p) => p.id);
+
+    const deletedPlaylists = await db.collection("playlists").deleteMany({
+      source: "system",
+      id: { $nin: activePlaylistIds },
+    });
+
+    let upsertedSongs = 0;
+    let upsertedAlbums = 0;
+    let upsertedArtists = 0;
+    let upsertedPlaylists = 0;
 
     for (const song of songs) {
-      const { liked, downloaded, ...catalogueSong } = song;
+      const { liked: _liked, downloaded: _downloaded, ...catalogueSong } = song;
+      void _liked;
+      void _downloaded;
 
       const artist = artistForName(song.artist);
       const album = albumForTitle(song.album);
@@ -43,18 +53,20 @@ async function main() {
       const result = await db.collection("songs").updateOne(
         { id: song.id },
         {
-          $setOnInsert: {
+          $set: {
             ...catalogueSong,
             ...(artist ? { artistId: artist.id } : {}),
             ...(album ? { albumId: album.id } : {}),
-            createdAt: now,
             updatedAt: now,
+          },
+          $setOnInsert: {
+            createdAt: now,
           },
         },
         { upsert: true }
       );
 
-      insertedSongs += result.upsertedCount;
+      upsertedSongs += result.upsertedCount;
     }
 
     for (const album of albums) {
@@ -63,71 +75,78 @@ async function main() {
       const result = await db.collection("albums").updateOne(
         { id: album.id },
         {
-          $setOnInsert: {
+          $set: {
             ...album,
             ...(artist ? { artistId: artist.id } : {}),
-            createdAt: now,
             updatedAt: now,
+          },
+          $setOnInsert: {
+            createdAt: now,
           },
         },
         { upsert: true }
       );
 
-      insertedAlbums += result.upsertedCount;
+      upsertedAlbums += result.upsertedCount;
     }
 
     for (const artist of artists) {
       const result = await db.collection("artists").updateOne(
         { id: artist.id },
         {
-          $setOnInsert: {
+          $set: {
             ...artist,
-            createdAt: now,
             updatedAt: now,
+          },
+          $setOnInsert: {
+            createdAt: now,
           },
         },
         { upsert: true }
       );
 
-      insertedArtists += result.upsertedCount;
+      upsertedArtists += result.upsertedCount;
     }
 
     for (const playlist of playlists) {
       const result = await db.collection("playlists").updateOne(
         { id: playlist.id },
         {
-          $setOnInsert: {
+          $set: {
             ...playlist,
+            updatedAt: now,
+          },
+          $setOnInsert: {
             ownerId: null,
             source: "system",
             createdAt: now,
-            updatedAt: now,
           },
         },
         { upsert: true }
       );
 
-      insertedPlaylists += result.upsertedCount;
+      upsertedPlaylists += result.upsertedCount;
     }
 
-    console.log("\n===== MOONWAVE CATALOGUE MIGRATION =====");
+    console.log("\n===== MOONWAVE CATALOGUE SYNC =====");
     console.log({
-      songs: { total: songs.length, inserted: insertedSongs },
-      albums: { total: albums.length, inserted: insertedAlbums },
-      artists: { total: artists.length, inserted: insertedArtists },
+      songs: { total: songs.length, upserted: upsertedSongs },
+      albums: { total: albums.length, upserted: upsertedAlbums },
+      artists: { total: artists.length, upserted: upsertedArtists },
       playlists: {
         total: playlists.length,
-        inserted: insertedPlaylists,
+        upserted: upsertedPlaylists,
+        pruned: deletedPlaylists.deletedCount,
       },
     });
 
-    console.log("\nMigration completed successfully.");
+    console.log("\nCatalogue sync completed successfully.");
   } finally {
     await client.close();
   }
 }
 
 main().catch((error) => {
-  console.error("Catalogue migration failed:", error);
+  console.error("Catalogue sync failed:", error);
   process.exitCode = 1;
 });

@@ -107,7 +107,7 @@ export default function CommandItem({
 
           {active && (
             <span
-              className="hidden shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5 text-[7px] font-bold uppercase tracking-[0.14em] sm:flex"
+              className="hidden shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[7px] font-bold uppercase tracking-[0.14em] sm:flex"
               style={{
                 borderColor: `${CYAN}30`,
                 background: `${CYAN}0a`,
@@ -137,7 +137,7 @@ export default function CommandItem({
 
         {active ? (
           <div
-            className="flex h-7 w-7 items-center justify-center rounded-lg border"
+            className="flex h-7 w-7 items-center justify-center rounded-lg"
             style={{
               borderColor: `${VIOLET}30`,
               background: `${VIOLET}0c`,
@@ -147,7 +147,7 @@ export default function CommandItem({
             <Check size={13} strokeWidth={2.2} />
           </div>
         ) : (
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/[0.05] bg-white/[0.02] opacity-0 transition-opacity group-hover:opacity-100">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg border-white/[0.05] bg-white/[0.02] opacity-0 transition-opacity group-hover:opacity-100">
             <Play
               size={11}
               fill="currentColor"

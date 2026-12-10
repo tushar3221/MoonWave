@@ -15,6 +15,7 @@ export default function CanvasWave() {
     dataArrayRef,
     currentSong,
     isPlaying,
+    spatialOrbit,
   } = usePlayer();
 
   useEffect(() => {
@@ -50,20 +51,23 @@ export default function CanvasWave() {
 
     let animationFrame: number;
 
-    const render = () => {
+    const render = (ts: number) => {
       drawWave({
         ctx,
         canvas,
         analyser: analyserRef.current,
         dataArray: dataArrayRef.current,
         color: currentSong.theme.primary,
+        secondaryColor: currentSong.theme.secondary,
         playing: isPlaying,
+        spatial: spatialOrbit,
+        timeMs: ts,
       });
 
       animationFrame = requestAnimationFrame(render);
     };
 
-    render();
+    animationFrame = requestAnimationFrame(render);
 
     return () => {
       observer.disconnect();
@@ -74,6 +78,7 @@ export default function CanvasWave() {
     dataArrayRef,
     currentSong,
     isPlaying,
+    spatialOrbit,
   ]);
 
   return (

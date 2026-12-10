@@ -23,7 +23,7 @@ export default function LibraryArtists() {
 
   if (!artist) {
     return (
-      <section className="rounded-[28px] border border-white/10 bg-white/[0.03] p-10 text-white">
+      <section className="rounded-[28px] bg-white/[0.03] p-10 text-white">
         <p className="text-sm text-white/45">
           No artists available.
         </p>
@@ -57,7 +57,7 @@ export default function LibraryArtists() {
               Artists
             </h2>
 
-            <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-semibold text-white/45">
+            <span className="rounded-full bg-white/[0.04] px-3 py-1 text-xs font-semibold text-white/45">
               {artists.length}
             </span>
           </div>
@@ -78,7 +78,7 @@ export default function LibraryArtists() {
       ===================================================== */}
 
       <div
-        className="relative overflow-hidden rounded-[32px] border border-white/10"
+        className="relative overflow-hidden rounded-[32px]"
         style={{
           boxShadow: `0 0 100px ${artist.theme.primary}18`,
         }}
@@ -119,7 +119,7 @@ export default function LibraryArtists() {
             <div className="flex flex-col gap-7 sm:flex-row sm:items-end">
 
               {/* Avatar */}
-              <div className="relative h-36 w-36 shrink-0 overflow-hidden rounded-full border border-white/20 bg-black/40 shadow-2xl sm:h-44 sm:w-44">
+              <div className="relative h-36 w-36 shrink-0 overflow-hidden rounded-full bg-black/40 shadow-2xl sm:h-44 sm:w-44">
                 <Image
                   src={artist.image}
                   alt={artist.name}
@@ -128,7 +128,7 @@ export default function LibraryArtists() {
                   sizes="176px"
                 />
 
-                <div className="absolute inset-0 rounded-full ring-1 ring-inset ring-white/10" />
+                <div className="absolute inset-0 rounded-full" />
               </div>
 
               {/* Artist information */}
@@ -158,12 +158,12 @@ export default function LibraryArtists() {
 
                 {/* Stats */}
                 <div className="mt-5 flex flex-wrap gap-2">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/30 px-3 py-2 text-xs font-semibold text-white/55 backdrop-blur-xl">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-black/30 px-3 py-2 text-xs font-semibold text-white/55 backdrop-blur-xl">
                     <Users className="h-3.5 w-3.5 text-violet-300/70" />
                     {artist.followers} followers
                   </span>
 
-                  <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/30 px-3 py-2 text-xs font-semibold text-white/55 backdrop-blur-xl">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-black/30 px-3 py-2 text-xs font-semibold text-white/55 backdrop-blur-xl">
                     <Headphones className="h-3.5 w-3.5 text-cyan-300/70" />
                     {artist.monthlyListeners} monthly listeners
                   </span>
@@ -191,7 +191,7 @@ export default function LibraryArtists() {
                   href={artist.socials.instagram}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/30 px-4 py-3 text-xs font-semibold text-white/55 backdrop-blur-xl transition hover:border-white/20 hover:text-white"
+                  className="inline-flex items-center gap-2 rounded-full bg-black/30 px-4 py-3 text-xs font-semibold text-white/55 backdrop-blur-xl transition hover:text-white"
                 >
                   <span className="text-[10px] font-black tracking-tight">
                     IG
@@ -206,7 +206,7 @@ export default function LibraryArtists() {
                   href={artist.socials.youtube}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/30 px-4 py-3 text-xs font-semibold text-white/55 backdrop-blur-xl transition hover:border-white/20 hover:text-white"
+                  className="inline-flex items-center gap-2 rounded-full bg-black/30 px-4 py-3 text-xs font-semibold text-white/55 backdrop-blur-xl transition hover:text-white"
                 >
                   YouTube
                   <ExternalLink className="h-3 w-3 text-white/25" />
@@ -223,7 +223,7 @@ export default function LibraryArtists() {
           GENRES
       ===================================================== */}
 
-      <div className="rounded-[28px] border border-white/10 bg-white/[0.035] p-6 sm:p-7">
+      <div className="rounded-[28px] bg-white/[0.035] p-6 sm:p-7">
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-violet-300/70" />
 
@@ -236,7 +236,7 @@ export default function LibraryArtists() {
           {artist.genres.map((genre) => (
             <span
               key={genre}
-              className="rounded-full border border-white/10 bg-black/20 px-4 py-2 text-xs font-semibold text-white/55"
+              className="rounded-full bg-black/20 px-4 py-2 text-xs font-semibold text-white/55"
             >
               {genre}
             </span>
@@ -273,7 +273,7 @@ export default function LibraryArtists() {
             return (
               <div
                 key={album.id}
-                className="group overflow-hidden rounded-[26px] border border-white/10 bg-white/[0.035] transition duration-300 hover:-translate-y-1 hover:border-white/20 hover:bg-white/[0.055]"
+                className="group overflow-hidden rounded-[26px] bg-white/[0.035] transition duration-300 hover:-translate-y-1 hover:bg-white/[0.055]"
               >
                 <div className="relative aspect-square overflow-hidden">
                   <Image
@@ -287,7 +287,7 @@ export default function LibraryArtists() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
 
                   <div className="absolute bottom-4 left-4">
-                    <span className="rounded-full border border-white/15 bg-black/35 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.18em] text-white/60 backdrop-blur-xl">
+                    <span className="rounded-full bg-black/35 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.18em] text-white/60 backdrop-blur-xl">
                       {album.genre}
                     </span>
                   </div>
@@ -325,9 +325,9 @@ export default function LibraryArtists() {
           TOP SONGS
       ===================================================== */}
 
-      <div className="overflow-hidden rounded-[30px] border border-white/10 bg-white/[0.035]">
+      <div className="overflow-hidden rounded-[30px] bg-white/[0.035]">
 
-        <div className="flex items-end justify-between gap-4 border-b border-white/[0.07] px-6 py-6 sm:px-8">
+        <div className="flex items-end justify-between gap-4 border-white/[0.07] px-6 py-6 sm:px-8">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-violet-300/60">
               Most played
@@ -361,7 +361,7 @@ export default function LibraryArtists() {
                   {String(index + 1).padStart(2, "0")}
                 </span>
 
-                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-white/10">
+                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl">
                   <Image
                     src={song.image}
                     alt={song.title}
@@ -399,7 +399,7 @@ export default function LibraryArtists() {
                   {song.durationLabel}
                 </span>
 
-                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.025]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.025]">
                   {isCurrent && isPlaying ? (
                     <span className="text-[9px] text-violet-300">
                       ●

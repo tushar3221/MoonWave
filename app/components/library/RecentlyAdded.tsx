@@ -43,7 +43,7 @@ export default function RecentlyAdded({
               scale: 0.98,
             }}
             onClick={() => onSelectSong(song)}
-            className="group w-[230px] flex-shrink-0 overflow-hidden rounded-[28px] border border-white/10 bg-white/5 text-left backdrop-blur-xl shadow-[0_25px_80px_rgba(0,0,0,.35)]"
+            className="group w-[230px] flex-shrink-0 overflow-hidden rounded-[28px] bg-white/5 text-left backdrop-blur-xl shadow-[0_25px_80px_rgba(0,0,0,.35)]"
           >
             <div className="relative aspect-square overflow-hidden">
               <Image

@@ -10,6 +10,18 @@ import {
 
 import { songs } from "@/app/data/songs";
 import type { Song } from "@/app/types/song";
+import {
+  BECALIVE_EXPERIENCES,
+  SONIC_PRESETS,
+  type BecalveExperience,
+  type BecalveExperienceId,
+  type EqBands,
+  type SonicMode,
+} from "@/app/player/sonicEngine";
+
+import {
+  getBecaliveAudioSource,
+} from "@/app/player/becaliveAudioExperiences";
 
 export type RepeatMode =
   | "off"
@@ -37,6 +49,24 @@ export function useAudioPlayer() {
 
   const dataArrayRef =
     useRef<Uint8Array | null>(null);
+
+  const bassFilterRef =
+    useRef<BiquadFilterNode | null>(null);
+
+  const midFilterRef =
+    useRef<BiquadFilterNode | null>(null);
+
+  const airFilterRef =
+    useRef<BiquadFilterNode | null>(null);
+
+  const pannerRef =
+    useRef<StereoPannerNode | null>(null);
+
+  const spatialAngleRef =
+    useRef<number>(0);
+
+  const sourceSwitchTokenRef =
+    useRef<number>(0);
 
   // =====================================================
   // QUEUE
@@ -84,6 +114,46 @@ export function useAudioPlayer() {
 
   const [repeatMode, setRepeatMode] =
     useState<RepeatMode>("off");
+
+  // =====================================================
+  // 2060 SONIC ENGINE
+  // =====================================================
+
+  const [sonicMode, setSonicMode] =
+    useState<SonicMode>("pure");
+
+  const [eqBands, setEqBands] =
+    useState<EqBands>(SONIC_PRESETS.pure.eq);
+
+  const [spatialOrbit, setSpatialOrbit] =
+    useState(false);
+
+  const [playbackRate, setPlaybackRate] =
+    useState<number>(1);
+
+  const [becaliveExperienceId, setBecalveExperienceId] =
+    useState<BecalveExperienceId>("moonwave-signature");
+
+  const becaliveExperience = useMemo<BecalveExperience>(
+    () =>
+      BECALIVE_EXPERIENCES.find((exp) => exp.id === becaliveExperienceId) ??
+      BECALIVE_EXPERIENCES.find((exp) => exp.id === "moonwave-signature") ??
+      BECALIVE_EXPERIENCES[0],
+    [becaliveExperienceId]
+  );
+
+  // Experience selection changes only the BECALIVE audio version.
+  // Sonic Matrix EQ, spatial controls, and playback speed remain independent.
+  const selectBecalveExperience = useCallback((id: BecalveExperienceId) => {
+    const exp = BECALIVE_EXPERIENCES.find((item) => item.id === id);
+    setBecalveExperienceId(exp?.id ?? "moonwave-signature");
+  }, []);
+
+
+  const eqBandsRef = useRef<EqBands>(eqBands);
+  useEffect(() => {
+    eqBandsRef.current = eqBands;
+  }, [eqBands]);
   // =====================================================
   // EXPANDED PLAYER
   // =====================================================
@@ -146,12 +216,44 @@ export function useAudioPlayer() {
     audioRef.current =
       audio;
 
-    const handleTimeUpdate =
-      () => {
-        setCurrentTime(
-          audio.currentTime
-        );
-      };
+    let clockFrame: number | null = null;
+    let lastClockUpdate = 0;
+
+    const updatePlaybackClock = (timestamp: number) => {
+      if (audio.paused || audio.ended) {
+        clockFrame = null;
+        return;
+      }
+
+      // Update React state every 50ms for smooth lyric synchronization.
+      if (timestamp - lastClockUpdate >= 50) {
+        setCurrentTime(audio.currentTime);
+        lastClockUpdate = timestamp;
+      }
+
+      clockFrame = requestAnimationFrame(updatePlaybackClock);
+    };
+
+    const startPlaybackClock = () => {
+      if (clockFrame !== null) return;
+      lastClockUpdate = 0;
+      clockFrame = requestAnimationFrame(updatePlaybackClock);
+    };
+
+    const stopPlaybackClock = (syncTime = true) => {
+      if (clockFrame !== null) {
+        cancelAnimationFrame(clockFrame);
+        clockFrame = null;
+      }
+
+      if (syncTime) {
+        setCurrentTime(audio.currentTime);
+      }
+    };
+
+    const handleTimeUpdate = () => {
+      setCurrentTime(audio.currentTime);
+    };
 
     const handleLoadedMetadata =
       () => {
@@ -166,15 +268,15 @@ export function useAudioPlayer() {
         }
       };
 
-    const handlePlay =
-      () => {
-        setIsPlaying(true);
-      };
+    const handlePlay = () => {
+      setIsPlaying(true);
+      startPlaybackClock();
+    };
 
-    const handlePause =
-      () => {
-        setIsPlaying(false);
-      };
+    const handlePause = () => {
+      setIsPlaying(false);
+      stopPlaybackClock();
+    };
 
     audio.addEventListener(
       "timeupdate",
@@ -197,6 +299,7 @@ export function useAudioPlayer() {
     );
 
     return () => {
+      stopPlaybackClock(false);
       audio.pause();
 
       audio.removeEventListener(
@@ -241,6 +344,18 @@ export function useAudioPlayer() {
 
       dataArrayRef.current =
         null;
+
+      bassFilterRef.current =
+        null;
+
+      midFilterRef.current =
+        null;
+
+      airFilterRef.current =
+        null;
+
+      pannerRef.current =
+        null;
     };
 
     // IMPORTANT:
@@ -276,7 +391,7 @@ export function useAudioPlayer() {
   ]);
 
   // =====================================================
-  // AUDIO CONTEXT
+  // AUDIO CONTEXT + 2060 DSP CHAIN
   // =====================================================
 
   const initializeAudioContext =
@@ -300,16 +415,51 @@ export function useAudioPlayer() {
 
           analyser.fftSize =
             256;
+          analyser.smoothingTimeConstant =
+            0.82;
+
+          const bassFilter =
+            context.createBiquadFilter();
+          bassFilter.type = "lowshelf";
+          bassFilter.frequency.value = 95;
+          bassFilter.gain.value = eqBandsRef.current.bass;
+
+          const midFilter =
+            context.createBiquadFilter();
+          midFilter.type = "peaking";
+          midFilter.frequency.value = 1400;
+          midFilter.Q.value = 0.9;
+          midFilter.gain.value = eqBandsRef.current.mid;
+
+          const airFilter =
+            context.createBiquadFilter();
+          airFilter.type = "highshelf";
+          airFilter.frequency.value = 8500;
+          airFilter.gain.value = eqBandsRef.current.air;
+
+          const panner =
+            context.createStereoPanner();
+          panner.pan.value = 0;
+
+          const compressor =
+            context.createDynamicsCompressor();
+          compressor.threshold.value = -14;
+          compressor.knee.value = 18;
+          compressor.ratio.value = 3;
+          compressor.attack.value = 0.005;
+          compressor.release.value = 0.2;
 
           const source =
             context.createMediaElementSource(
               audio
             );
 
-          source.connect(
-            analyser
-          );
-
+          source.connect(bassFilter);
+          bassFilter.connect(midFilter);
+          midFilter.connect(airFilter);
+          airFilter.connect(panner);
+          panner.connect(compressor);
+          compressor.connect(analyser);
           analyser.connect(
             context.destination
           );
@@ -322,6 +472,18 @@ export function useAudioPlayer() {
 
           sourceRef.current =
             source;
+
+          bassFilterRef.current =
+            bassFilter;
+
+          midFilterRef.current =
+            midFilter;
+
+          airFilterRef.current =
+            airFilter;
+
+          pannerRef.current =
+            panner;
 
           dataArrayRef.current =
             new Uint8Array(
@@ -341,6 +503,219 @@ export function useAudioPlayer() {
     );
 
   // =====================================================
+  // BECALIVE EXPERIENCE SOURCE SWITCHING
+  // =====================================================
+
+  useEffect(() => {
+    const audio = audioRef.current;
+
+    if (!audio || currentSong.id !== "becalive") {
+      return;
+    }
+
+    const nextSource =
+      getBecaliveAudioSource(becaliveExperienceId);
+
+    const nextUrl =
+      new URL(nextSource, window.location.href).href;
+
+    // Placeholder modes share the same source.
+    // Do not interrupt playback when the file has not changed.
+    if (audio.src === nextUrl) {
+      return;
+    }
+
+    const savedTime = audio.currentTime;
+    const wasPlaying = !audio.paused && !audio.ended;
+    const token = ++sourceSwitchTokenRef.current;
+
+    let settled = false;
+
+    const handleMetadata = () => {
+      if (settled || token !== sourceSwitchTokenRef.current) {
+        return;
+      }
+
+      settled = true;
+      audio.removeEventListener("error", handleError);
+
+      const safeDuration =
+        Number.isFinite(audio.duration)
+          ? audio.duration
+          : currentSong.duration ?? 0;
+
+      const maxSeek =
+        Number.isFinite(audio.duration)
+          ? Math.max(0, audio.duration - 0.05)
+          : savedTime;
+
+      audio.currentTime = Math.min(savedTime, maxSeek);
+
+      setCurrentTime(audio.currentTime);
+      setDuration(safeDuration);
+
+      if (wasPlaying) {
+        void (async () => {
+          try {
+            await initializeAudioContext();
+
+            if (token !== sourceSwitchTokenRef.current) {
+              return;
+            }
+
+            await audio.play();
+
+            if (token === sourceSwitchTokenRef.current) {
+              setIsPlaying(true);
+            }
+          } catch (error) {
+            console.error(
+              "[MoonWave] BECALIVE EXPERIENCE SWITCH FAILED:",
+              error
+            );
+
+            if (token === sourceSwitchTokenRef.current) {
+              setIsPlaying(false);
+            }
+          }
+        })();
+      }
+    };
+
+    const handleError = () => {
+      if (settled || token !== sourceSwitchTokenRef.current) {
+        return;
+      }
+
+      settled = true;
+
+      console.error(
+        "[MoonWave] Could not load BECALIVE experience:",
+        nextSource
+      );
+
+      setIsPlaying(false);
+    };
+
+    audio.addEventListener("loadedmetadata", handleMetadata);
+    audio.addEventListener("error", handleError);
+
+    audio.pause();
+    audio.src = nextSource;
+    audio.load();
+
+    return () => {
+      audio.removeEventListener("loadedmetadata", handleMetadata);
+      audio.removeEventListener("error", handleError);
+
+      if (token === sourceSwitchTokenRef.current) {
+        sourceSwitchTokenRef.current += 1;
+      }
+    };
+  }, [
+    becaliveExperienceId,
+    currentSong.id,
+    currentSong.duration,
+    initializeAudioContext,
+  ]);
+
+  // =====================================================
+  // LIVE DSP SYNC (EQ, PLAYBACK RATE, SPATIAL ORBIT)
+  // =====================================================
+
+  useEffect(() => {
+    const bass = bassFilterRef.current;
+    const mid = midFilterRef.current;
+    const air = airFilterRef.current;
+    const ctx = audioContextRef.current;
+
+    if (bass && mid && air && ctx) {
+      const now = ctx.currentTime;
+      bass.gain.setTargetAtTime(eqBands.bass, now, 0.04);
+      mid.gain.setTargetAtTime(eqBands.mid, now, 0.04);
+      air.gain.setTargetAtTime(eqBands.air, now, 0.04);
+    }
+  }, [eqBands]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.playbackRate = playbackRate;
+  }, [playbackRate, currentSong.id]);
+
+  useEffect(() => {
+    const panner = pannerRef.current;
+    const ctx = audioContextRef.current;
+
+    if (!spatialOrbit) {
+      spatialAngleRef.current = 0;
+      if (panner && ctx) {
+        panner.pan.setTargetAtTime(0, ctx.currentTime, 0.08);
+      }
+      return;
+    }
+
+    if (!isPlaying) return;
+
+    const preset = SONIC_PRESETS[sonicMode];
+    const speed = preset.orbitSpeed || 0.45;
+    const depth = preset.orbitDepth || 0.52;
+
+    let frame = 0;
+    let lastTs = performance.now();
+
+    const tick = (ts: number) => {
+      const dt = Math.min(0.1, (ts - lastTs) / 1000);
+      lastTs = ts;
+      spatialAngleRef.current =
+        (spatialAngleRef.current + dt * speed) % (Math.PI * 2);
+
+      const activePanner = pannerRef.current;
+      const activeCtx = audioContextRef.current;
+      if (activePanner && activeCtx) {
+        const targetPan = Math.sin(spatialAngleRef.current) * depth;
+        activePanner.pan.setTargetAtTime(targetPan, activeCtx.currentTime, 0.04);
+      }
+
+      frame = requestAnimationFrame(tick);
+    };
+
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [isPlaying, spatialOrbit, sonicMode]);
+
+  const applySonicPreset = useCallback((mode: SonicMode) => {
+    const preset = SONIC_PRESETS[mode];
+    setSonicMode(mode);
+    setEqBands(preset.eq);
+    setSpatialOrbit(preset.spatialOrbit);
+  }, []);
+
+  const toggleSpatialOrbit = useCallback(() => {
+    setSpatialOrbit((prev) => {
+      const next = !prev;
+      if (next && sonicMode === "pure") {
+        const spatial = SONIC_PRESETS.spatial360;
+        setSonicMode("spatial360");
+        setEqBands(spatial.eq);
+      } else if (!next && sonicMode === "spatial360") {
+        const pure = SONIC_PRESETS.pure;
+        setSonicMode("pure");
+        setEqBands(pure.eq);
+      }
+      return next;
+    });
+  }, [sonicMode]);
+
+  const setEqBand = useCallback((band: keyof EqBands, value: number) => {
+    const clamped = Math.max(-8, Math.min(8, value));
+    setEqBands((prev) => ({
+      ...prev,
+      [band]: clamped,
+    }));
+  }, []);
+
+  // =====================================================
   // PLAY SONG
   // =====================================================
 
@@ -352,7 +727,7 @@ export function useAudioPlayer() {
 
         if (!audio) {
           console.error(
-            "[Music2030] Audio element missing"
+            "[MoonWave] Audio element missing"
           );
 
           return;
@@ -366,7 +741,7 @@ export function useAudioPlayer() {
 
         if (index === -1) {
           console.error(
-            "[Music2030] Song not found in queue:",
+            "[MoonWave] Song not found in queue:",
             song.id
           );
 
@@ -374,13 +749,13 @@ export function useAudioPlayer() {
         }
 
         console.log(
-          "[Music2030] CLICK:",
+          "[MoonWave] CLICK:",
           song.id,
           song.title
         );
 
         console.log(
-          "[Music2030] AUDIO:",
+          "[MoonWave] AUDIO:",
           song.audio
         );
 
@@ -414,7 +789,9 @@ export function useAudioPlayer() {
           0;
 
         audio.src =
-          song.audio;
+          song.id === "becalive"
+            ? getBecaliveAudioSource(becaliveExperienceId)
+            : song.audio;
 
         audio.load();
 
@@ -433,12 +810,12 @@ export function useAudioPlayer() {
           );
 
           console.log(
-            "[Music2030] PLAYING:",
+            "[MoonWave] PLAYING:",
             song.title
           );
         } catch (error) {
           console.error(
-            "[Music2030] PLAY FAILED:",
+            "[MoonWave] PLAY FAILED:",
             error
           );
 
@@ -450,6 +827,7 @@ export function useAudioPlayer() {
       [
         queue,
         initializeAudioContext,
+        becaliveExperienceId,
       ]
     );
 
@@ -475,7 +853,9 @@ export function useAudioPlayer() {
             audio.src === window.location.href
           ) {
             audio.src =
-              currentSong.audio;
+              currentSong.id === "becalive"
+                ? getBecaliveAudioSource(becaliveExperienceId)
+                : currentSong.audio;
 
             audio.load();
 
@@ -492,7 +872,7 @@ export function useAudioPlayer() {
           setIsPlaying(true);
         } catch (error) {
           console.error(
-            "[Music2030] PLAY ERROR:",
+            "[MoonWave] PLAY ERROR:",
             error
           );
 
@@ -502,6 +882,7 @@ export function useAudioPlayer() {
       [
         currentSong,
         initializeAudioContext,
+        becaliveExperienceId,
       ]
     );
 
@@ -816,7 +1197,9 @@ export function useAudioPlayer() {
         audio.currentTime = 0;
 
         audio.src =
-          firstSong.audio;
+          firstSong.id === "becalive"
+            ? getBecaliveAudioSource(becaliveExperienceId)
+            : firstSong.audio;
 
         audio.load();
 
@@ -830,7 +1213,7 @@ export function useAudioPlayer() {
               setIsPlaying(true);
             } catch (error) {
               console.error(
-                "[Music2030] PLAYLIST PLAY FAILED:",
+                "[MoonWave] PLAYLIST PLAY FAILED:",
                 error
               );
 
@@ -841,6 +1224,7 @@ export function useAudioPlayer() {
       },
       [
         initializeAudioContext,
+        becaliveExperienceId,
       ]
     );
 
@@ -1182,6 +1566,21 @@ export function useAudioPlayer() {
     analyserRef,
     sourceRef,
     dataArrayRef,
+
+    // 2060 Sonic Engine & BECALIVE 8 Experiences
+    becaliveExperiences: BECALIVE_EXPERIENCES,
+    becaliveExperience,
+    selectBecalveExperience,
+    sonicMode,
+    eqBands,
+    spatialOrbit,
+    playbackRate,
+    spatialAngleRef,
+    applySonicPreset,
+    toggleSpatialOrbit,
+    setEqBand,
+    setPlaybackRate,
+
     // Expanded Player
     expanded,
     setExpanded,

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+
 import { useMemo, useState } from "react";
 import {
   ChevronRight,
@@ -8,29 +9,30 @@ import {
   MoreHorizontal,
   Play,
   Plus,
-  Disc3,
-  Music2,
 } from "lucide-react";
 
-import { songs } from "@/app/data/songs";
-import { albums } from "@/app/data/albums";
-import { usePlayer } from "@/app/context/AudioProvider";
+import type { Song } from "@/app/types/song";
+import { useCatalogue } from "@/app/context/CatalogueProvider";
+import { useMoonWaveNavigation } from "@/app/context/NavigationContext";
+import { useLibrary } from "@/app/context/LibraryProvider";
 import { usePlaylists } from "@/app/context/PlaylistProvider";
 import CreatePlaylistModal from "@/app/playlists/CreatePlaylistModal";
 
 export default function LibraryDashboard({
   onSelectSong,
 }: {
-  onSelectSong: (song: (typeof songs)[number]) => void;
+  onSelectSong: (song: Song) => void;
 }) {
+  const { navigate } = useMoonWaveNavigation();
+  const { songs, albums } = useCatalogue();
   const { playlists, createPlaylist } = usePlaylists();
-  const { likedSongs, toggleLike } = usePlayer();
+  const { library: likedSongs, toggleFavorite } = useLibrary();
   const [createOpen, setCreateOpen] = useState(false);
   const [recentFilter, setRecentFilter] = useState("All");
 
   const liked = useMemo(
     () => songs.filter((song) => likedSongs.includes(song.id)),
-    [likedSongs]
+    [songs, likedSongs]
   );
 
   const recentSongs = useMemo(() => {
@@ -45,7 +47,7 @@ export default function LibraryDashboard({
     }
     if (recentFilter === "Songs") return songs;
     return songs;
-  }, [recentFilter, playlists]);
+  }, [recentFilter, playlists, songs, albums]);
 
   return (
     <>
@@ -68,9 +70,9 @@ export default function LibraryDashboard({
             <button
               type="button"
               onClick={() => setCreateOpen(true)}
-              className="group flex h-[138px] w-[145px] shrink-0 flex-col items-center justify-center rounded-[20px] border border-dashed border-violet-400/40 bg-violet-500/[0.07] transition hover:border-violet-300/70 hover:bg-violet-500/[0.14]"
+              className="group flex h-[138px] w-[145px] shrink-0 flex-col items-center justify-center rounded-[20px] border-dashed border-violet-400/40 bg-violet-500/[0.07] transition hover:border-violet-300/70 hover:bg-violet-500/[0.14]"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/25 text-white/80 transition group-hover:scale-110 group-hover:text-violet-200">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/25 text-white/80 transition group-hover:scale-110 group-hover:text-violet-200">
                 <Plus size={25} />
               </span>
               <span className="mt-3 text-xs font-bold text-white">
@@ -82,8 +84,8 @@ export default function LibraryDashboard({
               <button
                 type="button"
                 key={playlist.id}
-                onClick={() => window.location.assign(`/playlists/${playlist.id}`)}
-                className="group w-[145px] shrink-0 overflow-hidden rounded-[20px] border border-white/[0.08] bg-[#101019] text-left transition hover:-translate-y-1 hover:border-violet-300/40"
+                onClick={() => navigate(`/playlists/${playlist.id}`)}
+                className="group w-[145px] shrink-0 overflow-hidden rounded-[20px] border-white/[0.08] bg-[#101019] text-left transition hover:-translate-y-1 hover:border-violet-300/40"
               >
                 <div className="relative h-[92px] overflow-hidden">
                   <Image
@@ -117,7 +119,7 @@ export default function LibraryDashboard({
               </h2>
               <ChevronRight size={19} className="text-white/40" />
             </div>
-            <div className="flex items-center gap-1 rounded-full border border-white/[0.07] bg-white/[0.025] p-1">
+            <div className="flex items-center gap-1 rounded-full border-white/[0.07] bg-white/[0.025] p-1">
               {["All", "Songs", "Albums", "Playlists"].map((filter) => (
                 <button
                   type="button"
@@ -139,7 +141,7 @@ export default function LibraryDashboard({
             {recentSongs.slice(0, 6).map((song) => (
               <div
                 key={song.id}
-                className="group flex min-w-0 items-center gap-3 rounded-[17px] border border-white/[0.06] bg-white/[0.025] p-2 transition hover:border-violet-300/20 hover:bg-white/[0.05]"
+                className="group flex min-w-0 items-center gap-3 rounded-[17px] border-white/[0.06] bg-white/[0.025] p-2 transition hover:border-violet-300/20 hover:bg-white/[0.05]"
               >
                 <button
                   type="button"
@@ -173,7 +175,7 @@ export default function LibraryDashboard({
                 </button>
                 <button
                   type="button"
-                  onClick={() => toggleLike(song)}
+                  onClick={() => toggleFavorite(song.id)}
                   aria-label={likedSongs.includes(song.id) ? "Unlike song" : "Like song"}
                   className={`shrink-0 p-2 transition ${
                     likedSongs.includes(song.id)
@@ -206,10 +208,10 @@ export default function LibraryDashboard({
                 <button
                   type="button"
                   key={album.id}
-                  onClick={() => window.location.assign("/album")}
+                  onClick={() => navigate("/album")}
                   className="group min-w-0 text-left"
                 >
-                  <div className="relative aspect-square overflow-hidden rounded-[19px] border border-white/[0.08] bg-white/[0.03]">
+                  <div className="relative aspect-square overflow-hidden rounded-[19px] border-white/[0.08] bg-white/[0.03]">
                     <Image
                       src={album.cover}
                       alt={album.title}
@@ -241,17 +243,17 @@ export default function LibraryDashboard({
               <span className="text-xs text-violet-300">{liked.length} liked</span>
             </div>
 
-            <div className="overflow-hidden rounded-[20px] border border-white/[0.07] bg-white/[0.025]">
+            <div className="overflow-hidden rounded-[20px] border-white/[0.07] bg-white/[0.025]">
               {liked.length ? (
                 liked.slice(0, 6).map((song) => (
                   <div
                     key={song.id}
-                    className="flex items-center gap-3 border-b border-white/[0.05] px-3 py-2 last:border-0"
+                    className="flex items-center gap-3 border-white/[0.05] px-3 py-2 last:border-0"
                   >
                     <button
                       type="button"
                       onClick={() => onSelectSong(song)}
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 text-white/60 hover:bg-violet-500/20 hover:text-white"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/60 hover:bg-violet-500/20 hover:text-white"
                       aria-label={`Play ${song.title}`}
                     >
                       <Play size={13} fill="currentColor" />
@@ -269,7 +271,7 @@ export default function LibraryDashboard({
                     </button>
                     <button
                       type="button"
-                      onClick={() => toggleLike(song)}
+                      onClick={() => toggleFavorite(song.id)}
                       aria-label={`Remove ${song.title} from favorites`}
                       className="p-2 text-pink-400 hover:text-pink-300"
                     >

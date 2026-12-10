@@ -1,4 +1,5 @@
-const STORAGE_KEY = "music2030-player";
+const STORAGE_KEY = "moonwave-player";
+const LEGACY_STORAGE_KEY = "music2030-player";
 
 export type RepeatMode = "off" | "all" | "one";
 
@@ -21,7 +22,16 @@ export function loadPlayerState(): PlayerStorageData | null {
   }
 
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    let raw = localStorage.getItem(STORAGE_KEY);
+
+    if (raw === null) {
+      const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+
+      if (legacyRaw !== null) {
+        raw = legacyRaw;
+        localStorage.setItem(STORAGE_KEY, legacyRaw);
+      }
+    }
 
     if (!raw) {
       return null;
@@ -42,34 +52,21 @@ export function loadPlayerState(): PlayerStorageData | null {
 
     return parsed as PlayerStorageData;
   } catch (error) {
-    console.error(
-      "Failed to load player state:",
-      error
-    );
-
+    console.error("Failed to load player state:", error);
     clearPlayerState();
-
     return null;
   }
 }
 
-export function savePlayerState(
-  data: PlayerStorageData
-): void {
+export function savePlayerState(data: PlayerStorageData): void {
   if (typeof window === "undefined") {
     return;
   }
 
   try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(data)
-    );
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch (error) {
-    console.error(
-      "Failed to save player state:",
-      error
-    );
+    console.error("Failed to save player state:", error);
   }
 }
 
@@ -80,10 +77,8 @@ export function clearPlayerState(): void {
 
   try {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
   } catch (error) {
-    console.error(
-      "Failed to clear player state:",
-      error
-    );
+    console.error("Failed to clear player state:", error);
   }
 }

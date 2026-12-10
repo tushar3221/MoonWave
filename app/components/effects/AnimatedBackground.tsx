@@ -27,7 +27,6 @@ export default function AnimatedBackground() {
     primary,
     secondary,
     accent,
-    visualStyle,
   } = currentSong.theme;
 
 
@@ -47,14 +46,7 @@ export default function AnimatedBackground() {
     <>
 
       <div
-        className="
-          fixed
-          inset-0
-          -z-10
-          pointer-events-none
-          overflow-hidden
-          bg-[#030303]
-        "
+        className="fixed inset-0 -z-10 pointer-events-none overflow-hidden bg-[#030303]"
       >
 
 
@@ -101,10 +93,7 @@ export default function AnimatedBackground() {
           }}
 
 
-          className="
-            aurora
-            aurora-1
-          "
+          className="aurora aurora-1"
 
 
           style={{
@@ -164,10 +153,7 @@ export default function AnimatedBackground() {
 
 
 
-          className="
-            aurora
-            aurora-2
-          "
+          className="aurora aurora-2"
 
 
           style={{
@@ -237,9 +223,7 @@ export default function AnimatedBackground() {
 
 
 
-          className="
-            light-sweep
-          "
+          className="light-sweep"
 
 
 
@@ -285,25 +269,19 @@ export default function AnimatedBackground() {
 
 
         <div
-          className="
-            noise-layer
-          "
+          className="noise-layer"
         />
 
 
 
         <div
-          className="
-            overlay-layer
-          "
+          className="overlay-layer"
         />
 
 
 
         <div
-          className="
-            vignette-layer
-          "
+          className="vignette-layer"
         />
 
 

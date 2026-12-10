@@ -11,7 +11,7 @@ export default function TopBar() {
     <header className="sticky top-0 z-40 flex items-center justify-between px-10 py-6 backdrop-blur-3xl">
 
       {/* Search */}
-      <div className="mx-auto flex w-full max-w-3xl items-center rounded-2xl border border-white/10 bg-white/5 px-6 py-4">
+      <div className="mx-auto flex w-full max-w-3xl items-center rounded-2xl bg-white/5 px-6 py-4">
 
         <Search
           size={22}
@@ -39,7 +39,7 @@ export default function TopBar() {
         <img
           src="/covers/becalive.jpg"
           alt="Profile"
-          className="h-12 w-12 rounded-full border-2 border-red-500 object-cover"
+          className="h-12 w-12 rounded-full border-red-500 object-cover"
         />
 
       </div>

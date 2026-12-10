@@ -47,7 +47,7 @@ export default function RecentlyPlayed({
               scale: 0.98,
             }}
             onClick={() => onSelectSong(song)}
-            className="group relative w-[300px] flex-shrink-0 overflow-hidden rounded-[30px] border border-white/10 bg-white/5 text-left backdrop-blur-2xl shadow-[0_35px_90px_rgba(0,0,0,.35)]"
+            className="group relative w-[300px] flex-shrink-0 overflow-hidden rounded-[30px] bg-white/5 text-left backdrop-blur-2xl shadow-[0_35px_90px_rgba(0,0,0,.35)]"
           >
             {/* Artwork */}
             <div className="relative h-[190px] overflow-hidden">

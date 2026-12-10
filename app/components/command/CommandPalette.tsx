@@ -70,25 +70,11 @@ export default function CommandPalette({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22 }}
             onClick={closePalette}
-            className="
-              fixed inset-0 z-[200]
-              overflow-hidden
-              bg-black/75
-              backdrop-blur-xl
-            "
+            className="fixed inset-0 z-[200] overflow-hidden bg-black/75 backdrop-blur-xl"
           >
             <div className="pointer-events-none absolute inset-0">
               <div
-                className="
-                  absolute
-                  left-1/2
-                  top-0
-                  h-[520px]
-                  w-[520px]
-                  -translate-x-1/2
-                  rounded-full
-                  blur-[160px]
-                "
+                className="absolute left-1/2 top-0 h-[520px] w-[520px] -translate-x-1/2 rounded-full blur-[160px]"
                 style={{
                   background: VIOLET,
                   opacity: 0.08,
@@ -96,15 +82,7 @@ export default function CommandPalette({
               />
 
               <div
-                className="
-                  absolute
-                  bottom-[-120px]
-                  right-[12%]
-                  h-[360px]
-                  w-[360px]
-                  rounded-full
-                  blur-[150px]
-                "
+                className="absolute bottom-[-120px] right-[12%] h-[360px] w-[360px] rounded-full blur-[150px]"
                 style={{
                   background: CYAN,
                   opacity: 0.055,
@@ -139,24 +117,7 @@ export default function CommandPalette({
               ease: [0.22, 1, 0.36, 1],
             }}
             onClick={(event) => event.stopPropagation()}
-            className="
-              fixed
-              left-1/2
-              top-16
-              z-[201]
-              w-[calc(100%-2rem)]
-              max-w-[820px]
-              -translate-x-1/2
-              overflow-hidden
-              rounded-[28px]
-              border
-              border-white/[0.10]
-              bg-[#080910]/95
-              shadow-[0_35px_140px_rgba(0,0,0,0.68)]
-              backdrop-blur-3xl
-              sm:top-20
-              sm:w-[calc(100%-3rem)]
-            "
+            className="fixed left-1/2 top-16 z-[201] w-[calc(100%-2rem)] max-w-[820px] -translate-x-1/2 overflow-hidden rounded-[28px] border-white/[0.10] bg-[#080910]/95 shadow-[0_35px_140px_rgba(0,0,0,0.68)] backdrop-blur-3xl sm:top-20 sm:w-[calc(100%-3rem)]"
           >
             {/* Cinematic top edge */}
             <div
@@ -170,15 +131,7 @@ export default function CommandPalette({
             <div className="flex items-center justify-between px-5 pb-4 pt-5 sm:px-6">
               <div className="flex items-center gap-3">
                 <div
-                  className="
-                    flex
-                    h-9
-                    w-9
-                    items-center
-                    justify-center
-                    rounded-xl
-                    border
-                  "
+                  className="flex h-9 w-9 items-center justify-center rounded-xl"
                   style={{
                     borderColor: `${VIOLET}40`,
                     background: `${VIOLET}0d`,
@@ -198,18 +151,7 @@ export default function CommandPalette({
                     </h2>
 
                     <span
-                      className="
-                        hidden
-                        rounded-full
-                        border
-                        px-2
-                        py-0.5
-                        text-[7px]
-                        font-bold
-                        uppercase
-                        tracking-[0.18em]
-                        sm:block
-                      "
+                      className="hidden rounded-full px-2 py-0.5 text-[7px] font-bold uppercase tracking-[0.18em] sm:block"
                       style={{
                         borderColor: `${VIOLET}35`,
                         background: `${VIOLET}0b`,
@@ -230,21 +172,7 @@ export default function CommandPalette({
                 type="button"
                 onClick={closePalette}
                 aria-label="Close command center"
-                className="
-                  flex
-                  h-8
-                  w-8
-                  items-center
-                  justify-center
-                  rounded-xl
-                  border
-                  border-white/[0.06]
-                  bg-white/[0.025]
-                  text-white/35
-                  transition
-                  hover:bg-white/[0.07]
-                  hover:text-white
-                "
+                className="flex h-8 w-8 items-center justify-center rounded-xl border-white/[0.06] bg-white/[0.025] text-white/35 transition hover:bg-white/[0.07] hover:text-white"
               >
                 <X size={16} />
               </button>
@@ -253,18 +181,7 @@ export default function CommandPalette({
             {/* Command input */}
             <div className="px-4 pb-4 sm:px-5">
               <div
-                className="
-                  group
-                  flex
-                  h-[60px]
-                  items-center
-                  gap-3
-                  rounded-2xl
-                  border
-                  bg-white/[0.035]
-                  px-4
-                  transition
-                "
+                className="group flex h-[60px] items-center gap-3 rounded-2xl bg-white/[0.035] px-4 transition"
                 style={{
                   borderColor: query
                     ? `${CYAN}35`
@@ -284,16 +201,7 @@ export default function CommandPalette({
                   value={query}
                   placeholder="Search or command MoonWave..."
                   aria-label="Command MoonWave"
-                  className="
-                    min-w-0
-                    flex-1
-                    bg-transparent
-                    text-[14px]
-                    font-medium
-                    text-white
-                    outline-none
-                    placeholder:text-white/25
-                  "
+                  className="min-w-0 flex-1 bg-transparent text-[14px] font-medium text-white outline-none placeholder:text-white/25"
                   onChange={(event) => {
                     setQuery(event.target.value);
                     setSelectedIndex(0);
@@ -331,11 +239,11 @@ export default function CommandPalette({
                 />
 
                 <div className="hidden items-center gap-1.5 sm:flex">
-                  <span className="rounded-md border border-white/[0.08] bg-white/[0.035] px-1.5 py-1 text-[8px] font-semibold text-white/25">
+                  <span className="rounded-md border-white/[0.08] bg-white/[0.035] px-1.5 py-1 text-[8px] font-semibold text-white/25">
                     ⌘
                   </span>
 
-                  <span className="rounded-md border border-white/[0.08] bg-white/[0.035] px-1.5 py-1 text-[8px] font-semibold text-white/25">
+                  <span className="rounded-md border-white/[0.08] bg-white/[0.035] px-1.5 py-1 text-[8px] font-semibold text-white/25">
                     K
                   </span>
                 </div>
@@ -343,7 +251,7 @@ export default function CommandPalette({
             </div>
 
             {/* Status */}
-            <div className="flex items-center justify-between border-y border-white/[0.05] px-5 py-2.5 sm:px-6">
+            <div className="flex items-center justify-between border-white/[0.05] px-5 py-2.5 sm:px-6">
               <div className="flex items-center gap-2">
                 <span
                   className="h-1.5 w-1.5 rounded-full"
@@ -388,16 +296,7 @@ export default function CommandPalette({
               ) : (
                 <div className="flex min-h-[220px] flex-col items-center justify-center px-6 text-center">
                   <div
-                    className="
-                      mb-4
-                      flex
-                      h-12
-                      w-12
-                      items-center
-                      justify-center
-                      rounded-2xl
-                      border
-                    "
+                    className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl"
                     style={{
                       borderColor: `${VIOLET}30`,
                       background: `${VIOLET}0a`,
@@ -423,17 +322,17 @@ export default function CommandPalette({
             </div>
 
             {/* Command footer */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.05] px-5 py-3 sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-white/[0.05] px-5 py-3 sm:px-6">
               <div className="flex items-center gap-3 text-[8px] uppercase tracking-[0.16em] text-white/20">
                 <span className="flex items-center gap-1.5">
-                  <span className="rounded-md border border-white/[0.07] bg-white/[0.03] px-1.5 py-1">
+                  <span className="rounded-md border-white/[0.07] bg-white/[0.03] px-1.5 py-1">
                     ↑↓
                   </span>
                   Navigate
                 </span>
 
                 <span className="flex items-center gap-1.5">
-                  <span className="rounded-md border border-white/[0.07] bg-white/[0.03] px-1.5 py-1">
+                  <span className="rounded-md border-white/[0.07] bg-white/[0.03] px-1.5 py-1">
                     <CornerDownLeft size={8} />
                   </span>
                   Play

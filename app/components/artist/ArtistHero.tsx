@@ -33,7 +33,7 @@ export default function ArtistHero() {
   };
 
   return (
-    <section className="relative overflow-hidden rounded-[34px] border border-white/[0.09] bg-[#05050d] shadow-[0_40px_120px_rgba(0,0,0,.45)]">
+    <section className="relative overflow-hidden rounded-[34px] border-white/[0.09] bg-[#05050d] shadow-[0_40px_120px_rgba(0,0,0,.45)]">
 
       {/* CINEMATIC SPACE BACKGROUND */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -82,14 +82,14 @@ export default function ArtistHero() {
 
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_60%_72%,rgba(139,92,246,.34),transparent_36%),linear-gradient(135deg,rgba(255,255,255,.20),transparent_38%,rgba(15,23,42,.42))]" />
 
-          <div className="absolute inset-[2px] rounded-full border border-white/30" />
+          <div className="absolute inset-[2px] rounded-full" />
 
           <div className="absolute left-[12%] top-[9%] h-[30%] w-[42%] rounded-full bg-white/20 blur-[30px]" />
         </motion.div>
 
         {/* ORBIT RINGS */}
-        <div className="absolute right-[8%] top-[1%] h-[500px] w-[500px] rounded-full border border-violet-300/[0.10]" />
-        <div className="absolute right-[4%] top-[-3%] h-[560px] w-[560px] rounded-full border border-white/[0.035]" />
+        <div className="absolute right-[8%] top-[1%] h-[500px] w-[500px] rounded-full border-violet-300/[0.10]" />
+        <div className="absolute right-[4%] top-[-3%] h-[560px] w-[560px] rounded-full border-white/[0.035]" />
 
         {/* PURPLE CLOUD GLOW */}
         <div className="absolute bottom-[-18%] right-[20%] h-[260px] w-[520px] rounded-full bg-violet-600/[0.14] blur-[90px]" />
@@ -126,7 +126,7 @@ export default function ArtistHero() {
 
             <p className="mt-5 max-w-[650px] text-[15px] leading-7 text-white/75">
               Moon Gupta is an independent artist and creator of the
-              Music2030 universe. His music blends cinematic storytelling,
+              MoonWave universe. His music blends cinematic storytelling,
               electronic production, pop melodies, and futuristic sound
               design.
             </p>
@@ -140,7 +140,7 @@ export default function ArtistHero() {
               ].map((genre) => (
                 <span
                   key={genre}
-                  className="rounded-full border border-white/[0.13] bg-black/25 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.20em] text-white/80 backdrop-blur-xl"
+                  className="rounded-full border-white/[0.13] bg-black/25 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.20em] text-white/80 backdrop-blur-xl"
                 >
                   {genre}
                 </span>
@@ -159,7 +159,7 @@ export default function ArtistHero() {
 
               <button
                 type="button"
-                className="inline-flex h-14 items-center gap-3 rounded-full border border-white/[0.16] bg-white/[0.045] px-8 text-sm font-semibold text-white/90 backdrop-blur-xl transition hover:bg-white/[0.08]"
+                className="inline-flex h-14 items-center gap-3 rounded-full border-white/[0.16] bg-white/[0.045] px-8 text-sm font-semibold text-white/90 backdrop-blur-xl transition hover:bg-white/[0.08]"
               >
                 <UserPlus size={18} />
                 Follow
@@ -168,7 +168,7 @@ export default function ArtistHero() {
               <button
                 type="button"
                 aria-label="More artist options"
-                className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-white/[0.16] bg-white/[0.045] text-white/80 backdrop-blur-xl transition hover:bg-white/[0.08]"
+                className="inline-flex h-14 w-14 items-center justify-center rounded-full border-white/[0.16] bg-white/[0.045] text-white/80 backdrop-blur-xl transition hover:bg-white/[0.08]"
               >
                 <MoreHorizontal size={20} />
               </button>
@@ -213,7 +213,7 @@ export default function ArtistHero() {
                   key={item.label}
                   className="flex items-center gap-4"
                 >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-violet-400/20 bg-black/30 text-fuchsia-300 shadow-[0_0_25px_rgba(139,92,246,.14)] backdrop-blur-xl">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-violet-400/20 bg-black/30 text-fuchsia-300 shadow-[0_0_25px_rgba(139,92,246,.14)] backdrop-blur-xl">
                     <Icon size={18} />
                   </div>
 
@@ -246,7 +246,7 @@ export default function ArtistHero() {
       </div>
 
       {/* POPULAR SONGS */}
-      <div className="relative z-20 border-t border-white/[0.07] bg-black/20 px-8 pb-6 pt-5 backdrop-blur-sm sm:px-10 lg:px-12">
+      <div className="relative z-20 border-white/[0.07] bg-black/20 px-8 pb-6 pt-5 backdrop-blur-sm sm:px-10 lg:px-12">
 
         <div className="mb-3 flex items-center justify-between">
           <div>
@@ -274,7 +274,7 @@ export default function ArtistHero() {
               key={song!.id}
               type="button"
               onClick={() => playSong(song!)}
-              className="group flex h-[82px] items-center gap-4 rounded-2xl border border-white/[0.10] bg-[#090a14]/80 px-4 text-left transition hover:border-violet-400/30 hover:bg-violet-500/[0.06]"
+              className="group flex h-[82px] items-center gap-4 rounded-2xl border-white/[0.10] bg-[#090a14]/80 px-4 text-left transition hover:border-violet-400/30 hover:bg-violet-500/[0.06]"
             >
               <span className="w-6 text-sm text-fuchsia-300">
                 {String(index + 1).padStart(2, "0")}

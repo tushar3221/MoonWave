@@ -48,7 +48,7 @@ export default function SinglesGrid() {
             whileTap={{
               scale: 0.99,
             }}
-            className="group flex w-full items-center gap-6 rounded-[24px] border border-white/10 bg-white/5 p-4 text-left backdrop-blur-xl"
+            className="group flex w-full items-center gap-6 rounded-[24px] bg-white/5 p-4 text-left backdrop-blur-xl"
           >
             <div className="relative h-20 w-20 overflow-hidden rounded-2xl">
               <Image

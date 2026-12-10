@@ -16,7 +16,6 @@ function duplicates(values: string[]) {
 
 const songIds = new Set(songs.map((song) => song.id));
 const albumIds = new Set(albums.map((album) => album.id));
-const artistIds = new Set(artists.map((artist) => artist.id));
 
 const albumMissingSongs = albums.flatMap((album) =>
   album.songs

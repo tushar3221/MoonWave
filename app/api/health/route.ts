@@ -1,7 +1,9 @@
+
 import { NextResponse } from "next/server";
 import clientPromise from "@/lib/mongodb";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
@@ -9,12 +11,19 @@ export async function GET() {
 
     await client.db().command({ ping: 1 });
 
-    return NextResponse.json({
-      success: true,
-      application: "MoonWave",
-      database: "connected",
-      message: "MoonWave backend is operational.",
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        application: "MoonWave",
+        database: "connected",
+        message: "MoonWave backend is operational.",
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
+    );
   } catch (error) {
     console.error("MoonWave health check failed:", error);
 
@@ -24,7 +33,12 @@ export async function GET() {
         application: "MoonWave",
         database: "disconnected",
       },
-      { status: 503 }
+      {
+        status: 503,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
     );
   }
 }

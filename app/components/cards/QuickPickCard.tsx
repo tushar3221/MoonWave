@@ -50,20 +50,7 @@ export default function QuickPickCard({
         duration: 0.22,
         ease: "easeOut",
       }}
-      className="
-        group
-        relative
-        h-[92px]
-        w-[142px]
-        shrink-0
-        overflow-hidden
-        rounded-[14px]
-        border
-        border-white/[0.10]
-        bg-zinc-900
-        text-left
-        shadow-[0_18px_45px_rgba(0,0,0,0.32)]
-      "
+      className="group relative h-[92px] w-[142px] shrink-0 overflow-hidden rounded-[14px] border-white/[0.10] bg-zinc-900 text-left shadow-[0_18px_45px_rgba(0,0,0,0.32)]"
     >
       {/* ARTWORK */}
 
@@ -113,15 +100,7 @@ export default function QuickPickCard({
       {/* SMALL PLAY BUTTON */}
 
       <div className="pointer-events-none absolute bottom-2.5 right-2.5 z-20">
-        <span className="
-          flex h-6 w-6
-          items-center justify-center
-          rounded-full
-          border border-white/15
-          bg-black/45
-          text-white
-          backdrop-blur-md
-        ">
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md">
           <Play size={10} fill="currentColor" />
         </span>
       </div>
@@ -129,19 +108,7 @@ export default function QuickPickCard({
       {/* ACTIONS */}
 
       <div
-        className="
-          absolute
-          right-2
-          top-2
-          z-30
-          flex
-          items-center
-          gap-1
-          opacity-0
-          transition-opacity
-          duration-200
-          group-hover:opacity-100
-        "
+        className="absolute right-2 top-2 z-30 flex items-center gap-1 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
       >
         {onPlayNext && (
           <motion.button
@@ -152,15 +119,7 @@ export default function QuickPickCard({
               event.stopPropagation();
               onPlayNext();
             }}
-            className="
-              flex h-6 w-6
-              items-center justify-center
-              rounded-full
-              border border-white/15
-              bg-black/65
-              text-white
-              backdrop-blur-xl
-            "
+            className="flex h-6 w-6 items-center justify-center rounded-full bg-black/65 text-white backdrop-blur-xl"
             title="Play next"
             aria-label={`Play ${song.title} next`}
           >
@@ -204,16 +163,7 @@ export default function QuickPickCard({
       {/* BORDER */}
 
       <div
-        className="
-          pointer-events-none
-          absolute
-          inset-0
-          rounded-[14px]
-          ring-1
-          ring-white/5
-          transition
-          group-hover:ring-white/15
-        "
+        className="pointer-events-none absolute inset-0 rounded-[14px] transition"
       />
     </motion.div>
   );

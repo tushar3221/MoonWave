@@ -1,11 +1,15 @@
+import CosmicShell from '../components/CosmicShell';
 import "./globals.css";
 import type { Metadata } from "next";
 import { AudioProvider } from "./context/AudioProvider";
+import BottomPlayer from "./components/player/BottomPlayer";
 import { LibraryProvider } from "./context/LibraryProvider";
 import { PlaylistProvider } from "./context/PlaylistProvider";
 import { SearchProvider } from "./components/search/SearchProvider";
+import SearchModal from "./components/search/SearchModal";
 import { ThemeProvider } from "./context/ThemeProvider";
 import { CatalogueProvider } from "./context/CatalogueProvider";
+import { NavigationProvider } from "./context/NavigationContext";
 
 import AnimatedBackground from "./components/effects/AnimatedBackground";
 import ThemeGlow from "./components/effects/ThemeGlow";
@@ -16,27 +20,33 @@ export const metadata: Metadata = {
   description: "MoonWave — Beyond Sound.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout(
+  props: Readonly<{ children: React.ReactNode }>
+) {
+  // CosmicShell owns route rendering; Next.js route children are intentionally unused.
+  void props.children;
+
   return (
     <html lang="en">
       <body>
         <AudioProvider>
           <ThemeProvider>
-            <AnimatedBackground />
+            <NavigationProvider>
+              <AnimatedBackground />
             <ThemeGlow />
 
             <CatalogueProvider>
               <LibraryProvider>
                 <PlaylistProvider>
-                  <SearchProvider>{children}</SearchProvider>
+                  <SearchProvider>
+                    <CosmicShell />
+                    <SearchModal />
+                    <BottomPlayer />
+                  </SearchProvider>
                 </PlaylistProvider>
               </LibraryProvider>
             </CatalogueProvider>
-
+            </NavigationProvider>
           </ThemeProvider>
         </AudioProvider>
       </body>

@@ -28,26 +28,11 @@ export default function MoodChips() {
 
   return (
     <section
-      className="
-        -mx-1
-        overflow-x-auto
-        pb-1
-        scrollbar-none
-        sm:mx-0
-      "
+      className="-mx-1 overflow-x-auto pb-1 scrollbar-none sm:mx-0"
       aria-label="Music moods"
     >
       <div
-        className="
-          flex
-          w-max
-          items-center
-          gap-2
-          pr-4
-          sm:w-auto
-          sm:flex-wrap
-          sm:pr-0
-        "
+        className="flex w-max items-center gap-2 pr-4 sm:w-auto sm:flex-wrap sm:pr-0"
       >
         {moods.map(({ title, icon: Icon }) => {
           const isActive = active === title;
@@ -85,26 +70,7 @@ export default function MoodChips() {
 
         <button
           type="button"
-          className="
-            flex
-            h-10
-            shrink-0
-            items-center
-            gap-2
-            rounded-full
-            border
-            border-white/[0.08]
-            bg-white/[0.025]
-            px-4
-            text-sm
-            font-semibold
-            text-zinc-500
-            transition-all
-            duration-200
-            hover:border-white/[0.14]
-            hover:bg-white/[0.06]
-            hover:text-white
-          "
+          className="flex h-10 shrink-0 items-center gap-2 rounded-full border-white/[0.08] bg-white/[0.025] px-4 text-sm font-semibold text-zinc-500 transition-all duration-200 hover:border-white/[0.14] hover:bg-white/[0.06] hover:text-white"
         >
           More
           <span className="text-xs">⌄</span>

@@ -30,14 +30,7 @@ export default function ProgressBar({
       step={0.1}
       value={progress}
       onChange={handleChange}
-      className="
-        h-1.5
-        w-full
-        cursor-pointer
-        appearance-none
-        rounded-full
-        bg-white/10
-      "
+      className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/10"
     />
   );
 }

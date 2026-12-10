@@ -59,7 +59,7 @@ export default function AlbumsGrid() {
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {artistAlbums.map((album, index) => (
+        {artistAlbums.map((album) => (
           <motion.button
             key={album.id}
             type="button"
@@ -68,7 +68,7 @@ export default function AlbumsGrid() {
             onClick={() =>
               handlePlayAlbum(album.id)
             }
-            className="group relative overflow-hidden rounded-[26px] border border-white/10 bg-white/[0.025] text-left transition hover:border-violet-400/20 hover:bg-white/[0.045]"
+            className="group relative overflow-hidden rounded-[26px] bg-white/[0.025] text-left transition hover:border-violet-400/20 hover:bg-white/[0.045]"
           >
             <div className="relative aspect-square overflow-hidden">
               <Image
@@ -81,7 +81,7 @@ export default function AlbumsGrid() {
 
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
 
-              <div className="absolute left-4 top-4 rounded-full border border-white/10 bg-black/30 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-white/65 backdrop-blur-xl">
+              <div className="absolute left-4 top-4 rounded-full bg-black/30 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-white/65 backdrop-blur-xl">
                 {album.genre}
               </div>
 

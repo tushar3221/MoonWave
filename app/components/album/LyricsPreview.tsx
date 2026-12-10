@@ -59,15 +59,15 @@ export default function LyricsPreview({
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.1 }}
         transition={{ duration: 0.4 }}
-        className="relative max-w-4xl overflow-hidden rounded-[22px] border border-violet-400/15 bg-gradient-to-br from-[#130d20] via-[#0b0912] to-[#08080d] shadow-[0_15px_45px_rgba(0,0,0,.24)]"
+        className="relative max-w-4xl overflow-hidden rounded-[22px] border-violet-400/15 bg-gradient-to-br from-[#130d20] via-[#0b0912] to-[#08080d] shadow-[0_15px_45px_rgba(0,0,0,.24)]"
       >
         {/* Soft ambient glow */}
         <div className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-violet-600/10 blur-[85px]" />
 
         {/* Card header */}
-        <div className="relative flex items-center justify-between border-b border-white/[0.07] px-4 py-3.5 sm:px-5">
+        <div className="relative flex items-center justify-between border-white/[0.07] px-4 py-3.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-rose-400/15 bg-rose-500/10">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-rose-400/15 bg-rose-500/10">
               <Mic2 size={17} className="text-rose-400" />
             </div>
 
@@ -82,7 +82,7 @@ export default function LyricsPreview({
             </div>
           </div>
 
-          <span className="rounded-full border border-violet-300/15 bg-violet-500/[0.08] px-3 py-1 text-[9px] font-bold uppercase tracking-[0.18em] text-violet-200/70">
+          <span className="rounded-full border-violet-300/15 bg-violet-500/[0.08] px-3 py-1 text-[9px] font-bold uppercase tracking-[0.18em] text-violet-200/70">
             Lyrics
           </span>
         </div>
@@ -117,7 +117,7 @@ export default function LyricsPreview({
 
         {/* Expand control */}
         {lyrics.length > PREVIEW_LINES && (
-          <div className="relative border-t border-white/[0.07] px-5 py-3 sm:px-7">
+          <div className="relative border-white/[0.07] px-5 py-3 sm:px-7">
             <button
               type="button"
               onClick={() => setExpanded((value) => !value)}
@@ -139,7 +139,7 @@ export default function LyricsPreview({
         )}
 
         {/* Footer */}
-        <div className="flex items-center gap-2 border-t border-white/[0.05] px-5 py-3 text-[10px] text-white/35 sm:px-7">
+        <div className="flex items-center gap-2 border-white/[0.05] px-5 py-3 text-[10px] text-white/35 sm:px-7">
           <Sparkles size={13} className="text-violet-300/70" />
           The BECALIVE experience · MoonWave
         </div>

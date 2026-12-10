@@ -41,7 +41,7 @@ export default function CreatePlaylistModal({
 
           {/* Modal */}
           <motion.div
-            className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-white/10 bg-zinc-900 p-8 shadow-2xl"
+            className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-3xl bg-zinc-900 p-8 shadow-2xl"
             initial={{
               opacity: 0,
               scale: 0.9,
@@ -74,7 +74,7 @@ export default function CreatePlaylistModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Playlist Name..."
-              className="mt-6 w-full rounded-2xl border border-zinc-700 bg-zinc-800 px-5 py-4 text-white outline-none transition focus:border-red-500"
+              className="mt-6 w-full rounded-2xl border-zinc-700 bg-zinc-800 px-5 py-4 text-white outline-none transition focus:border-red-500"
             />
 
             <div className="mt-8 flex justify-end gap-3">

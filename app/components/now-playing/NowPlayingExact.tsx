@@ -1,514 +1,526 @@
 "use client";
 
+import { getActiveLyricIndex } from "@/lib/lyrics/sync";
+import { useSongLyrics } from "@/app/hooks/useSongLyrics";
+
 import Image from "next/image";
+import Link from "next/link";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  AudioLines,
-  BadgeCheck,
+  ArrowLeft,
+  Disc3,
   Heart,
+  Info,
   ListMusic,
   Mic2,
-  MoreHorizontal,
-  Pause,
   Play,
-  Repeat2,
-  Shuffle,
-  SkipBack,
-  SkipForward,
-  Volume2,
-  Layers3,
-  Info,
-  X,
 } from "lucide-react";
 
 import { usePlayer } from "@/app/context/AudioProvider";
-import type { Song } from "@/app/types/song";
+import { useMoonWaveNavigation } from "@/app/context/NavigationContext";
+import { useLibrary } from "@/app/context/LibraryProvider";
+import {
+  BECALIVE_EXPERIENCES,
+  type BecalveExperience,
+} from "@/app/player/sonicEngine";
 
-type PanelTab = "lyrics" | "queue" | "album" | "about";
-
-const waveform = [
-  12, 19, 14, 26, 18, 34, 22, 42, 29, 48, 35, 24,
-  39, 28, 46, 32, 20, 38, 25, 16, 31, 21, 13,
-  28, 42, 24, 36, 18, 30, 14, 23, 12,
-];
-
-function formatTime(value: number) {
-  const safe = Number.isFinite(value) ? Math.max(0, value) : 0;
-  return `${Math.floor(safe / 60)}:${String(Math.floor(safe % 60)).padStart(2, "0")}`;
-}
-
-function PanelButton({
-  active,
-  onClick,
-  icon,
-  label,
-}: {
-  active: boolean;
-  onClick: () => void;
-  icon: React.ReactNode;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`flex min-w-0 items-center justify-center gap-2 rounded-full px-2 py-3 text-xs font-semibold transition sm:px-3 ${
-        active
-          ? "bg-gradient-to-r from-violet-600 to-blue-600 text-white shadow-lg shadow-violet-900/40"
-          : "text-white/55 hover:bg-white/[0.06] hover:text-white"
-      }`}
-    >
-      {icon}
-      <span>{label}</span>
-    </button>
-  );
-}
+type PanelTab = "lyrics" | "queue" | "about";
 
 export default function NowPlayingExact() {
+  const { navigate } = useMoonWaveNavigation();
   const {
     songs,
     currentSong,
     currentTime,
     isPlaying,
-    togglePlay,
-    previousSong,
-    nextSong,
-    isLiked,
+    playSong,
     toggleLike,
     queue,
-    playSong,
-    playPlaylist,
-    addToQueue,
-    removeFromQueue,
-    clearQueue,
+    becaliveExperience,
+    selectBecalveExperience,
   } = usePlayer();
+  const { isFavorite } = useLibrary();
 
   const [activeTab, setActiveTab] = useState<PanelTab>("lyrics");
-  const [autoplay, setAutoplay] = useState(true);
-  const [shuffle, setShuffle] = useState(false);
-  const [repeat, setRepeat] = useState(false);
-  const lyricRef = useRef<HTMLParagraphElement>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const lyricsContainerRef = useRef<HTMLDivElement | null>(null);
+  const lyricRef = useRef<HTMLDivElement | null>(null);
 
-  const activeSong = currentSong ?? songs[0];
-  const lyrics = activeSong?.lyrics ?? [];
-  const primary = activeSong?.theme?.primary ?? "#9333EA";
-  const secondary = activeSong?.theme?.secondary ?? "#2563EB";
+  const activeSong = useMemo(() => {
+    return (
+      currentSong ??
+      songs.find((s) => s.title?.toLowerCase().includes("becalive")) ??
+      songs[0] ??
+      null
+    );
+  }, [currentSong, songs]);
 
-  const activeLyricIndex = useMemo(() => {
-    let active = -1;
-    lyrics.forEach((line, index) => {
-      if (line.time <= currentTime) active = index;
-    });
-    return active;
-  }, [lyrics, currentTime]);
+  const isLiked = activeSong ? isFavorite(activeSong.id) : false;
 
-  useEffect(() => {
-    lyricRef.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
-    });
-  }, [activeLyricIndex, activeTab]);
-
-  const albumTracks = useMemo(
-    () => songs.filter((song) => song.album === activeSong?.album),
-    [songs, activeSong?.album]
+  const songLyrics = useSongLyrics(
+    activeSong?.id,
+    activeSong?.lyrics ?? []
   );
 
-  const upcoming = queue.filter((song) => song.id !== activeSong?.id);
+  // Press "H" to return to Home (/)
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (event.key.toLowerCase() === "h") {
+        event.preventDefault();
+        navigate("/");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [navigate]);
+
+  const handleSelectExp = (exp: BecalveExperience) => {
+    selectBecalveExperience(exp.id);
+    const becaliveTrack = songs.find((s) =>
+      s.title?.toLowerCase().includes("becalive")
+    );
+    if (
+      becaliveTrack &&
+      (!activeSong || !activeSong.title?.toLowerCase().includes("becalive"))
+    ) {
+      void playSong(becaliveTrack);
+    }
+  };
+
+  const lyricLines = useMemo(
+    () =>
+      songLyrics.map((item, idx) => ({
+        section:
+          item.section &&
+          (idx === 0 || songLyrics[idx - 1]?.section !== item.section)
+            ? item.section
+            : "",
+        line: item.text,
+        time: item.time,
+        bar: item.bar,
+      })),
+    [songLyrics]
+  );
+
+  const activeLyricIdx = useMemo(
+    () => getActiveLyricIndex(songLyrics, currentTime),
+    [songLyrics, currentTime]
+  );
+
+  useEffect(() => {
+    if (activeTab !== "lyrics" || activeLyricIdx < 0) return;
+
+    const container = lyricsContainerRef.current;
+    const activeLine = lyricRef.current;
+    if (!container || !activeLine) return;
+
+    const containerRect = container.getBoundingClientRect();
+    const lineRect = activeLine.getBoundingClientRect();
+
+    const targetTop =
+      container.scrollTop +
+      lineRect.top -
+      containerRect.top -
+      container.clientHeight / 2 +
+      lineRect.height / 2;
+
+    container.scrollTo({
+      top: Math.max(0, targetTop),
+      behavior: "smooth",
+    });
+  }, [activeLyricIdx, activeTab]);
+
+  const upNextList = useMemo(() => {
+    const fromQueue = queue.filter((s) => s.id !== activeSong?.id);
+    if (fromQueue.length > 0) return fromQueue.slice(0, 3);
+    return songs.filter((s) => s.id !== activeSong?.id).slice(0, 3);
+  }, [queue, songs, activeSong]);
 
   if (!activeSong) {
     return (
-      <div className="flex min-h-[600px] items-center justify-center rounded-3xl border border-white/10 bg-[#090713] text-white/50">
+      <div className="flex min-h-[540px] items-center justify-center bg-[#04030e] text-white/60">
         Your MoonWave listening session will appear here.
       </div>
     );
   }
 
-  const selectAlbumTrack = (song: Song) => {
-    const index = albumTracks.findIndex((track) => track.id === song.id);
-    if (index < 0) return;
-    playPlaylist([
-      ...albumTracks.slice(index),
-      ...albumTracks.slice(0, index),
-    ]);
-  };
-
   return (
-    <section
-      key={activeSong.id}
-      className="relative isolate min-h-[620px] overflow-hidden bg-[#05030e] text-white lg:h-[620px] lg:min-h-[620px]"
-      style={{
-        "--mw-primary": primary,
-        "--mw-secondary": secondary,
-      } as React.CSSProperties}
-    >
-      {/* Cover-driven cosmic atmosphere */}
-      <div className="pointer-events-none absolute inset-0 -z-30">
+    <section className="relative isolate flex min-h-dvh w-full max-w-full flex-col justify-between overflow-x-hidden bg-[#04030e] px-4 pb-36 pt-5 text-white sm:px-7 lg:px-9">
+      {/* Rich Multi-Layer Cosmic Nebula, Planet & Horizon Background */}
+      <div className="pointer-events-none fixed inset-0 -z-20">
         <Image
-          src={activeSong.image}
-          alt=""
+          unoptimized
+          src="/moonwave/assets/now-playing-bg.png"
+          alt="MoonWave Cosmic Stage"
           fill
           priority
           sizes="100vw"
-          className="scale-110 object-cover opacity-30 blur-3xl"
+          className="object-cover object-center opacity-75"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(circle at 34% 44%, rgba(139,92,246,0.34), rgba(34,211,238,0.16) 44%, rgba(4,3,14,0.88) 84%)",
+          }}
+        />        <div
+          className="absolute inset-x-0 bottom-0 h-44"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(4,3,14,0) 0%, rgba(4,3,14,0.94) 100%)",
+          }}
         />
       </div>
-      <div
-        className="pointer-events-none absolute inset-0 -z-20"
-        style={{
-          background: `radial-gradient(ellipse at 30% 42%, ${primary}55, transparent 48%), radial-gradient(ellipse at 85% 15%, ${secondary}45, transparent 42%)`,
-        }}
-      />
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-[#080414]/20 via-[#080414]/35 to-[#080414]/85" />
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-[#05030e] via-transparent to-[#05030e]/25" />
 
-      <div className="relative z-10 grid min-h-[680px] gap-5 px-4 py-4 sm:px-6 lg:min-h-[680px] lg:grid-cols-[minmax(0,1.15fr)_minmax(390px,.9fr)] lg:gap-6 lg:px-7 lg:py-3">
-        {/* LEFT: MOONWAVE SPATIAL CANVAS */}
-        <div className="relative z-10 flex min-w-0 flex-col items-center justify-center overflow-hidden py-6 text-center">
+      {/* Top Bar */}
+      <div className="relative z-10 mb-5 flex items-center justify-between gap-4">
+        <Link
+          href="/"
+          prefetch
+          title="Press H to go Home"
+          className="inline-flex items-center gap-2 rounded-full bg-[#0a071e]/75 px-4 py-1.5 text-xs font-semibold text-violet-100/90 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-xl transition hover:bg-violet-500/25 hover:text-cyan-200"
+        >
+          <ArrowLeft size={14} />
+          <span>Home</span>
+          <kbd className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-cyan-200">
+            H
+          </kbd>
+        </Link>
 
-          {/* Ambient spatial field */}
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <div className="absolute h-[440px] w-[440px] rounded-full bg-violet-600/[0.08] blur-[90px]" />
-            <div className="absolute h-[350px] w-[350px] rounded-full border border-violet-300/[0.08]" />
-            <div className="absolute h-[430px] w-[430px] rounded-full border border-fuchsia-300/[0.07]" />
-            <div className="absolute h-[510px] w-[510px] rounded-full border border-blue-300/[0.05]" />
-          </div>
+        <div className="flex items-center gap-3">
+          <span className="text-[11px] font-extrabold uppercase tracking-[0.3em] text-cyan-300/90">
+            NOW PLAYING · {becaliveExperience.shortLabel}
+          </span>
+        </div>
+      </div>
 
-          {/* Listening status */}
-          <div className="relative z-10 mb-8 flex items-center gap-2 rounded-full border border-violet-300/20 bg-black/25 px-4 py-2 backdrop-blur-xl">
-            <span className={`h-2 w-2 rounded-full ${isPlaying ? "animate-pulse bg-emerald-400" : "bg-white/40"}`} />
-            <span className="text-[9px] font-bold uppercase tracking-[0.28em] text-violet-100/75">
-              {isPlaying ? "Now experiencing" : "Listening space"}
-            </span>
-            <span className="h-1 w-1 rounded-full bg-violet-300/60" />
-            <span className="text-[9px] font-semibold tracking-wider text-white/40">
-              MOONWAVE SPATIAL
-            </span>
-          </div>
-
-          {/* Floating album artwork */}
-          <div className="relative z-10 flex h-[min(31vw,340px)] w-[min(31vw,340px)] min-h-[230px] min-w-[230px] max-h-[340px] max-w-[340px] items-center justify-center">
-
+      {/* Open 2-Column Stage */}
+      <div className="relative z-10 mx-auto grid w-full max-w-full flex-1 items-center gap-8 lg:grid-cols-[minmax(0,1.18fr)_minmax(340px,0.82fr)]">
+        {/* Left / Center: Luxurious Dimensional Globe & Orbital Constellation */}
+        <div className="flex flex-col items-center justify-center py-4 text-center">
+          <div className="relative flex h-[340px] w-[340px] items-center justify-center sm:h-[400px] sm:w-[400px]">
+            {/* Outer Ambient Aura */}
             <div
-              className={`absolute inset-[-38px] rounded-full blur-3xl transition-opacity duration-1000 ${isPlaying ? "opacity-50" : "opacity-25"}`}
-              style={{ backgroundColor: primary }}
+              className="pointer-events-none absolute inset-1 rounded-full blur-2xl"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(56,189,248,0.22) 25%, rgba(139,92,246,0.24) 60%, transparent 76%)",
+              }}
             />
 
+            {/* Primary Orbital Track Ring */}
+            <div className="pointer-events-none absolute inset-[22px] rounded-full border border-cyan-300/35 shadow-[0_0_36px_rgba(56,189,248,0.25),inset_0_0_24px_rgba(139,92,246,0.18)]" />
+
+            {/* Secondary Inner Harmonic Ring */}
             <div
-              className="absolute inset-[-30px] rounded-full border border-violet-300/40"
-              style={{ boxShadow: `0 0 40px ${primary}44` }}
+              className={`pointer-events-none absolute inset-[46px] rounded-full border border-dashed border-violet-300/35 ${
+                isPlaying ? "animate-[spin_48s_linear_infinite]" : ""
+              }`}
             />
 
+            {/* Equatorial Tilted Luxury Halo */}
             <div
-              className="absolute inset-[-20px] rounded-full border border-fuchsia-300/30"
-              style={{ transform: "rotateX(62deg) rotateZ(-18deg)" }}
+              className="pointer-events-none absolute inset-[14px] rounded-full border border-white/10"
+              style={{
+                transform: "rotateX(68deg) rotateZ(-18deg)",
+              }}
             />
 
+            {/* Central Luxury Globe */}
             <div
-              className={`absolute inset-[-27px] rounded-full border border-blue-300/25 ${isPlaying ? "animate-[spin_32s_linear_infinite]" : ""}`}
+              className={`relative flex h-[212px] w-[212px] items-center justify-center overflow-hidden rounded-full shadow-[0_24px_80px_rgba(124,58,237,0.62),0_0_120px_rgba(34,211,238,0.34),inset_0_0_38px_rgba(255,255,255,0.22)] sm:h-[248px] sm:w-[248px] ${
+                isPlaying ? "animate-[spin_64s_linear_infinite]" : ""
+              }`}
             >
-              <span className="absolute left-1/2 top-[-4px] h-2 w-2 rounded-full bg-fuchsia-300 shadow-[0_0_16px_#e879f9]" />
-            </div>
-
-            <div
-              className={`absolute inset-[-12px] rounded-full border-2 transition-all duration-700 ${isPlaying ? "shadow-[0_0_35px_var(--mw-primary)]" : ""}`}
-              style={{ borderColor: `${primary}99` }}
-            />
-
-            <div className="relative h-full w-full overflow-hidden rounded-full border-2 border-white/40 shadow-[0_25px_100px_rgba(0,0,0,.65)]">
-              <Image
-                src={activeSong.image}
-                alt={activeSong.title}
-                fill
-                priority
-                sizes="340px"
-                className="object-cover"
-              />
+              {/* Sculpted Dual-Hemisphere Ocean & Solar Amber Core */}
               <div
                 className="absolute inset-0"
                 style={{
-                  background: `linear-gradient(145deg, ${primary}22, transparent 55%, ${secondary}44)`,
+                  background:
+                    "linear-gradient(118deg, #0f3d68 0%, #1d70b8 28%, #38bdf8 47%, #fb923c 53%, #ea580c 78%, #7c2d12 100%)",
                 }}
               />
-              <div className="absolute inset-0 rounded-full ring-1 ring-inset ring-white/20" />
+
+              {/* Atmospheric Top-Left Specular Highlight & Deep Limb Shadow */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(circle at 30% 24%, rgba(255,255,255,0.42) 0%, rgba(186,230,253,0.14) 26%, rgba(4,3,16,0.28) 68%, rgba(3,2,12,0.86) 100%)",
+                }}
+              />
+
+              {/* Subtle Meridian & Horizon Rim */}
+              <div className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-inset ring-white/30" />
+
+              <span className="relative z-10 select-none text-2xl font-black tracking-[0.16em] text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.92)] sm:text-3xl">
+                BECALIVE
+              </span>
             </div>
+
+            {/* 8 Numbered Orbital Nodes (1..8) */}
+            {BECALIVE_EXPERIENCES.slice(0, 8).map((exp, idx) => {
+              const isSelected = exp.id === becaliveExperience.id;
+              const isHovered = exp.id === hoveredId;
+              const angleDeg = -90 + idx * 45;
+              const rad = (angleDeg * Math.PI) / 180;
+              const radiusPct = 44.5;
+              const xPct = 50 + radiusPct * Math.cos(rad);
+              const yPct = 50 + radiusPct * Math.sin(rad);
+              const isCyanNode = idx < 3;
+
+              return (
+                <button
+                  key={exp.id}
+                  type="button"
+                  onClick={() => handleSelectExp(exp)}
+                  onMouseEnter={() => setHoveredId(exp.id)}
+                  onMouseLeave={() => setHoveredId(null)}
+                  title={`${exp.label} — ${exp.tagline}`}
+                  aria-label={`Dimension ${idx + 1}: ${exp.shortLabel}`}
+                  style={{
+                    left: `${xPct}%`,
+                    top: `${yPct}%`,
+                    transform: `translate(-50%, -50%) scale(${
+                      isSelected ? 1.16 : isHovered ? 1.09 : 1
+                    })`,
+                    background: isCyanNode
+                      ? "radial-gradient(circle at 32% 28%, #7dd3fc, #38bdf8 48%, #0369a1 100%)"
+                      : "radial-gradient(circle at 32% 28%, #e9d5ff, #c084fc 48%, #6b21a8 100%)",
+                    boxShadow: isSelected
+                      ? "0 0 26px rgba(255,255,255,0.92), 0 0 18px rgba(34,211,238,0.85)"
+                      : "0 0 18px rgba(139,92,246,0.62), inset 0 1px 2px rgba(255,255,255,0.65)",
+                  }}
+                  className="group/orb absolute z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-xs font-black text-white transition-all duration-200 sm:h-10 sm:w-10"
+                >
+                  <span className="drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]">
+                    {idx + 1}
+                  </span>
+                  <span className="pointer-events-none absolute -top-7 hidden whitespace-nowrap rounded-full bg-[#090617]/95 px-2.5 py-0.5 text-[10px] font-semibold text-white shadow group-hover/orb:block">
+                    {exp.shortLabel}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Track identity */}
-          <div className="relative z-10 mt-9">
-            <div className="flex items-center justify-center gap-2 text-[9px] font-bold uppercase tracking-[0.38em] text-violet-200/60">
-              <span className="h-px w-8 bg-violet-300/40" />
-              THE SOUND UNIVERSE
-              <span className="h-px w-8 bg-violet-300/40" />
-            </div>
-
-            <div className="mt-3 flex max-w-full items-center justify-center gap-3">
-              <h1 className="max-w-[min(65vw,520px)] truncate text-3xl font-black tracking-[-0.055em] text-white sm:text-4xl lg:text-5xl">
+          {/* Title, Heart & Artist / Mode Block */}
+          <div className="mt-4 flex flex-col items-center">
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-2xl font-black tracking-tight text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.9)] sm:text-3xl">
                 {activeSong.title}
               </h1>
               <button
                 type="button"
                 onClick={() => toggleLike(activeSong)}
                 aria-label={isLiked ? "Unlike song" : "Like song"}
-                className="shrink-0 transition duration-300 hover:scale-125"
-                style={{ color: isLiked ? primary : "rgba(255,255,255,.8)" }}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.08] backdrop-blur-md transition hover:bg-white/15"
+                style={{
+                  color: isLiked ? "#22d3ee" : "rgba(255,255,255,0.82)",
+                }}
               >
-                <Heart size={23} fill={isLiked ? "currentColor" : "none"} />
+                <Heart size={14} fill={isLiked ? "currentColor" : "none"} />
+              </button>
+            </div>
+            <p className="mt-1 text-xs font-semibold text-violet-100/85 drop-shadow sm:text-sm">
+              {activeSong.artist} · {becaliveExperience.shortLabel}
+            </p>
+          </div>
+        </div>
+
+        {/* Right Column: Open Cosmic Glass Lyrics / Queue / About + Up Next */}
+        <div className="flex flex-col gap-5">
+          <div className="rounded-[26px] bg-[#08061a]/72 p-4 shadow-[0_24px_64px_rgba(0,0,0,0.58)] backdrop-blur-2xl sm:p-5">
+            <div className="mb-4 grid grid-cols-3 gap-2 rounded-full bg-[#050412]/75 p-1">
+              <button
+                type="button"
+                onClick={() => setActiveTab("lyrics")}
+                className={`flex items-center justify-center gap-1.5 rounded-full py-2 text-xs font-bold transition ${
+                  activeTab === "lyrics"
+                    ? "bg-gradient-to-r from-[#8b5cf6] to-[#06b6d4] text-white shadow-[0_0_20px_rgba(139,92,246,0.45)]"
+                    : "text-white/65 hover:text-white"
+                }`}
+              >
+                <Mic2 size={13} />
+                <span>Lyrics</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("queue")}
+                className={`flex items-center justify-center gap-1.5 rounded-full py-2 text-xs font-bold transition ${
+                  activeTab === "queue"
+                    ? "bg-gradient-to-r from-[#8b5cf6] to-[#06b6d4] text-white shadow-[0_0_20px_rgba(139,92,246,0.45)]"
+                    : "text-white/65 hover:text-white"
+                }`}
+              >
+                <ListMusic size={13} />
+                <span>Queue</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("about")}
+                className={`flex items-center justify-center gap-1.5 rounded-full py-2 text-xs font-bold transition ${
+                  activeTab === "about"
+                    ? "bg-gradient-to-r from-[#8b5cf6] to-[#06b6d4] text-white shadow-[0_0_20px_rgba(139,92,246,0.45)]"
+                    : "text-white/65 hover:text-white"
+                }`}
+              >
+                <Info size={13} />
+                <span>About</span>
               </button>
             </div>
 
-            <p className="mt-2 flex items-center justify-center gap-2 text-sm text-white/65">
-              {activeSong.artist}
-              <BadgeCheck size={15} className="fill-blue-500 text-blue-500" />
-            </p>
-          </div>
-
-          {/* Album and audio identity */}
-          <div className="relative z-10 mt-5 flex flex-wrap items-center justify-center gap-2">
-            <span className="rounded-full border border-white/10 bg-white/[0.045] px-4 py-2 text-[10px] font-medium text-white/70 backdrop-blur-xl">
-              {activeSong.album}
-            </span>
-            <span className="rounded-full border border-violet-300/20 bg-violet-500/[0.08] px-4 py-2 text-[10px] font-semibold tracking-wider text-violet-200">
-              <AudioLines size={12} className="mr-1.5 inline" />
-              LOSSLESS AUDIO
-            </span>
-            <span className="rounded-full border border-white/10 bg-white/[0.045] px-4 py-2 text-[10px] text-white/55">
-              {activeSong.year ?? "MoonWave"}
-            </span>
-          </div>
-
-          {/* Spatial sound signature */}
-          <div className="relative z-10 mt-8 flex items-center gap-3">
-            <div className="h-px w-10 bg-gradient-to-r from-transparent to-violet-300/50" />
-            <span className="text-[9px] font-bold uppercase tracking-[0.32em] text-white/35">
-              {activeSong.genre || "SPATIAL SOUND EXPERIENCE"}
-            </span>
-            <div className="h-px w-10 bg-gradient-to-l from-transparent to-violet-300/50" />
-          </div>
-
-          <p className="relative z-10 mt-4 max-w-sm text-xs leading-6 text-white/35">
-            Every frequency. Every emotion. Experience the music beyond sound.
-          </p>
-        </div>
-
-        {/* RIGHT: Lyrics, queue, album and about */}
-        <aside className="relative z-10 flex min-w-0 flex-col gap-3 py-1 lg:min-h-0">
-          <section className="flex h-[440px] min-h-[420px] flex-none flex-col overflow-hidden rounded-[27px] border border-violet-300/20 bg-[#090716]/85 shadow-[0_0_40px_rgba(139,92,246,.12)] backdrop-blur-2xl lg:min-h-0">
-            <div className="grid grid-cols-4 gap-1 border-b border-white/10 p-3">
-              <PanelButton active={activeTab === "lyrics"} onClick={() => setActiveTab("lyrics")} icon={<Mic2 size={16} />} label="Lyrics" />
-              <PanelButton active={activeTab === "queue"} onClick={() => setActiveTab("queue")} icon={<ListMusic size={16} />} label="Queue" />
-              <PanelButton active={activeTab === "album"} onClick={() => setActiveTab("album")} icon={<Layers3 size={16} />} label="Album" />
-              <PanelButton active={activeTab === "about"} onClick={() => setActiveTab("about")} icon={<Info size={16} />} label="About" />
-            </div>
-
             {activeTab === "lyrics" && (
-              <>
-                <div className="flex min-h-0 flex-1 flex-col justify-start gap-1 overflow-y-auto px-4 py-3 sm:px-6">
-                  {lyrics.length ? (
-                    lyrics.map((line, index) => {
-                      const active = index === activeLyricIndex;
-                      return (
+              <div
+                ref={lyricsContainerRef}
+                className="h-[min(58vh,520px)] min-h-[280px] space-y-4 overflow-y-auto overscroll-contain scroll-smooth pr-2 text-left [scrollbar-width:thin] [scrollbar-color:rgba(167,139,250,0.45)_transparent]"
+              >
+                {lyricLines.length > 0 ? (
+                  lyricLines.map((item, idx) => {
+                    const focused = idx === activeLyricIdx;
+                    return (
+                      <div
+                        key={`${item.line}-${idx}`}
+                        ref={focused ? lyricRef : undefined}
+                        className="space-y-0.5"
+                      >
+                        {item.section && (
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-200/90">
+                            {item.section}
+                          </p>
+                        )}
+                        {typeof item.bar === "number" && (
+                          <p className="text-[9px] font-semibold tracking-wider text-white/30">
+                            BAR {item.bar}
+                            {typeof item.time === "number"
+                              ? ` · ${Math.floor(item.time / 60)}:${(item.time % 60).toFixed(1).padStart(4, "0")}`
+                              : ""}
+                          </p>
+                        )}
                         <p
-                          key={`${activeSong.id}-${line.time}-${index}`}
-                          ref={active ? lyricRef : null}
-                          className={`rounded-full px-3 py-2.5 text-center text-sm leading-relaxed transition sm:text-base ${
-                            active ? "font-bold text-white" : "text-violet-100/65"
+                          className={`text-xs sm:text-sm transition-colors ${
+                            focused
+                              ? "scale-[1.01] font-extrabold text-white drop-shadow-[0_0_14px_rgba(167,139,250,0.55)]"
+                              : "font-medium text-white/45"
                           }`}
-                          style={
-                            active
-                              ? {
-                                  border: `1px solid ${primary}99`,
-                                  background: `linear-gradient(90deg, ${primary}55, ${secondary}44, ${primary}55)`,
-                                  boxShadow: `0 0 22px ${primary}33`,
-                                }
-                              : undefined
-                          }
                         >
-                          {line.text}
+                          {item.line}
                         </p>
-                      );
-                    })
-                  ) : (
-                    <div className="flex flex-1 flex-col items-center justify-center text-center">
-                      <Mic2 size={30} className="text-violet-300/70" />
-                      <p className="mt-3 text-sm text-white/65">Lyrics are not available for this track yet.</p>
-                    </div>
-                  )}
-                </div>
-
-              </>
-            )}
-
-            {activeTab === "queue" && (
-              <div className="flex min-h-0 flex-1 flex-col">
-                <div className="flex items-center justify-between border-b border-white/10 px-5 py-3">
-                  <div>
-                    <p className="text-sm font-semibold">Up Next ({upcoming.length})</p>
-                    <p className="mt-1 text-[11px] text-white/40">Your listening queue</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={clearQueue}
-                    disabled={!queue.length}
-                    className="text-xs text-white/50 hover:text-white disabled:opacity-30"
-                  >
-                    Clear queue
-                  </button>
-                </div>
-                <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
-                  {upcoming.length ? upcoming.map((song, index) => (
-                    <QueueRow
-                      key={`${song.id}-${index}`}
-                      song={song}
-                      onPlay={() => playSong(song)}
-                      onRemove={() => removeFromQueue(song.id)}
-                    />
-                  )) : (
-                    <p className="py-12 text-center text-sm text-white/45">Your queue is empty.</p>
-                  )}
-                </div>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <p className="py-5 text-center text-xs text-white/45">
+                    Lyrics are not available for this track yet.
+                  </p>
+                )}
               </div>
             )}
 
-            {activeTab === "album" && (
-              <div className="flex min-h-0 flex-1 flex-col">
-                <div className="flex items-center gap-3 border-b border-white/10 p-4">
-                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl">
-                    <Image src={activeSong.image} alt={activeSong.album} fill sizes="64px" className="object-cover" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-base font-bold">{activeSong.album}</p>
-                    <p className="mt-1 text-xs text-white/55">{activeSong.artist}</p>
-                    <p className="mt-1 text-[10px] text-violet-300">{activeSong.year} · {albumTracks.length} TRACKS</p>
-                  </div>
-                </div>
-                <div className="min-h-0 flex-1 space-y-1 overflow-y-auto p-3">
-                  {albumTracks.map((song, index) => (
-                    <button
-                      type="button"
-                      key={song.id}
-                      onClick={() => selectAlbumTrack(song)}
-                      className={`flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition hover:bg-white/[0.06] ${
-                        song.id === activeSong.id ? "bg-violet-500/15" : ""
-                      }`}
-                    >
-                      <span className="w-5 text-center text-xs text-white/35">{index + 1}</span>
-                      <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg">
-                        <Image src={song.image} alt={song.title} fill sizes="40px" className="object-cover" />
-                      </div>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold">{song.title}</span>
-                        <span className="mt-1 block truncate text-xs text-white/45">{song.artist}</span>
-                      </span>
-                      <Play size={14} className="text-white/45" />
-                    </button>
-                  ))}
-                  {!albumTracks.length && <p className="py-10 text-center text-sm text-white/45">No tracks found for this album.</p>}
-                </div>
+            {activeTab === "queue" && (
+              <div className="max-h-[215px] space-y-2 overflow-y-auto pr-1 text-left">
+                {upNextList.map((song, idx) => (
+                  <button
+                    key={song.id}
+                    type="button"
+                    onClick={() => void playSong(song)}
+                    className="flex w-full items-center justify-between gap-2.5 rounded-xl bg-white/[0.04] px-3 py-2 text-left transition hover:bg-violet-500/20"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-bold text-white">
+                        {idx + 1}. {song.title}
+                      </p>
+                      <p className="truncate text-[11px] text-white/65">
+                        {song.artist}
+                      </p>
+                    </div>
+                    <Play size={12} className="shrink-0 fill-current text-cyan-300" />
+                  </button>
+                ))}
               </div>
             )}
 
             {activeTab === "about" && (
-              <div className="flex flex-1 flex-col items-center justify-center p-7 text-center">
-                <div className="relative h-32 w-32 overflow-hidden rounded-2xl border border-white/10 shadow-xl">
-                  <Image src={activeSong.image} alt={activeSong.title} fill sizes="128px" className="object-cover" />
+              <div className="max-h-[215px] space-y-2.5 overflow-y-auto pr-1 text-left">
+                <div className="flex items-center gap-2 text-xs font-bold text-cyan-300">
+                  <Disc3 size={14} />
+                  <span>{activeSong.title}</span>
                 </div>
-                <h3 className="mt-5 text-xl font-bold">{activeSong.title}</h3>
-                <p className="mt-1 text-sm text-white/55">{activeSong.artist}</p>
-                <div className="mt-5 grid w-full max-w-sm grid-cols-2 gap-2 text-left">
-                  <InfoTile label="Album" value={activeSong.album} />
-                  <InfoTile label="Release year" value={String(activeSong.year ?? "—")} />
-                  <InfoTile label="Genre" value={activeSong.genre ?? "—"} />
-                  <InfoTile label="Duration" value={activeSong.durationLabel ?? "—"} />
-                </div>
+                <p className="text-xs leading-relaxed text-white/80">
+                  Performed by{" "}
+                  <span className="font-semibold text-white">
+                    {activeSong.artist}
+                  </span>{" "}
+                  inside the MoonWave universe, tuned to{" "}
+                  <span className="font-semibold text-cyan-200">
+                    {becaliveExperience.label}
+                  </span>
+                  .
+                </p>
               </div>
             )}
-          </section>
+          </div>
 
-          {/* UP NEXT preview */}
-          <section className="min-h-[145px] overflow-hidden rounded-[25px] border border-violet-300/20 bg-[#090716]/85 px-4 py-3 shadow-[0_0_30px_rgba(139,92,246,.1)] backdrop-blur-2xl">
-            <div className="mb-2 flex items-center justify-between">
-              <div>
-                <h2 className="text-sm font-bold">Up Next <span className="text-white/45">({upcoming.length})</span></h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setAutoplay((value) => !value)}
-                className="flex items-center gap-2 text-[11px] text-white/65"
-              >
-                Autoplay
-                <span className={`relative h-5 w-10 rounded-full transition ${autoplay ? "bg-violet-600" : "bg-white/20"}`}>
-                  <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition ${autoplay ? "left-[22px]" : "left-0.5"}`} />
-                </span>
-              </button>
+          {/* Up Next Panel */}
+          <div className="rounded-[26px] bg-[#08061a]/68 p-4 shadow-[0_20px_52px_rgba(0,0,0,0.52)] backdrop-blur-2xl sm:p-5">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-xs font-extrabold uppercase tracking-[0.22em] text-white/90">
+                Up Next ({upNextList.length})
+              </h2>
             </div>
-            {upcoming.slice(0, 3).map((song, index) => (
-              <QueueRow
-                key={`${song.id}-preview-${index}`}
-                song={song}
-                onPlay={() => playSong(song)}
-                onRemove={() => removeFromQueue(song.id)}
-                compact
-              />
-            ))}
-            {!upcoming.length && (
-              <p className="py-4 text-center text-xs text-white/40">Add tracks to your queue to see what plays next.</p>
-            )}
-            <button
-              type="button"
-              onClick={() => setActiveTab("queue")}
-              className="mt-2 w-full border-t border-white/[0.07] pt-2 text-center text-[11px] font-semibold text-violet-300 hover:text-white"
-            >
-              View full queue
-            </button>
-          </section>
-        </aside>
+
+            <div className="space-y-2">
+              {upNextList.map((song, idx) => (
+                <button
+                  key={song.id}
+                  type="button"
+                  onClick={() => void playSong(song)}
+                  className="flex w-full items-center justify-between gap-3 rounded-xl bg-white/[0.04] px-3 py-2 text-left transition hover:bg-violet-500/20"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="text-xs font-bold text-cyan-300">
+                      {idx + 1}.
+                    </span>
+                    <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-lg">
+                      <Image
+                        unoptimized
+                        src={song.image || "/moonwave/assets/cover.png"}
+                        alt={song.title}
+                        fill
+                        sizes="32px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-bold text-white">
+                        {song.title}
+                      </p>
+                      <p className="truncate text-[10.5px] text-white/65">
+                        {song.artist}
+                      </p>
+                    </div>
+                  </div>
+                  <Play size={12} className="shrink-0 fill-current text-violet-300" />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
-  );
-}
-
-function QueueRow({
-  song,
-  onPlay,
-  onRemove,
-  compact = false,
-}: {
-  song: Song;
-  onPlay: () => void;
-  onRemove: () => void;
-  compact?: boolean;
-}) {
-  return (
-    <div className="group flex min-w-0 items-center gap-3 border-b border-white/[0.06] py-2 last:border-0">
-      <button
-        type="button"
-        onClick={onPlay}
-        className={`relative shrink-0 overflow-hidden rounded-lg ${compact ? "h-11 w-14" : "h-12 w-12"}`}
-        aria-label={`Play ${song.title}`}
-      >
-        <Image src={song.image} alt={song.title} fill sizes="56px" className="object-cover" />
-        <span className="absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition group-hover:opacity-100">
-          <Play size={15} fill="white" />
-        </span>
-      </button>
-      <button type="button" onClick={onPlay} className="min-w-0 flex-1 text-left">
-        <span className="block truncate text-xs font-semibold text-white">{song.title}</span>
-        <span className="mt-1 block truncate text-[10px] text-white/50">{song.artist}</span>
-      </button>
-      <span className="shrink-0 text-[10px] text-white/45">{song.durationLabel}</span>
-      <button type="button" onClick={onRemove} aria-label={`Remove ${song.title}`} className="shrink-0 p-1 text-white/30 transition hover:text-white">
-        <X size={14} />
-      </button>
-    </div>
-  );
-}
-
-function InfoTile({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0 rounded-xl border border-white/[0.08] bg-white/[0.035] p-3">
-      <p className="text-[9px] font-bold uppercase tracking-wider text-white/35">{label}</p>
-      <p className="mt-1 truncate text-xs font-semibold text-white/85">{value}</p>
-    </div>
   );
 }

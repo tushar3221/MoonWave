@@ -6,12 +6,13 @@ import { motion } from "framer-motion";
 import { usePlayer } from "@/app/context/AudioProvider";
 
 export default function Artwork() {
-  const { currentSong, isPlaying } = usePlayer();
+  const { currentSong, isPlaying, spatialOrbit } = usePlayer();
+  const accent = spatialOrbit ? "#22d3ee" : currentSong.theme.primary;
 
   return (
     <motion.div
       whileHover={{
-        scale: 1.035,
+        scale: 1.045,
       }}
       transition={{
         type: "spring",
@@ -22,10 +23,24 @@ export default function Artwork() {
     >
       {/* Theme aura */}
       <div
-        className="absolute inset-0 rounded-[16px] blur-xl opacity-30"
+        className="absolute inset-0 rounded-full blur-xl opacity-35"
         style={{
-          background: currentSong.theme.primary,
-          transform: "scale(1.12)",
+          background: accent,
+          transform: "scale(1.18)",
+        }}
+      />
+
+      {/* Orbital holographic halo ring */}
+      <motion.div
+        animate={isPlaying ? { rotate: 360 } : { rotate: 0 }}
+        transition={{
+          duration: 14,
+          repeat: isPlaying ? Infinity : 0,
+          ease: "linear",
+        }}
+        className="pointer-events-none absolute -inset-1 rounded-[18px] border-dashed"
+        style={{
+          borderColor: isPlaying ? `${accent}70` : "rgba(255,255,255,0.12)",
         }}
       />
 
@@ -35,24 +50,19 @@ export default function Artwork() {
           isPlaying
             ? {
                 boxShadow: [
-                  `0 0 0px ${currentSong.theme.primary}00`,
-                  `0 0 18px ${currentSong.theme.primary}35`,
-                  `0 0 0px ${currentSong.theme.primary}00`,
+                  `0 0 0px ${accent}00`,
+                  `0 0 20px ${accent}45`,
+                  `0 0 0px ${accent}00`,
                 ],
               }
             : {}
         }
         transition={{
-          duration: 3,
+          duration: 2.6,
           repeat: Infinity,
           ease: "easeInOut",
         }}
-        className="
-          relative h-full w-full
-          overflow-hidden rounded-[15px]
-          border border-white/[0.12]
-          bg-white/5
-        "
+        className="relative h-full w-full overflow-hidden rounded-[15px] border-white/[0.16] bg-white/5"
       >
         <Image
           src={currentSong.image}
@@ -63,14 +73,14 @@ export default function Artwork() {
           priority
         />
 
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-black/25 via-transparent to-white/10" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-black/30 via-transparent to-white/15" />
 
         {isPlaying && (
           <div
             className="pointer-events-none absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full"
             style={{
-              background: currentSong.theme.primary,
-              boxShadow: `0 0 8px ${currentSong.theme.primary}`,
+              background: accent,
+              boxShadow: `0 0 8px ${accent}`,
             }}
           />
         )}

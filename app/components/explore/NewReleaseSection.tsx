@@ -28,7 +28,7 @@ export default function NewReleaseSection({
       <div className="flex items-end justify-between gap-4">
         <div>
           <div className="mb-2 flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full border border-cyan-400/20 bg-cyan-400/10">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full border-cyan-400/20 bg-cyan-400/10">
               <Sparkles size={14} className="text-cyan-300" />
             </span>
 
@@ -59,7 +59,7 @@ export default function NewReleaseSection({
 
         <button
           type="button"
-          className="group hidden items-center gap-2 rounded-full border border-white/[0.07] bg-white/[0.025] px-4 py-2.5 text-xs font-semibold text-white/40 transition-all duration-300 hover:border-white/[0.14] hover:bg-white/[0.06] hover:text-white sm:flex"
+          className="group hidden items-center gap-2 rounded-full border-white/[0.07] bg-white/[0.025] px-4 py-2.5 text-xs font-semibold text-white/40 transition-all duration-300 hover:border-white/[0.14] hover:bg-white/[0.06] hover:text-white sm:flex"
         >
           View all
           <ArrowUpRight
@@ -86,7 +86,7 @@ export default function NewReleaseSection({
               duration: 0.25,
               ease: "easeOut",
             }}
-            className="group relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-white/[0.025] text-left shadow-[0_18px_60px_rgba(0,0,0,0.2)] transition-all duration-300 hover:border-white/[0.14] hover:bg-white/[0.045] hover:shadow-[0_28px_85px_rgba(0,0,0,0.36)]"
+            className="group relative overflow-hidden rounded-[28px] border-white/[0.08] bg-white/[0.025] text-left shadow-[0_18px_60px_rgba(0,0,0,0.2)] transition-all duration-300 hover:border-white/[0.14] hover:bg-white/[0.045] hover:shadow-[0_28px_85px_rgba(0,0,0,0.36)]"
           >
             {/* ARTWORK */}
             <div className="relative aspect-[1.55] overflow-hidden">
@@ -102,11 +102,11 @@ export default function NewReleaseSection({
 
               {/* TOP META */}
               <div className="absolute inset-x-4 top-4 flex items-center justify-between">
-                <span className="rounded-full border border-white/10 bg-black/35 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.2em] text-white/75 backdrop-blur-xl">
+                <span className="rounded-full bg-black/35 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.2em] text-white/75 backdrop-blur-xl">
                   New release
                 </span>
 
-                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-black/30 text-white/55 backdrop-blur-xl">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black/30 text-white/55 backdrop-blur-xl">
                   <Disc3 size={14} />
                 </span>
               </div>
@@ -137,7 +137,7 @@ export default function NewReleaseSection({
                   </p>
                 </div>
 
-                <span className="shrink-0 rounded-full border border-violet-400/15 bg-violet-400/10 px-2.5 py-1 text-[8px] font-bold uppercase tracking-[0.18em] text-violet-200/70">
+                <span className="shrink-0 rounded-full border-violet-400/15 bg-violet-400/10 px-2.5 py-1 text-[8px] font-bold uppercase tracking-[0.18em] text-violet-200/70">
                   Fresh
                 </span>
               </div>

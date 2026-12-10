@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { usePlayer } from "@/app/context/AudioProvider";
+import { useLibrary } from "@/app/context/LibraryProvider";
 import { songs } from "@/app/data/songs";
 import { albums } from "@/app/data/albums";
 
@@ -86,7 +87,7 @@ function Stat({
 }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-fuchsia-300/20 bg-[#100b20]/80 text-fuchsia-200">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-fuchsia-300/20 bg-[#100b20]/80 text-fuchsia-200">
         <Icon size={17} strokeWidth={1.7} />
       </div>
 
@@ -104,16 +105,12 @@ function Stat({
 
 export default function ArtistPageExact() {
   const { playSong } = usePlayer();
+  const { library: likedSongs, toggleFavorite } = useLibrary();
 
   const [following, setFollowing] = useState(false);
-  const [likedSongs, setLikedSongs] = useState<string[]>([]);
 
   const toggleLike = (id: string) => {
-    setLikedSongs((current) =>
-      current.includes(id)
-        ? current.filter((songId) => songId !== id)
-        : [...current, id]
-    );
+    toggleFavorite(id);
   };
 
   const shareArtist = async () => {
@@ -139,7 +136,7 @@ export default function ArtistPageExact() {
 
       {/* ARTIST HERO */}
 
-      <section className="relative mx-3 mt-2 h-[346px] min-h-[346px] overflow-hidden rounded-[22px] border border-violet-400/25 bg-[#080512] shadow-[0_18px_65px_rgba(0,0,0,.35),0_0_35px_rgba(139,92,246,.09)]">
+      <section className="relative mx-3 mt-2 h-[346px] min-h-[346px] overflow-hidden rounded-[22px] border-violet-400/25 bg-[#080512] shadow-[0_18px_65px_rgba(0,0,0,.35),0_0_35px_rgba(139,92,246,.09)]">
 
         <ArtistArtwork />
 
@@ -180,7 +177,7 @@ export default function ArtistPageExact() {
               {genres.map((genre) => (
                 <span
                   key={genre}
-                  className="rounded-full border border-white/20 bg-[#080512]/65 px-3 py-1.5 text-[8px] font-bold uppercase tracking-[0.13em] text-white/85 backdrop-blur-md"
+                  className="rounded-full bg-[#080512]/65 px-3 py-1.5 text-[8px] font-bold uppercase tracking-[0.13em] text-white/85 backdrop-blur-md"
                 >
                   {genre}
                 </span>
@@ -195,7 +192,7 @@ export default function ArtistPageExact() {
                   const first = popularSongs[0];
                   if (first) playSong(first);
                 }}
-                className="inline-flex h-[41px] items-center gap-2.5 rounded-full border border-fuchsia-300/50 bg-gradient-to-r from-violet-500 via-fuchsia-600 to-fuchsia-500 px-6 text-[12px] font-bold text-white shadow-[0_0_25px_rgba(192,38,211,.4)] transition hover:scale-[1.03]"
+                className="inline-flex h-[41px] items-center gap-2.5 rounded-full border-fuchsia-300/50 bg-gradient-to-r from-violet-500 via-fuchsia-600 to-fuchsia-500 px-6 text-[12px] font-bold text-white shadow-[0_0_25px_rgba(192,38,211,.4)] transition hover:scale-[1.03]"
               >
                 <Play size={15} fill="currentColor" />
                 Play Artist
@@ -219,7 +216,7 @@ export default function ArtistPageExact() {
                 type="button"
                 onClick={shareArtist}
                 aria-label="Share artist"
-                className="flex h-[41px] w-[41px] items-center justify-center rounded-full border border-white/25 bg-black/40 text-white transition hover:border-fuchsia-300/50 hover:bg-white/10"
+                className="flex h-[41px] w-[41px] items-center justify-center rounded-full bg-black/40 text-white transition hover:border-fuchsia-300/50 hover:bg-white/10"
               >
                 <MoreHorizontal size={20} />
               </button>
@@ -229,7 +226,7 @@ export default function ArtistPageExact() {
 
           {/* ARTIST DETAILS */}
 
-          <aside className="relative z-20 flex flex-col justify-center gap-2.5 border-t border-white/10 bg-[#090615]/45 px-5 py-5 backdrop-blur-[3px] lg:my-5 lg:border-l lg:border-t-0 lg:bg-[#090615]/25 lg:px-3 lg:py-2">
+          <aside className="relative z-20 flex flex-col justify-center gap-2.5 bg-[#090615]/45 px-5 py-5 backdrop-blur-[3px] lg:my-5 lg:bg-[#090615]/25 lg:px-3 lg:py-2">
             {artistStats.map((stat) => (
               <Stat key={stat.label} {...stat} />
             ))}
@@ -266,7 +263,7 @@ export default function ArtistPageExact() {
             return (
               <div
                 key={song.id}
-                className="group flex h-[72px] min-w-0 items-center gap-3 rounded-[16px] border border-fuchsia-400/45 bg-gradient-to-r from-[#170b29] via-[#0d0918] to-[#090812] px-3 shadow-[0_0_15px_rgba(168,85,247,.10)] transition hover:border-fuchsia-300 hover:shadow-[0_0_26px_rgba(192,38,211,.25)] sm:gap-4 sm:px-4"
+                className="group flex h-[72px] min-w-0 items-center gap-3 rounded-[16px] border-fuchsia-400/45 bg-gradient-to-r from-[#170b29] via-[#0d0918] to-[#090812] px-3 shadow-[0_0_15px_rgba(168,85,247,.10)] transition hover:border-fuchsia-300 hover:shadow-[0_0_26px_rgba(192,38,211,.25)] sm:gap-4 sm:px-4"
               >
                 <span className="w-5 shrink-0 text-center text-[11px] font-bold text-fuchsia-200">
                   {String(index + 1).padStart(2, "0")}
@@ -276,7 +273,7 @@ export default function ArtistPageExact() {
                   type="button"
                   onClick={() => playSong(song)}
                   aria-label={`Play ${song.title}`}
-                  className="relative h-[49px] w-[49px] shrink-0 overflow-hidden rounded-[10px] border border-white/10"
+                  className="relative h-[49px] w-[49px] shrink-0 overflow-hidden rounded-[10px]"
                 >
                   <Image
                     src={song.image}
@@ -361,7 +358,7 @@ export default function ArtistPageExact() {
           {artistAlbums.slice(0, 3).map((album) => (
             <article
               key={album.id}
-              className="group min-w-0 overflow-hidden rounded-[17px] border border-violet-400/30 bg-gradient-to-b from-[#171020] to-[#080710] transition duration-300 hover:-translate-y-1 hover:border-fuchsia-400/70 hover:shadow-[0_0_28px_rgba(168,85,247,.15)]"
+              className="group min-w-0 overflow-hidden rounded-[17px] border-violet-400/30 bg-gradient-to-b from-[#171020] to-[#080710] transition duration-300 hover:-translate-y-1 hover:border-fuchsia-400/70 hover:shadow-[0_0_28px_rgba(168,85,247,.15)]"
             >
               <div className="relative aspect-[2/1] overflow-hidden">
                 <Image
@@ -372,7 +369,7 @@ export default function ArtistPageExact() {
                   className="object-cover transition duration-500 group-hover:scale-105"
                 />
 
-                <span className="absolute left-3 top-3 max-w-[85%] truncate rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-[8px] font-bold uppercase tracking-[0.12em] text-white backdrop-blur-md">
+                <span className="absolute left-3 top-3 max-w-[85%] truncate rounded-full bg-black/55 px-3 py-1.5 text-[8px] font-bold uppercase tracking-[0.12em] text-white backdrop-blur-md">
                   {album.genre}
                 </span>
 
@@ -385,7 +382,7 @@ export default function ArtistPageExact() {
                     if (firstSong) playSong(firstSong);
                   }}
                   aria-label={`Play ${album.title}`}
-                  className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/50 bg-black/65 text-white shadow-lg backdrop-blur-md transition hover:scale-110 hover:bg-fuchsia-600"
+                  className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/65 text-white shadow-lg backdrop-blur-md transition hover:scale-110 hover:bg-fuchsia-600"
                 >
                   <Play size={15} fill="currentColor" />
                 </button>
@@ -404,9 +401,9 @@ export default function ArtistPageExact() {
 
           {/* COMING SOON */}
 
-          <article className="flex min-h-[185px] flex-col items-center justify-center rounded-[17px] border border-dashed border-fuchsia-400/35 bg-[radial-gradient(circle_at_50%_25%,rgba(147,51,234,.17),transparent_55%),linear-gradient(145deg,#160c24,#080710)] text-center">
+          <article className="flex min-h-[185px] flex-col items-center justify-center rounded-[17px] border-dashed border-fuchsia-400/35 bg-[radial-gradient(circle_at_50%_25%,rgba(147,51,234,.17),transparent_55%),linear-gradient(145deg,#160c24,#080710)] text-center">
 
-            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-fuchsia-300/30 bg-fuchsia-500/10 text-fuchsia-200 shadow-[0_0_25px_rgba(192,38,211,.15)]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full border-fuchsia-300/30 bg-fuchsia-500/10 text-fuchsia-200 shadow-[0_0_25px_rgba(192,38,211,.15)]">
               <Disc3 size={23} strokeWidth={1.5} />
             </div>
 

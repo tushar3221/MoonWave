@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { usePlayer } from "@/app/context/AudioProvider";
+import { useLibrary } from "@/app/context/LibraryProvider";
 import { formatTime } from "@/app/utils/formatTime";
 
 const MOON_VIOLET = "#8B5CF6";
@@ -36,15 +37,16 @@ export default function PlaybackControls() {
     duration,
     progress,
     seek,
-    isLiked,
     currentSong,
-    toggleLike,
   } = usePlayer();
+
+  const { isFavorite, toggleFavorite } = useLibrary();
+  const isLiked = currentSong ? isFavorite(currentSong.id) : false;
 
   const safeProgress = Math.min(100, Math.max(0, progress));
 
   return (
-    <section className="relative overflow-hidden rounded-[30px] border border-white/[0.07] bg-[#070812]/75 shadow-[0_25px_80px_rgba(0,0,0,0.4)] backdrop-blur-2xl">
+    <section className="relative overflow-hidden rounded-[30px] border-white/[0.07] bg-[#070812]/75 shadow-[0_25px_80px_rgba(0,0,0,0.4)] backdrop-blur-2xl">
       {/* MoonWave atmosphere */}
       <div
         className="pointer-events-none absolute left-1/2 top-1/2 h-[360px] w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[110px] opacity-[0.07]"
@@ -56,7 +58,7 @@ export default function PlaybackControls() {
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div
-              className="flex h-8 w-8 items-center justify-center rounded-xl border"
+              className="flex h-8 w-8 items-center justify-center rounded-xl"
               style={{
                 borderColor: `${MOON_VIOLET}30`,
                 background: `${MOON_VIOLET}0d`,
@@ -123,7 +125,7 @@ export default function PlaybackControls() {
             />
 
             <div
-              className="pointer-events-none absolute top-1/2 z-[5] h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/50"
+              className="pointer-events-none absolute top-1/2 z-[5] h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full"
               style={{
                 left: `${safeProgress}%`,
                 backgroundColor: MOON_CYAN,
@@ -157,7 +159,7 @@ export default function PlaybackControls() {
             whileTap={{ scale: 0.95 }}
             onClick={togglePlay}
             aria-label={isPlaying ? "Pause" : "Play"}
-            className="group relative flex h-[72px] w-[72px] items-center justify-center rounded-full border border-white/10 bg-[#080a12] shadow-[0_15px_55px_rgba(0,0,0,0.65)] sm:h-[78px] sm:w-[78px]"
+            className="group relative flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#080a12] shadow-[0_15px_55px_rgba(0,0,0,0.65)] sm:h-[78px] sm:w-[78px]"
           >
             {/* orbit */}
             <motion.span
@@ -191,7 +193,7 @@ export default function PlaybackControls() {
               className="pointer-events-none absolute inset-[-12px] rounded-full bg-gradient-to-r from-violet-500 to-cyan-400 blur-xl"
             />
 
-            <span className="absolute inset-[6px] rounded-full border border-white/[0.06] bg-gradient-to-br from-white/[0.07] to-transparent" />
+            <span className="absolute inset-[6px] rounded-full border-white/[0.06] bg-gradient-to-br from-white/[0.07] to-transparent" />
 
             <span className="relative z-10 text-white">
               {isPlaying ? (
@@ -224,13 +226,13 @@ export default function PlaybackControls() {
         </div>
 
         {/* Lower rail */}
-        <div className="mt-5 flex flex-col gap-3 border-t border-white/[0.05] pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-5 flex flex-col gap-3 border-white/[0.05] pt-4 sm:flex-row sm:items-center sm:justify-between">
           {/* Favorite */}
           <motion.button
             whileHover={{ y: -1 }}
             whileTap={{ scale: 0.98 }}
-            onClick={() => currentSong && toggleLike(currentSong)}
-            className="flex h-9 w-fit items-center gap-2 rounded-full border border-white/[0.07] bg-white/[0.02] px-3.5 transition hover:border-violet-400/20 hover:bg-violet-500/[0.035]"
+            onClick={() => currentSong && toggleFavorite(currentSong.id)}
+            className="flex h-9 w-fit items-center gap-2 rounded-full border-white/[0.07] bg-white/[0.02] px-3.5 transition hover:border-violet-400/20 hover:bg-violet-500/[0.035]"
           >
             <Heart
               size={14}
@@ -244,7 +246,7 @@ export default function PlaybackControls() {
           </motion.button>
 
           {/* Volume */}
-          <div className="flex h-9 items-center gap-3 rounded-full border border-white/[0.07] bg-white/[0.02] px-3.5">
+          <div className="flex h-9 items-center gap-3 rounded-full border-white/[0.07] bg-white/[0.02] px-3.5">
             <Volume2 size={14} className="text-white/35" />
 
             <div className="relative w-28 sm:w-36">
@@ -306,7 +308,7 @@ function TransportButton({
       whileTap={{ scale: 0.92 }}
       onClick={onClick}
       aria-label={label}
-      className="flex h-10 w-10 items-center justify-center rounded-full border transition sm:h-11 sm:w-11"
+      className="flex h-10 w-10 items-center justify-center rounded-full transition sm:h-11 sm:w-11"
       style={{
         borderColor: active
           ? `${activeColor}50`

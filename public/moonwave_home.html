@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoonWave — BECALIVE Universe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #05040c;
+      --bg-deep: #090717;
+      --panel-bg: rgba(14, 11, 30, 0.72);
+      --panel-border: rgba(154, 118, 255, 0.22);
+      --neon-purple: #9b4dff;
+      --neon-violet: #6c38ff;
+      --neon-cyan: #38d9ff;
+      --neon-pink: #e255ff;
+      --text-primary: #f6f4ff;
+      --text-secondary: #a8a2c8;
+      --text-muted: #6e698f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* Cosmic background canvas & ambient glows */
+    .cosmic-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 68% 36%, rgba(118, 66, 255, 0.32) 0%, rgba(44, 18, 108, 0.14) 38%, rgba(5, 4, 12, 0.96) 76%),
+        radial-gradient(circle at 14% 78%, rgba(138, 56, 255, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 88% 14%, rgba(56, 217, 255, 0.14) 0%, transparent 40%),
+        linear-gradient(180deg, #06040f 0%, #090618 55%, #05030b 100%);
+      pointer-events: none;
+    }
+
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Main app shell: Sidebar + Main Area on top, Bottom Player Bar on bottom */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 224px 1fr;
+      grid-template-rows: 1fr 84px;
+      min-height: 100vh;
+    }
+
+    /* LEFT SIDEBAR */
+    .sidebar {
+      grid-column: 1;
+      grid-row: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px 16px 18px;
+      background: linear-gradient(180deg, rgba(11, 8, 25, 0.88) 0%, rgba(7, 5, 17, 0.94) 100%);
+      border-right: 1px solid rgba(145, 108, 255, 0.14);
+      overflow: hidden;
+    }
+
+    /* Flowing purple nebula wave on the sidebar */
+    .sidebar::before {
+      content: "";
+      position: absolute;
+      inset: -10% -35% -10% -15%;
+      background:
+        radial-gradient(ellipse 75% 55% at 25% 68%, rgba(142, 68, 255, 0.26), transparent 70%),
+        radial-gradient(ellipse 60% 40% at 65% 42%, rgba(92, 62, 255, 0.16), transparent 70%);
+      filter: blur(18px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .sidebar > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 2px 8px 24px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .brand-crescent {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #ffffff 0%, #c89bff 38%, #7a3cff 75%, #37168c 100%);
+      box-shadow: 0 0 18px rgba(148, 86, 255, 0.7), inset -6px -4px 10px rgba(10, 5, 28, 0.85);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .brand-crescent::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      right: -2px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #090616;
+      box-shadow: -3px 0 8px rgba(166, 118, 255, 0.45);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.08;
+    }
+
+    .brand-name {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.2px;
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 1.7px;
+      color: #9e96c7;
+      margin-top: 3px;
+      text-transform: uppercase;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 11px 15px;
+      border-radius: 12px;
+      color: #a9a3c9;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      width: 100%;
+    }
+
+    .nav-item svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .nav-item:hover {
+      color: #ffffff;
+      background: rgba(135, 84, 255, 0.1);
+    }
+
+    .nav-item.active {
+      color: #ffffff;
+      font-weight: 600;
+      background: linear-gradient(90deg, rgba(134, 72, 255, 0.42) 0%, rgba(92, 48, 214, 0.18) 100%);
+      border-color: rgba(168, 122, 255, 0.35);
+      box-shadow: 0 4px 20px rgba(114, 56, 255, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .nav-item.active svg {
+      opacity: 1;
+      filter: drop-shadow(0 0 6px rgba(190, 150, 255, 0.7));
+    }
+
+    /* Sidebar bottom mini card: BECALIVE Eight Worlds */
+    .sidebar-card {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(18, 13, 38, 0.82);
+      border: 1px solid rgba(152, 110, 255, 0.24);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+    }
+
+    .sidebar-card-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .sidebar-card-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.75), rgba(146, 66, 255, 0.85) 45%, rgba(24, 10, 62, 0.95) 85%);
+      border: 1px solid rgba(190, 150, 255, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      font-size: 7.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(138, 72, 255, 0.55);
+      flex-shrink: 0;
+    }
+
+    .sidebar-card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+    }
+
+    .sidebar-card-sub {
+      font-size: 10.5px;
+      color: #a69fc9;
+      margin-top: 1px;
+    }
+
+    .btn-explore-sm {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #e8e2ff;
+      background: rgba(124, 72, 245, 0.24);
+      border: 1px solid rgba(164, 122, 255, 0.35);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-explore-sm:hover {
+      background: rgba(145, 92, 255, 0.42);
+      color: #ffffff;
+    }
+
+    /* MAIN CONTENT AREA */
+    .main-content {
+      grid-column: 2;
+      grid-row: 1;
+      position: relative;
+      padding: 18px 28px 22px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .search-pill {
+      position: relative;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: min(460px, 46vw);
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: rgba(16, 12, 34, 0.78);
+      border: 1px solid rgba(150, 114, 255, 0.24);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(14px);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-pill:focus-within {
+      border-color: rgba(178, 132, 255, 0.65);
+      box-shadow: 0 0 22px rgba(132, 74, 255, 0.3);
+    }
+
+    .search-pill svg {
+      width: 15px;
+      height: 15px;
+      color: #9e97c4;
+      flex-shrink: 0;
+    }
+
+    .search-pill input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+
+    .search-pill input::placeholder {
+      color: #8f88b5;
+    }
+
+    .kbd-hint {
+      font-size: 10.5px;
+      color: #8c84b2;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 2px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.4px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+    }
+
+    .icon-circle-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(18, 14, 38, 0.78);
+      border: 1px solid rgba(154, 118, 255, 0.24);
+      color: #dcd6f7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .icon-circle-btn:hover {
+      border-color: rgba(182, 138, 255, 0.55);
+      color: #ffffff;
+      background: rgba(124, 70, 245, 0.22);
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: 7px;
+      right: 8px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #c06cff;
+      box-shadow: 0 0 8px #c06cff;
+    }
+
+    .avatar-pill {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(135deg, #56d8ff, #a855ff, #ff5ee0);
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #6ae3ff, #5c28d6 65%, #160933);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      color: #fff;
+    }
+
+    /* HERO SECTION */
+    .hero-section {
+      position: relative;
+      min-height: 332px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    /* Cosmic Planet & Traveler Artwork Canvas */
+    .hero-art-layer {
+      position: absolute;
+      inset: -18px -28px -10px 80px;
+      pointer-events: none;
+      z-index: 0;
+      overflow: visible;
+    }
+
+    #cosmicScene {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 2;
+      max-width: 490px;
+      padding-top: 8px;
+    }
+
+    .hero-kicker {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 3.4px;
+      color: #c7c0eb;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .hero-kicker::after {
+      content: "";
+      height: 1px;
+      width: 130px;
+      background: linear-gradient(90deg, rgba(185, 165, 255, 0.55), transparent);
+    }
+
+    .hero-title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: clamp(46px, 5.4vw, 70px);
+      line-height: 0.98;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 0%, #dcd3ff 48%, #8f84c9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 8px 28px rgba(126, 72, 255, 0.35));
+      margin: 4px 0 10px;
+    }
+
+    .hero-tagline-rule {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 2.6px;
+      color: #d0c9f5;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .hero-tagline-rule::before,
+    .hero-tagline-rule::after {
+      content: "";
+      height: 1px;
+      width: 58px;
+      background: rgba(184, 162, 255, 0.42);
+    }
+
+    .hero-subtitle {
+      font-size: 16.5px;
+      line-height: 1.42;
+      font-weight: 400;
+      color: #e6e1ff;
+      margin-bottom: 22px;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.75);
+    }
+
+    .hero-cta-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary-glow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 180, 255, 0.55);
+      background: linear-gradient(90deg, #7a38ff 0%, #a442ff 55%, #c24dff 100%);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 0 26px rgba(154, 72, 255, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary-glow:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 34px rgba(172, 92, 255, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-secondary-glass {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(164, 126, 255, 0.34);
+      background: rgba(16, 12, 34, 0.68);
+      backdrop-filter: blur(12px);
+      color: #ece7ff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary-glass:hover {
+      border-color: rgba(190, 152, 255, 0.65);
+      background: rgba(118, 66, 245, 0.24);
+      color: #ffffff;
+    }
+
+    /* NOW TRENDING WIDGET (TOP RIGHT OF HERO) */
+    .trending-card {
+      position: relative;
+      z-index: 3;
+      align-self: flex-start;
+      margin-top: 12px;
+      width: 224px;
+      padding: 12px 13px;
+      border-radius: 16px;
+      background: rgba(15, 11, 32, 0.78);
+      border: 1px solid rgba(156, 118, 255, 0.26);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+    }
+
+    .trending-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #dfd9ff;
+      margin-bottom: 10px;
+    }
+
+    .trending-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+    }
+
+    .trending-bars span {
+      width: 2.5px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #5ce1ff, #a855ff);
+    }
+
+    .trending-bars span:nth-child(1) { height: 5px; }
+    .trending-bars span:nth-child(2) { height: 10px; }
+    .trending-bars span:nth-child(3) { height: 7px; }
+
+    .trending-track-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .trending-art {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #9b4dff 45%, #230c5c 90%);
+      border: 1px solid rgba(196, 158, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      font-size: 6.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .trending-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .trending-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+    }
+
+    .trending-artist {
+      font-size: 10.5px;
+      color: #aba4d1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .trending-play-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(194, 158, 255, 0.4);
+      background: rgba(132, 74, 255, 0.25);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .trending-play-btn:hover {
+      background: rgba(158, 92, 255, 0.55);
+      transform: scale(1.06);
+    }
+
+    /* EIGHT BECALIVE EXPERIENCES SECTION */
+    .experiences-section {
+      position: relative;
+      z-index: 2;
+      margin-bottom: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-sparkle {
+      color: #c69cff;
+      font-size: 15px;
+    }
+
+    .section-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+    }
+
+    .section-subtitle {
+      font-size: 11px;
+      color: #9e97c4;
+      margin-left: 23px;
+      margin-top: 2px;
+    }
+
+    .view-all-link {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #c5bce8;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.2s ease;
+    }
+
+    .view-all-link:hover {
+      color: #ffffff;
+    }
+
+    .experiences-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .exp-card {
+      position: relative;
+      height: 118px;
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      cursor: pointer;
+      background: rgba(16, 12, 34, 0.78);
+      border: 1px solid rgba(154, 116, 255, 0.24);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      text-align: left;
+    }
+
+    .exp-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.52;
+      background-size: cover;
+      background-position: center;
+      transition: transform 0.35s ease, opacity 0.25s ease;
+      z-index: 0;
+    }
+
+    .exp-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10, 7, 22, 0.28) 0%, rgba(10, 7, 22, 0.84) 100%);
+      z-index: 1;
+    }
+
+    .exp-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(196, 152, 255, 0.65);
+      box-shadow: 0 12px 28px rgba(114, 56, 255, 0.32);
+    }
+
+    .exp-card:hover::before {
+      transform: scale(1.08);
+      opacity: 0.72;
+    }
+
+    .exp-card.active-exp {
+      border-color: #c88eff;
+      box-shadow: 0 0 24px rgba(154, 78, 255, 0.55), inset 0 0 14px rgba(168, 102, 255, 0.22);
+    }
+
+    /* Unique mini cosmic artwork per card */
+    .exp-card[data-idx="01"]::before {
+      background: radial-gradient(circle at 65% 30%, #4de8ff, #8b3dff 52%, #18083b 100%);
+    }
+    .exp-card[data-idx="02"]::before {
+      background: radial-gradient(ellipse at 55% 45%, #e86cff 0%, #6838ff 48%, #12072e 100%);
+    }
+    .exp-card[data-idx="03"]::before {
+      background: radial-gradient(circle at 30% 25%, #38d9ff 0%, #5836ff 55%, #12082d 100%);
+    }
+    .exp-card[data-idx="04"]::before {
+      background: radial-gradient(circle at 50% 35%, #d66bff 0%, #6b2eff 55%, #140730 100%);
+    }
+    .exp-card[data-idx="05"]::before {
+      background: radial-gradient(circle at 68% 35%, #58c8ff 0%, #8a3cff 55%, #160838 100%);
+    }
+    .exp-card[data-idx="06"]::before {
+      background: radial-gradient(circle at 55% 30%, #c47cff 0%, #6232ff 55%, #12072e 100%);
+    }
+    .exp-card[data-idx="07"]::before {
+      background: radial-gradient(circle at 60% 28%, #48d8ff 0%, #5438ff 55%, #11082c 100%);
+    }
+    .exp-card[data-idx="08"]::before {
+      background: radial-gradient(circle at 62% 35%, #f078ff 0%, #7d3cff 52%, #150734 100%);
+    }
+
+    .exp-num {
+      position: relative;
+      z-index: 2;
+      font-family: 'Outfit', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      color: #d6cfff;
+      letter-spacing: 0.5px;
+    }
+
+    .exp-body {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .exp-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .exp-sub {
+      font-size: 9.5px;
+      color: #b7b0dc;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 82px;
+    }
+
+    .exp-play {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(210, 180, 255, 0.45);
+      background: rgba(18, 12, 40, 0.65);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .exp-card:hover .exp-play,
+    .exp-card.active-exp .exp-play {
+      background: #9848ff;
+      border-color: #e2c2ff;
+    }
+
+    /* BOTTOM FEATURE CARDS (3 COLUMNS) */
+    .feature-banner-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .feature-banner {
+      position: relative;
+      min-height: 112px;
+      border-radius: 16px;
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+      background: rgba(15, 11, 32, 0.82);
+      border: 1px solid rgba(154, 116, 255, 0.24);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+
+    .feature-banner:hover {
+      transform: translateY(-2px);
+      border-color: rgba(190, 148, 255, 0.55);
+    }
+
+    .feature-banner-content {
+      position: relative;
+      z-index: 2;
+      max-width: 72%;
+    }
+
+    .feature-banner-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.16;
+      color: #ffffff;
+      margin-bottom: 5px;
+    }
+
+    .feature-banner-desc {
+      font-size: 11px;
+      color: #b5aed8;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    .feature-banner-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #f3efff;
+      background: rgba(118, 66, 235, 0.28);
+      border: 1px solid rgba(166, 124, 255, 0.36);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .feature-banner-btn:hover {
+      background: rgba(148, 88, 255, 0.48);
+    }
+
+    .feature-graphic {
+      position: absolute;
+      right: 10px;
+      bottom: 4px;
+      width: 112px;
+      height: 102px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.9;
+    }
+
+    /* BOTTOM PERSISTENT PLAYER BAR */
+    .player-bar {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 0 22px;
+      background: linear-gradient(90deg, rgba(11, 8, 24, 0.96) 0%, rgba(16, 11, 34, 0.96) 50%, rgba(11, 8, 24, 0.96) 100%);
+      border-top: 1px solid rgba(154, 116, 255, 0.22);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(18px);
+    }
+
+    .player-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 220px;
+    }
+
+    .player-cover {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #9b4dff 45%, #1e094d 92%);
+      border: 1px solid rgba(196, 158, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      font-size: 7.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #fff;
+      box-shadow: 0 0 18px rgba(138, 72, 255, 0.45);
+      flex-shrink: 0;
+    }
+
+    .player-track-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .player-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #ffffff;
+    }
+
+    .player-sub-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      color: #a8a1cd;
+    }
+
+    .player-badge {
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #d6c8ff;
+      background: rgba(128, 72, 255, 0.24);
+      border: 1px solid rgba(166, 122, 255, 0.35);
+    }
+
+    /* Player center controls & scrubber */
+    .player-center {
+      flex: 1;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .transport-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .transport-btn {
+      background: none;
+      border: none;
+      color: #c8c2e6;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.18s ease, transform 0.18s ease;
+    }
+
+    .transport-btn:hover {
+      color: #ffffff;
+      transform: scale(1.08);
+    }
+
+    .play-pause-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(226, 198, 255, 0.65);
+      background: radial-gradient(circle at 35% 30%, #b86bff, #6e2eff 75%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 22px rgba(154, 78, 255, 0.72);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .play-pause-circle:hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 30px rgba(176, 104, 255, 0.9);
+    }
+
+    .scrubber-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10.5px;
+      color: #a69fc9;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      position: relative;
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+    }
+
+    .progress-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 30%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #68d8ff, #a855ff);
+      box-shadow: 0 0 10px rgba(152, 92, 255, 0.8);
+    }
+
+    .progress-thumb {
+      position: absolute;
+      top: 50%;
+      left: 30%;
+      transform: translate(-50%, -50%);
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 10px #7ce4ff;
+    }
+
+    /* Player right controls */
+    .player-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 240px;
+      justify-content: flex-end;
+    }
+
+    .spatial-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #ece6ff;
+      background: rgba(24, 18, 48, 0.85);
+      border: 1px solid rgba(156, 118, 255, 0.34);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .spatial-pill.active-spatial {
+      background: rgba(124, 68, 245, 0.35);
+      border-color: #c28eff;
+      box-shadow: 0 0 14px rgba(144, 82, 255, 0.45);
+    }
+
+    .volume-track {
+      position: relative;
+      width: 68px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+    }
+
+    .volume-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 72%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #9c6cff, #56d8ff);
+    }
+
+    .volume-thumb {
+      position: absolute;
+      top: 50%;
+      left: 72%;
+      transform: translate(-50%, -50%);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+
+    /* Toast notification */
+    .cosmic-toast {
+      position: fixed;
+      top: 68px;
+      right: 28px;
+      z-index: 50;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(18, 13, 38, 0.92);
+      border: 1px solid rgba(176, 132, 255, 0.45);
+      color: #ffffff;
+      font-size: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .cosmic-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1180px) {
+      .experiences-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .feature-banner-grid {
+        grid-template-columns: 1fr;
+      }
+      .search-pill {
+        left: auto;
+        transform: none;
+        width: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="cosmic-bg"></div>
+  <canvas id="starfield"></canvas>
+
+  <div class="app-shell">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand-logo" onclick="showToast('MoonWave — Music Beyond Music')">
+          <div class="brand-crescent"></div>
+          <div class="brand-text">
+            <span class="brand-name">MoonWave</span>
+            <span class="brand-sub">MUSIC BEYOND MUSIC</span>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="Primary Navigation">
+          <button class="nav-item active" data-nav="Home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5z"/>
+            </svg>
+            <span>Home</span>
+          </button>
+          <button class="nav-item" data-nav="Explore">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="12" cy="12" r="9"/>
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+            </svg>
+            <span>Explore</span>
+          </button>
+          <button class="nav-item" data-nav="BECALIVE">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M12 3l1.9 5.6L20 10.5l-5.6 1.9L12 18l-1.9-5.6L4 10.5l5.6-1.9L12 3z"/>
+            </svg>
+            <span>BECALIVE</span>
+          </button>
+          <button class="nav-item" data-nav="Now Playing">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="12" cy="12" r="9"/>
+              <polygon points="10 8.5 16 12 10 15.5 10 8.5"/>
+            </svg>
+            <span>Now Playing</span>
+          </button>
+          <button class="nav-item" data-nav="Our Message">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+            <span>Our Message</span>
+          </button>
+          <button class="nav-item" data-nav="About">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="12" cy="12" r="9"/>
+              <line x1="12" y1="16" x2="12" y2="12"/>
+              <circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+            <span>About</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-card">
+        <div class="sidebar-card-top">
+          <div class="sidebar-card-thumb">BECALIVE</div>
+          <div>
+            <div class="sidebar-card-title">BECALIVE</div>
+            <div class="sidebar-card-sub">Eight Worlds</div>
+          </div>
+        </div>
+        <button class="btn-explore-sm" onclick="showToast('Entering BECALIVE — Eight Worlds')">
+          Explore <span>&rarr;</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <div class="search-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search the BECALIVE universe..." />
+          <span class="kbd-hint">&#8984; K</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="icon-circle-btn" title="Sonic Resonance" onclick="showToast('Sonic Resonance Mode Active')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="4" y1="9" x2="4" y2="15"/>
+              <line x1="8" y1="5" x2="8" y2="19"/>
+              <line x1="12" y1="10" x2="12" y2="14"/>
+              <line x1="16" y1="6" x2="16" y2="18"/>
+              <line x1="20" y1="9" x2="20" y2="15"/>
+            </svg>
+          </button>
+          <button class="icon-circle-btn" title="Notifications" onclick="showToast('New BECALIVE transmission from Moon Gupta')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="notif-dot"></span>
+          </button>
+          <div class="avatar-pill" title="Moon Gupta" onclick="showToast('Moon Gupta — MoonWave Creator')">
+            <div class="avatar-inner">MG</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- HERO SECTION -->
+      <section class="hero-section">
+        <div class="hero-art-layer">
+          <canvas id="cosmicScene"></canvas>
+        </div>
+
+        <div class="hero-copy">
+          <div class="hero-kicker">THE BECALIVE UNIVERSE</div>
+          <h1 class="hero-title">BECALIVE</h1>
+          <div class="hero-tagline-rule">A MESSAGE FOR THE WORLD</div>
+          <p class="hero-subtitle">
+            One creation. Eight experiences.<br />
+            Unlimited emotions.
+          </p>
+          <div class="hero-cta-row">
+            <button class="btn-primary-glow" onclick="playExperience('01', 'Original', 'The Essence')">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 3 20 12 5 21 5 3"/>
+              </svg>
+              <span>Explore Now</span>
+            </button>
+            <button class="btn-secondary-glass" onclick="showToast('Discovering the BECALIVE universe...')">
+              <span>&#10024; Discover BECALIVE</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- NOW TRENDING CARD -->
+        <div class="trending-card">
+          <div class="trending-header">
+            <div class="trending-bars">
+              <span></span><span></span><span></span>
+            </div>
+            <span>Now Trending</span>
+          </div>
+          <div class="trending-track-row">
+            <div class="trending-art">BECALIVE</div>
+            <div class="trending-meta">
+              <div class="trending-title">BECALIVE</div>
+              <div class="trending-artist">Moon Gupta</div>
+            </div>
+            <button class="trending-play-btn" id="trendingPlayBtn" title="Play BECALIVE" onclick="togglePlay()">
+              <svg id="trendingPlayIcon" width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- EIGHT BECALIVE EXPERIENCES -->
+      <section class="experiences-section">
+        <div class="section-head">
+          <div>
+            <div class="section-title-group">
+              <span class="section-sparkle">&#10024;</span>
+              <h2 class="section-title">Eight BECALIVE Experiences</h2>
+            </div>
+            <p class="section-subtitle">Explore the many dimensions of BECALIVE</p>
+          </div>
+          <button class="view-all-link" onclick="showToast('Viewing all 8 BECALIVE dimensions')">
+            View All <span>&rarr;</span>
+          </button>
+        </div>
+
+        <div class="experiences-grid" id="experiencesGrid"></div>
+      </section>
+
+      <!-- BOTTOM FEATURE CARDS -->
+      <section class="feature-banner-grid">
+        <div class="feature-banner">
+          <div class="feature-banner-content">
+            <h3 class="feature-banner-title">Step Into<br />The Planet Stage</h3>
+            <p class="feature-banner-desc">An interactive journey through the BECALIVE universe.</p>
+            <button class="feature-banner-btn" onclick="showToast('Entering The Planet Stage...')">
+              Enter Stage <span>&rarr;</span>
+            </button>
+          </div>
+          <canvas class="feature-graphic" id="planetStageCanvas" width="120" height="108"></canvas>
+        </div>
+
+        <div class="feature-banner">
+          <div class="feature-banner-content">
+            <h3 class="feature-banner-title">Feel the Music<br />in Every Dimension</h3>
+            <p class="feature-banner-desc">Adaptive audio. Infinite emotions.</p>
+            <button class="feature-banner-btn" onclick="showToast('Exploring Adaptive Audio & Spatial 3D')">
+              Explore Features <span>&rarr;</span>
+            </button>
+          </div>
+          <canvas class="feature-graphic" id="waveDimCanvas" width="120" height="108"></canvas>
+        </div>
+
+        <div class="feature-banner">
+          <div class="feature-banner-content">
+            <h3 class="feature-banner-title">Our Message</h3>
+            <p class="feature-banner-desc">For humanity. For a better tomorrow.</p>
+            <button class="feature-banner-btn" onclick="showToast('Our Message: For humanity. For a better tomorrow.')">
+              Read More <span>&rarr;</span>
+            </button>
+          </div>
+          <canvas class="feature-graphic" id="messageCanvas" width="130" height="108"></canvas>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM PLAYER BAR -->
+    <footer class="player-bar">
+      <div class="player-left">
+        <div class="player-cover">BECALIVE</div>
+        <div class="player-track-info">
+          <div class="player-title" id="playerTrackTitle">BECALIVE</div>
+          <div class="player-sub-row">
+            <span id="playerArtist">Moon Gupta</span>
+            <span class="player-badge" id="playerExpBadge">BECALIVE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="player-center">
+        <div class="transport-row">
+          <button class="transport-btn" title="Shuffle" onclick="showToast('Shuffle toggled')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
+              <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
+              <line x1="4" y1="4" x2="9" y2="9"/>
+            </svg>
+          </button>
+          <button class="transport-btn" title="Previous" onclick="stepExperience(-1)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="4" y="5" width="2.5" height="14" rx="1"/><polygon points="20 5 9 12 20 19 20 5"/>
+            </svg>
+          </button>
+          <button class="play-pause-circle" id="mainPlayBtn" title="Play / Pause" onclick="togglePlay()">
+            <svg id="mainPlayIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>
+            </svg>
+          </button>
+          <button class="transport-btn" title="Next" onclick="stepExperience(1)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="4 5 15 12 4 19 4 5"/><rect x="17.5" y="5" width="2.5" height="14" rx="1"/>
+            </svg>
+          </button>
+          <button class="transport-btn" title="Repeat" onclick="showToast('Looping BECALIVE experience')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+              <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="scrubber-row">
+          <span id="currentTimeLabel">1:24</span>
+          <div class="progress-track" id="progressTrack">
+            <div class="progress-fill" id="progressFill"></div>
+            <div class="progress-thumb" id="progressThumb"></div>
+          </div>
+          <span>4:48</span>
+        </div>
+      </div>
+
+      <div class="player-right">
+        <button class="spatial-pill active-spatial" id="spatialBtn" onclick="toggleSpatial()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          </svg>
+          <span>Spatial 3D</span>
+        </button>
+
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c8c2e6" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        </svg>
+
+        <div class="volume-track" id="volumeTrack">
+          <div class="volume-fill" id="volumeFill"></div>
+          <div class="volume-thumb" id="volumeThumb"></div>
+        </div>
+
+        <button class="transport-btn" title="Mini Mode" onclick="showToast('Mini Player Ready')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="11" width="7" height="7" rx="1"/>
+          </svg>
+        </button>
+        <button class="transport-btn" title="Fullscreen" onclick="toggleFullscreen()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
+            <line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+          </svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="cosmic-toast" id="cosmicToast"></div>
+
+  <script>
+    const experiences = [
+      { num: "01", name: "Original", sub: "The Essence", active: true },
+      { num: "02", name: "Spatial 8D", sub: "Immersive Sound", active: false },
+      { num: "03", name: "Instrumental", sub: "Pure Harmony", active: false },
+      { num: "04", name: "Live", sub: "On Stage", active: false },
+      { num: "05", name: "Remix", sub: "Reimagined", active: false },
+      { num: "06", name: "Vocal", sub: "Pure Voice", active: false },
+      { num: "07", name: "Atmospheric", sub: "Ambient World", active: false },
+      { num: "08", name: "MoonWave Signature", sub: "The Ultimate", active: false }
+    ];
+
+    let activeExpIndex = 0;
+    let isPlaying = true;
+    let currentSec = 84; // 1:24
+    const totalSec = 288; // 4:48
+
+    const gridEl = document.getElementById("experiencesGrid");
+
+    function renderExperiences() {
+      gridEl.innerHTML = "";
+      experiences.forEach((exp, idx) => {
+        const card = document.createElement("button");
+        card.className = "exp-card" + (idx === activeExpIndex ? " active-exp" : "");
+        card.dataset.idx = exp.num;
+        card.innerHTML = `
+          <span class="exp-num">${exp.num}</span>
+          <div class="exp-body">
+            <div>
+              <div class="exp-name">${exp.name}</div>
+              <div class="exp-sub">${exp.sub}</div>
+            </div>
+            <span class="exp-play">
+              <svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4"/>
+              </svg>
+            </span>
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          activeExpIndex = idx;
+          renderExperiences();
+          isPlaying = true;
+          updatePlayIcons();
+          document.getElementById("playerTrackTitle").textContent = `BECALIVE — ${exp.name}`;
+          document.getElementById("playerExpBadge").textContent = exp.name.toUpperCase();
+          showToast(`Playing ${exp.num} · ${exp.name} (${exp.sub})`);
+        });
+        gridEl.appendChild(card);
+      });
+    }
+
+    function playExperience(num, name, sub) {
+      const foundIdx = experiences.findIndex((e) => e.num === num);
+      if (foundIdx >= 0) {
+        activeExpIndex = foundIdx;
+        renderExperiences();
+      }
+      isPlaying = true;
+      updatePlayIcons();
+      document.getElementById("playerTrackTitle").textContent = `BECALIVE — ${name}`;
+      document.getElementById("playerExpBadge").textContent = name.toUpperCase();
+      showToast(`Exploring ${num} · ${name} — ${sub}`);
+    }
+
+    function stepExperience(delta) {
+      activeExpIndex = (activeExpIndex + delta + experiences.length) % experiences.length;
+      const exp = experiences[activeExpIndex];
+      renderExperiences();
+      isPlaying = true;
+      updatePlayIcons();
+      document.getElementById("playerTrackTitle").textContent = `BECALIVE — ${exp.name}`;
+      document.getElementById("playerExpBadge").textContent = exp.name.toUpperCase();
+      showToast(`Switched to ${exp.num} · ${exp.name}`);
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      updatePlayIcons();
+      showToast(isPlaying ? "Resumed BECALIVE" : "Paused BECALIVE");
+    }
+
+    function updatePlayIcons() {
+      const mainIcon = document.getElementById("mainPlayIcon");
+      const trendIcon = document.getElementById("trendingPlayIcon");
+      if (isPlaying) {
+        mainIcon.innerHTML = '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
+        trendIcon.innerHTML = '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
+      } else {
+        mainIcon.innerHTML = '<polygon points="7 5 20 12 7 19 7 5"/>';
+        trendIcon.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"/>';
+      }
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function updateProgressUI() {
+      const pct = Math.min(100, Math.max(0, (currentSec / totalSec) * 100));
+      document.getElementById("progressFill").style.width = pct + "%";
+      document.getElementById("progressThumb").style.left = pct + "%";
+      document.getElementById("currentTimeLabel").textContent = formatTime(currentSec);
+    }
+
+    setInterval(() => {
+      if (isPlaying) {
+        currentSec = (currentSec + 1) % totalSec;
+        updateProgressUI();
+      }
+    }, 1000);
+
+    document.getElementById("progressTrack").addEventListener("click", (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      currentSec = Math.floor(ratio * totalSec);
+      updateProgressUI();
+    });
+
+    document.getElementById("volumeTrack").addEventListener("click", (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      const pct = Math.round(ratio * 100);
+      document.getElementById("volumeFill").style.width = pct + "%";
+      document.getElementById("volumeThumb").style.left = pct + "%";
+      showToast(`Volume: ${pct}%`);
+    });
+
+    function toggleSpatial() {
+      const btn = document.getElementById("spatialBtn");
+      btn.classList.toggle("active-spatial");
+      showToast(btn.classList.contains("active-spatial") ? "Spatial 3D Audio Enabled" : "Spatial 3D Audio Off");
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+        showToast("Fullscreen Mode");
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    // Navigation active state
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        showToast(`MoonWave — ${btn.dataset.nav}`);
+      });
+    });
+
+    // Cmd/Ctrl + K search shortcut
+    window.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        document.getElementById("searchInput").focus();
+      }
+    });
+
+    // Toast helper
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById("cosmicToast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    // STARFIELD BACKGROUND
+    const starCanvas = document.getElementById("starfield");
+    const sCtx = starCanvas.getContext("2d");
+    let stars = [];
+
+    function resizeStarfield() {
+      starCanvas.width = window.innerWidth;
+      starCanvas.height = window.innerHeight;
+      stars = Array.from({ length: 130 }, () => ({
+        x: Math.random() * starCanvas.width,
+        y: Math.random() * starCanvas.height,
+        r: Math.random() * 1.4 + 0.3,
+        a: Math.random() * 0.75 + 0.15,
+        tw: Math.random() * 0.02 + 0.005
+      }));
+    }
+
+    function drawStarfield() {
+      sCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+      stars.forEach((st) => {
+        st.a += st.tw;
+        const alpha = 0.25 + Math.abs(Math.sin(st.a)) * 0.65;
+        sCtx.fillStyle = `rgba(226, 218, 255, ${alpha.toFixed(2)})`;
+        sCtx.beginPath();
+        sCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        sCtx.fill();
+      });
+      requestAnimationFrame(drawStarfield);
+    }
+
+    // HERO COSMIC PLANET, RINGS, MOUNTAINS & TRAVELER SCENE
+    const sceneCanvas = document.getElementById("cosmicScene");
+    const ctx = sceneCanvas.getContext("2d");
+
+    function resizeScene() {
+      const rect = sceneCanvas.parentElement.getBoundingClientRect();
+      sceneCanvas.width = Math.max(400, Math.floor(rect.width));
+      sceneCanvas.height = Math.max(300, Math.floor(rect.height));
+      renderCosmicScene();
+    }
+
+    function renderCosmicScene() {
+      const w = sceneCanvas.width;
+      const h = sceneCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.56;
+      const cy = h * 0.42;
+      const r = Math.min(w, h) * 0.34;
+
+      // Outer cosmic aura
+      const aura = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.9);
+      aura.addColorStop(0, "rgba(155, 110, 255, 0.45)");
+      aura.addColorStop(0.45, "rgba(96, 54, 235, 0.2)");
+      aura.addColorStop(1, "rgba(10, 6, 26, 0)");
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, w, h);
+
+      // Secondary distant planet top-right
+      const p2x = w * 0.88;
+      const p2y = h * 0.14;
+      const p2r = r * 0.34;
+      const p2Grad = ctx.createRadialGradient(p2x - p2r * 0.3, p2y - p2r * 0.3, p2r * 0.1, p2x, p2y, p2r);
+      p2Grad.addColorStop(0, "#75e4ff");
+      p2Grad.addColorStop(0.5, "#4c38c9");
+      p2Grad.addColorStop(1, "#12082e");
+      ctx.fillStyle = p2Grad;
+      ctx.beginPath();
+      ctx.arc(p2x, p2y, p2r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Main BECALIVE Planet sphere
+      const pGrad = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.32, r * 0.08, cx, cy, r);
+      pGrad.addColorStop(0, "#e6f4ff");
+      pGrad.addColorStop(0.28, "#7ab8ff");
+      pGrad.addColorStop(0.62, "#5c36d9");
+      pGrad.addColorStop(0.88, "#251066");
+      pGrad.addColorStop(1, "#0d0526");
+      ctx.fillStyle = pGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle continent & cloud swirls inside planet
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.strokeStyle = "rgba(190, 235, 255, 0.25)";
+      ctx.lineWidth = 2;
+      for (let i = -3; i <= 3; i++) {
+        ctx.beginPath();
+        ctx.ellipse(cx + i * 8, cy + i * 10, r * 0.85, r * 0.22, -0.25, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Glowing orbital rings around main planet
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.24);
+      for (let k = 0; k < 3; k++) {
+        ctx.strokeStyle = k === 1 ? "rgba(214, 128, 255, 0.82)" : "rgba(116, 214, 255, 0.62)";
+        ctx.lineWidth = k === 1 ? 2.4 : 1.3;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * (1.35 + k * 0.14), r * (0.31 + k * 0.05), 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Reflection lake & mountain ridge silhouette
+      const waterY = h * 0.78;
+      const waterGrad = ctx.createLinearGradient(0, waterY, 0, h);
+      waterGrad.addColorStop(0, "rgba(68, 120, 255, 0.28)");
+      waterGrad.addColorStop(0.4, "rgba(128, 62, 255, 0.16)");
+      waterGrad.addColorStop(1, "rgba(6, 4, 15, 0.96)");
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(0, waterY, w, h - waterY);
+
+      // Rocky foreground cliff / outcrop on right-center
+      ctx.fillStyle = "#080514";
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.42, h);
+      ctx.lineTo(cx - r * 0.28, h * 0.72);
+      ctx.lineTo(cx - r * 0.05, h * 0.64);
+      ctx.lineTo(cx + r * 0.22, h * 0.68);
+      ctx.lineTo(cx + r * 0.56, h * 0.84);
+      ctx.lineTo(cx + r * 0.75, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Seated traveler silhouette with glowing crescent on jacket
+      const tx = cx + r * 0.03;
+      const ty = h * 0.65;
+      ctx.fillStyle = "#090616";
+      // Torso & hood
+      ctx.beginPath();
+      ctx.arc(tx, ty - 22, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(tx - 9, ty - 14);
+      ctx.quadraticCurveTo(tx + 2, ty - 18, tx + 8, ty - 3);
+      ctx.lineTo(tx - 8, ty - 2);
+      ctx.closePath();
+      ctx.fill();
+      // Seated legs
+      ctx.strokeStyle = "#090616";
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(tx - 4, ty - 4);
+      ctx.lineTo(tx + 7, ty - 1);
+      ctx.lineTo(tx + 5, ty + 7);
+      ctx.stroke();
+
+      // Glowing crescent emblem on traveler's back
+      ctx.strokeStyle = "#e4b8ff";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(tx - 1, ty - 9, 4.2, -0.7, 1.4);
+      ctx.stroke();
+    }
+
+    // MINI FEATURE CARD GRAPHICS
+    function renderFeatureGraphics() {
+      // 1. Planet stage mini globe
+      const pCanvas = document.getElementById("planetStageCanvas");
+      const pCtx = pCanvas.getContext("2d");
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+      const pg = pCtx.createRadialGradient(54, 42, 6, 62, 52, 34);
+      pg.addColorStop(0, "#b8e4ff");
+      pg.addColorStop(0.55, "#6b38ff");
+      pg.addColorStop(1, "#150736");
+      pCtx.fillStyle = pg;
+      pCtx.beginPath();
+      pCtx.arc(62, 52, 30, 0, Math.PI * 2);
+      pCtx.fill();
+      pCtx.save();
+      pCtx.translate(62, 52);
+      pCtx.rotate(-0.28);
+      pCtx.strokeStyle = "rgba(140, 224, 255, 0.78)";
+      pCtx.lineWidth = 1.6;
+      pCtx.beginPath();
+      pCtx.ellipse(0, 0, 44, 11, 0, 0, Math.PI * 2);
+      pCtx.stroke();
+      pCtx.restore();
+
+      // 2. Waveform dimension graphic
+      const wCanvas = document.getElementById("waveDimCanvas");
+      const wCtx = wCanvas.getContext("2d");
+      wCtx.clearRect(0, 0, wCanvas.width, wCanvas.height);
+      const barCount = 18;
+      for (let i = 0; i < barCount; i++) {
+        const norm = Math.sin((i / (barCount - 1)) * Math.PI);
+        const bh = 12 + norm * 56;
+        const bx = 12 + i * 5.2;
+        const by = 92 - bh;
+        const grad = wCtx.createLinearGradient(0, by, 0, 92);
+        grad.addColorStop(0, "#7ce4ff");
+        grad.addColorStop(0.5, "#b35cff");
+        grad.addColorStop(1, "#39148c");
+        wCtx.fillStyle = grad;
+        wCtx.beginPath();
+        wCtx.roundRect(bx, by, 3, bh, 2);
+        wCtx.fill();
+      }
+
+      // 3. Listener with glowing headphones + equalizer
+      const mCanvas = document.getElementById("messageCanvas");
+      const mCtx = mCanvas.getContext("2d");
+      mCtx.clearRect(0, 0, mCanvas.width, mCanvas.height);
+      // Head silhouette
+      mCtx.fillStyle = "#181033";
+      mCtx.beginPath();
+      mCtx.arc(54, 52, 21, 0, Math.PI * 2);
+      mCtx.fill();
+      mCtx.beginPath();
+      mCtx.ellipse(48, 86, 26, 18, 0, Math.PI, 0);
+      mCtx.fill();
+      // Glowing purple headphone cup
+      mCtx.fillStyle = "#9b4dff";
+      mCtx.shadowColor = "#c06cff";
+      mCtx.shadowBlur = 14;
+      mCtx.beginPath();
+      mCtx.arc(46, 51, 8.5, 0, Math.PI * 2);
+      mCtx.fill();
+      mCtx.shadowBlur = 0;
+      // Right equalizer bars
+      for (let j = 0; j < 11; j++) {
+        const hBar = 10 + ((j * 17) % 36);
+        mCtx.fillStyle = j % 2 === 0 ? "#a95eff" : "#68d8ff";
+        mCtx.fillRect(72 + j * 4.5, 96 - hBar, 2.8, hBar);
+      }
+    }
+
+    window.addEventListener("resize", () => {
+      resizeStarfield();
+      resizeScene();
+    });
+
+    renderExperiences();
+    updateProgressUI();
+    resizeStarfield();
+    drawStarfield();
+    resizeScene();
+    renderFeatureGraphics();
+  </script>
+</body>
+</html>

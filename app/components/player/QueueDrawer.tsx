@@ -111,11 +111,7 @@ export default function QueueDrawer({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={onClose}
-              className="
-                fixed inset-0 z-[400]
-                bg-black/60
-                backdrop-blur-md
-              "
+              className="fixed inset-0 z-[400] bg-black/60 backdrop-blur-md"
             />
 
             {/* DRAWER */}
@@ -137,27 +133,11 @@ export default function QueueDrawer({
                 stiffness: 320,
                 damping: 32,
               }}
-              className="
-                fixed right-0 top-0 z-[401]
-                flex h-screen
-                w-[min(430px,94vw)]
-                flex-col
-                overflow-hidden
-                border-l border-white/[0.10]
-                bg-[#08080b]/[0.97]
-                shadow-[-30px_0_100px_rgba(0,0,0,0.55)]
-                backdrop-blur-3xl
-              "
+              className="fixed right-0 top-0 z-[401] flex h-screen w-[min(430px,94vw)] flex-col overflow-hidden border-white/[0.10] bg-[#08080b]/[0.97] shadow-[-30px_0_100px_rgba(0,0,0,0.55)] backdrop-blur-3xl"
             >
               {/* Ambient theme glow */}
               <div
-                className="
-                  pointer-events-none
-                  absolute -right-32 -top-32
-                  h-72 w-72
-                  rounded-full
-                  blur-[110px]
-                "
+                className="pointer-events-none absolute -right-32 -top-32 h-72 w-72 rounded-full blur-[110px]"
                 style={{
                   background: primary,
                   opacity: 0.10,
@@ -165,13 +145,7 @@ export default function QueueDrawer({
               />
 
               <div
-                className="
-                  pointer-events-none
-                  absolute -bottom-40 -left-32
-                  h-72 w-72
-                  rounded-full
-                  blur-[120px]
-                "
+                className="pointer-events-none absolute -bottom-40 -left-32 h-72 w-72 rounded-full blur-[120px]"
                 style={{
                   background: secondary,
                   opacity: 0.045,
@@ -180,10 +154,7 @@ export default function QueueDrawer({
 
               {/* Top edge */}
               <div
-                className="
-                  pointer-events-none
-                  absolute inset-x-0 top-0 h-px
-                "
+                className="pointer-events-none absolute inset-x-0 top-0 h-px"
                 style={{
                   background: `linear-gradient(
                     90deg,
@@ -195,7 +166,7 @@ export default function QueueDrawer({
               />
 
               {/* HEADER */}
-              <div className="relative shrink-0 border-b border-white/[0.06] px-5 pb-5 pt-6 sm:px-6">
+              <div className="relative shrink-0 border-white/[0.06] px-5 pb-5 pt-6 sm:px-6">
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2">
@@ -218,16 +189,7 @@ export default function QueueDrawer({
                       </h2>
 
                       <span
-                        className="
-                          rounded-full
-                          border border-white/[0.08]
-                          bg-white/[0.04]
-                          px-2.5 py-1
-                          text-[10px]
-                          font-semibold
-                          tabular-nums
-                          text-zinc-400
-                        "
+                        className="rounded-full border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[10px] font-semibold tabular-nums text-zinc-400"
                       >
                         {upcomingSongs.length}
                       </span>
@@ -248,18 +210,7 @@ export default function QueueDrawer({
                     type="button"
                     onClick={onClose}
                     aria-label="Close queue"
-                    className="
-                      flex h-10 w-10
-                      shrink-0 items-center justify-center
-                      rounded-full
-                      border border-white/[0.08]
-                      bg-white/[0.035]
-                      text-zinc-500
-                      transition-all duration-200
-                      hover:border-white/[0.16]
-                      hover:bg-white/[0.07]
-                      hover:text-white
-                    "
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-white/[0.08] bg-white/[0.035] text-zinc-500 transition-all duration-200 hover:border-white/[0.16] hover:bg-white/[0.07] hover:text-white"
                   >
                     <X size={18} strokeWidth={1.8} />
                   </button>
@@ -284,25 +235,13 @@ export default function QueueDrawer({
                     </div>
 
                     <div
-                      className="
-                        relative overflow-hidden
-                        rounded-[20px]
-                        border
-                        bg-white/[0.035]
-                        p-3
-                      "
+                      className="relative overflow-hidden rounded-[20px] bg-white/[0.035] p-3"
                       style={{
                         borderColor: `${primary}30`,
                       }}
                     >
                       <div
-                        className="
-                          pointer-events-none
-                          absolute -right-10 -top-10
-                          h-24 w-24
-                          rounded-full
-                          blur-3xl
-                        "
+                        className="pointer-events-none absolute -right-10 -top-10 h-24 w-24 rounded-full blur-3xl"
                         style={{
                           background: primary,
                           opacity: 0.12,
@@ -310,7 +249,7 @@ export default function QueueDrawer({
                       />
 
                       <div className="relative flex items-center gap-3">
-                        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[15px] border border-white/10">
+                        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[15px]">
                           <img
                             src={currentSong.image}
                             alt={currentSong.title}
@@ -381,24 +320,10 @@ export default function QueueDrawer({
                           opacity: 1,
                           scale: 1,
                         }}
-                        className="
-                          flex flex-col
-                          items-center justify-center
-                          rounded-[20px]
-                          border border-dashed
-                          border-white/[0.08]
-                          px-6 py-12
-                          text-center
-                        "
+                        className="flex flex-col items-center justify-center rounded-[20px] border-dashed border-white/[0.08] px-6 py-12 text-center"
                       >
                         <div
-                          className="
-                            flex h-14 w-14
-                            items-center justify-center
-                            rounded-full
-                            border border-white/[0.08]
-                            bg-white/[0.03]
-                          "
+                          className="flex h-14 w-14 items-center justify-center rounded-full border-white/[0.08] bg-white/[0.03]"
                         >
                           <Music2
                             size={22}
@@ -444,14 +369,7 @@ export default function QueueDrawer({
                                 song.id
                               );
                             }}
-                            className="
-                              group
-                              rounded-[17px]
-                              border border-transparent
-                              transition-all duration-200
-                              hover:border-white/[0.06]
-                              hover:bg-white/[0.035]
-                            "
+                            className="group rounded-[17px] transition-all duration-200 hover:border-white/[0.06] hover:bg-white/[0.035]"
                           >
                             <motion.div
                               layout
@@ -475,16 +393,7 @@ export default function QueueDrawer({
 
                               {/* Drag handle */}
                               <div
-                                className="
-                                  flex h-8 w-3
-                                  shrink-0
-                                  cursor-grab
-                                  items-center justify-center
-                                  text-zinc-700
-                                  transition-colors
-                                  group-hover:text-zinc-500
-                                  active:cursor-grabbing
-                                "
+                                className="flex h-8 w-3 shrink-0 cursor-grab items-center justify-center text-zinc-700 transition-colors group-hover:text-zinc-500 active:cursor-grabbing"
                                 title="Drag to reorder"
                               >
                                 <GripVertical size={14} />
@@ -497,13 +406,7 @@ export default function QueueDrawer({
                                   handlePlaySong(song)
                                 }
                                 aria-label={`Play ${song.title}`}
-                                className="
-                                  relative h-11 w-11
-                                  shrink-0 overflow-hidden
-                                  rounded-[12px]
-                                  border border-white/[0.08]
-                                  outline-none
-                                "
+                                className="relative h-11 w-11 shrink-0 overflow-hidden rounded-[12px] border-white/[0.08] outline-none"
                               >
                                 <img
                                   src={song.image}
@@ -539,21 +442,7 @@ export default function QueueDrawer({
                                 }
                                 aria-label={`Play ${song.title} next`}
                                 title="Play next"
-                                className="
-                                  flex h-8 w-8
-                                  shrink-0
-                                  items-center justify-center
-                                  rounded-full
-                                  border border-white/[0.07]
-                                  bg-white/[0.025]
-                                  text-zinc-600
-                                  opacity-0
-                                  transition-all duration-200
-                                  group-hover:opacity-100
-                                  hover:border-white/[0.15]
-                                  hover:bg-white/[0.07]
-                                  hover:text-white
-                                "
+                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-white/[0.07] bg-white/[0.025] text-zinc-600 opacity-0 transition-all duration-200 group-hover:opacity-100 hover:border-white/[0.15] hover:bg-white/[0.07] hover:text-white"
                               >
                                 <ListPlus size={14} />
                               </button>
@@ -566,18 +455,7 @@ export default function QueueDrawer({
                                 }
                                 aria-label={`Remove ${song.title} from queue`}
                                 title="Remove from queue"
-                                className="
-                                  flex h-8 w-8
-                                  shrink-0
-                                  items-center justify-center
-                                  rounded-full
-                                  text-zinc-700
-                                  opacity-0
-                                  transition-all duration-200
-                                  group-hover:opacity-100
-                                  hover:bg-white/[0.05]
-                                  hover:text-zinc-300
-                                "
+                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-zinc-700 opacity-0 transition-all duration-200 group-hover:opacity-100 hover:bg-white/[0.05] hover:text-zinc-300"
                               >
                                 <X size={14} />
                               </button>
@@ -592,27 +470,11 @@ export default function QueueDrawer({
 
               {/* FOOTER */}
               {upcomingSongs.length > 0 && (
-                <div className="relative shrink-0 border-t border-white/[0.06] bg-[#08080b]/90 px-5 py-4 sm:px-6">
+                <div className="relative shrink-0 border-white/[0.06] bg-[#08080b]/90 px-5 py-4 sm:px-6">
                   <button
                     type="button"
                     onClick={handleClear}
-                    className="
-                      flex w-full items-center
-                      justify-center gap-2
-                      rounded-[15px]
-                      border border-white/[0.07]
-                      bg-white/[0.025]
-                      py-3
-                      text-[10px]
-                      font-bold
-                      uppercase
-                      tracking-[0.18em]
-                      text-zinc-600
-                      transition-all duration-200
-                      hover:border-white/[0.13]
-                      hover:bg-white/[0.05]
-                      hover:text-zinc-300
-                    "
+                    className="flex w-full items-center justify-center gap-2 rounded-[15px] border-white/[0.07] bg-white/[0.025] py-3 text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-600 transition-all duration-200 hover:border-white/[0.13] hover:bg-white/[0.05] hover:text-zinc-300"
                   >
                     <Trash2 size={14} />
                     Clear Queue
@@ -644,20 +506,7 @@ export default function QueueDrawer({
               scale: 0.97,
             }}
             transition={{ duration: 0.2 }}
-            className="
-              fixed bottom-8 left-1/2 z-[500]
-              flex max-w-[90vw]
-              -translate-x-1/2
-              items-center gap-2.5
-              rounded-[15px]
-              border border-white/[0.09]
-              bg-[#101014]/95
-              px-4 py-2.5
-              text-xs font-semibold
-              text-white
-              shadow-[0_20px_70px_rgba(0,0,0,0.55)]
-              backdrop-blur-2xl
-            "
+            className="fixed bottom-8 left-1/2 z-[500] flex max-w-[90vw] -translate-x-1/2 items-center gap-2.5 rounded-[15px] border-white/[0.09] bg-[#101014]/95 px-4 py-2.5 text-xs font-semibold text-white shadow-[0_20px_70px_rgba(0,0,0,0.55)] backdrop-blur-2xl"
           >
             <span
               className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full"

@@ -1,15 +1,11 @@
 "use client";
 
-import MoonwaveShell from "@/app/components/layout/MoonwaveShell";
 import NowPlayingExact from "@/app/components/now-playing/NowPlayingExact";
 
 export default function NowPlayingPage() {
   return (
-    <MoonwaveShell
-      activePage="Now Playing"
-      contentClassName="px-0 pb-[150px] pt-0"
-    >
+    <div data-mw-now-playing="true" className="min-h-dvh w-full max-w-full bg-[#04030e] text-white">
       <NowPlayingExact />
-    </MoonwaveShell>
+    </div>
   );
 }

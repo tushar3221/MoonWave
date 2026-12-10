@@ -1,3 +1,4 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getCollections } from "@/lib/db/collections";
@@ -6,44 +7,57 @@ import { clearSessionCookie } from "@/lib/auth/cookie";
 
 export const runtime = "nodejs";
 
+function authResponse(
+  body: object,
+  status = 200
+) {
+  return NextResponse.json(body, {
+    status,
+    headers: {
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
 export async function GET(request: NextRequest) {
   try {
     const token = request.cookies.get(COOKIE_NAME)?.value;
 
     if (!token) {
-      return NextResponse.json(
+      return authResponse(
         { success: false, user: null },
-        { status: 401 }
+        401
       );
     }
 
     const userId = await verifySession(token);
 
     if (!userId || !ObjectId.isValid(userId)) {
-      const response = NextResponse.json(
+      const response = authResponse(
         { success: false, user: null },
-        { status: 401 }
+        401
       );
       clearSessionCookie(response);
       return response;
     }
 
     const { users } = await getCollections();
+
     const user = await users.findOne({
       _id: new ObjectId(userId),
       status: "active",
     });
 
     if (!user) {
-      const response = NextResponse.json(
+      const response = authResponse(
         { success: false, user: null },
-        { status: 401 }
+        401
       );
       clearSessionCookie(response);
       return response;
     }
 
-    return NextResponse.json({
+    return authResponse({
       success: true,
       user: {
         id: user._id.toString(),
@@ -54,9 +68,10 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error("Session check error:", error);
-    return NextResponse.json(
+
+    return authResponse(
       { success: false, user: null },
-      { status: 500 }
+      500
     );
   }
 }

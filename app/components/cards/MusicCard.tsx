@@ -32,7 +32,7 @@ export default function MusicCard({
         damping: 18,
       }}
       onClick={onClick}
-      className="group relative cursor-pointer overflow-hidden rounded-[32px] border border-white/10 bg-white/[0.06] text-left shadow-2xl backdrop-blur-2xl transition-all duration-500 hover:-translate-y-2 hover:border-white/20 hover:bg-white/[0.10] hover:shadow-white/10"
+      className="group relative cursor-pointer overflow-hidden rounded-[32px] bg-white/[0.06] text-left shadow-2xl backdrop-blur-2xl transition-all duration-500 hover:-translate-y-2 hover:bg-white/[0.10] hover:shadow-white/10"
     >
       {/* Shine */}
       <motion.div

@@ -26,7 +26,7 @@ export default function PlaylistCard({
       <motion.article
         whileHover={{ y: -4 }}
         transition={{ duration: 0.2, ease: "easeOut" }}
-        className="group relative h-[306px] overflow-hidden rounded-[25px] border border-violet-300/25 bg-[#0a0b17] shadow-[0_12px_35px_rgba(0,0,0,.28)] transition-colors hover:border-fuchsia-400/60"
+        className="group relative h-[306px] overflow-hidden rounded-[25px] border-violet-300/25 bg-[#0a0b17] shadow-[0_12px_35px_rgba(0,0,0,.28)] transition-colors hover:border-fuchsia-400/60"
       >
         <Image
           src={cover}
@@ -39,10 +39,10 @@ export default function PlaylistCard({
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(3,5,14,.05)_0%,rgba(3,5,14,.08)_35%,rgba(3,5,14,.82)_70%,rgba(3,5,14,.98)_100%)]" />
 
         <div className="absolute inset-x-5 top-5 flex items-center justify-between">
-          <span className="rounded-full border border-white/15 bg-black/45 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.22em] text-white/90 backdrop-blur-xl">
+          <span className="rounded-full bg-black/45 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.22em] text-white/90 backdrop-blur-xl">
             Playlist
           </span>
-          <span className="rounded-full border border-white/15 bg-black/50 px-3 py-1.5 text-xs font-medium text-white/90 backdrop-blur-xl">
+          <span className="rounded-full bg-black/50 px-3 py-1.5 text-xs font-medium text-white/90 backdrop-blur-xl">
             {songs} tracks
           </span>
         </div>
@@ -66,7 +66,7 @@ export default function PlaylistCard({
             {description}
           </p>
 
-          <div className="mt-2 flex items-center justify-between border-t border-white/20 pt-2">
+          <div className="mt-2 flex items-center justify-between pt-2">
             <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/80">
               {songs} Songs
             </span>

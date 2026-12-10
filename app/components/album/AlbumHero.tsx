@@ -79,7 +79,7 @@ export default function AlbumHero() {
   ];
 
   return (
-    <section className="relative isolate min-h-[430px] overflow-hidden rounded-[28px] border border-violet-400/25 bg-[#080514] shadow-[0_24px_80px_rgba(0,0,0,.48)]">
+    <section className="relative isolate min-h-[430px] overflow-hidden rounded-[28px] border-violet-400/25 bg-[#080514] shadow-[0_24px_80px_rgba(0,0,0,.48)]">
 
       {/* Cosmic background */}
       <div
@@ -107,11 +107,11 @@ export default function AlbumHero() {
           className="relative mx-auto w-full max-w-[310px] lg:mx-0"
         >
           {/* Vinyl behind the cover */}
-          <div className="absolute left-[58%] top-1/2 aspect-square w-[94%] -translate-y-1/2 rounded-full border border-white/15 bg-[repeating-radial-gradient(circle,#21152d_0px,#21152d_2px,#090611_3px,#090611_5px)] shadow-[0_0_45px_rgba(168,85,247,.35)]" />
+          <div className="absolute left-[58%] top-1/2 aspect-square w-[94%] -translate-y-1/2 rounded-full bg-[repeating-radial-gradient(circle,#21152d_0px,#21152d_2px,#090611_3px,#090611_5px)] shadow-[0_0_45px_rgba(168,85,247,.35)]" />
 
-          <div className="absolute left-[58%] top-1/2 z-[1] aspect-square w-[34%] -translate-y-1/2 rounded-full border border-fuchsia-300/40 bg-[radial-gradient(circle,#c084fc_0%,#7e22ce_55%,#160923_100%)] shadow-[0_0_25px_rgba(192,132,252,.55)]" />
+          <div className="absolute left-[58%] top-1/2 z-[1] aspect-square w-[34%] -translate-y-1/2 rounded-full border-fuchsia-300/40 bg-[radial-gradient(circle,#c084fc_0%,#7e22ce_55%,#160923_100%)] shadow-[0_0_25px_rgba(192,132,252,.55)]" />
 
-          <div className="relative z-[2] aspect-square overflow-hidden rounded-[24px] border border-white/30 shadow-[0_20px_55px_rgba(0,0,0,.55),0_0_30px_rgba(168,85,247,.22)]">
+          <div className="relative z-[2] aspect-square overflow-hidden rounded-[24px] shadow-[0_20px_55px_rgba(0,0,0,.55),0_0_30px_rgba(168,85,247,.22)]">
             <Image
               src={album.cover}
               alt={`${album.title} album artwork`}
@@ -187,7 +187,7 @@ export default function AlbumHero() {
               whileHover={{ scale: 1.035 }}
               whileTap={{ scale: 0.97 }}
               onClick={playAlbum}
-              className="flex h-11 items-center gap-2 rounded-full border border-fuchsia-200/60 bg-gradient-to-r from-fuchsia-500 to-violet-600 px-6 text-sm font-bold text-white shadow-[0_0_25px_rgba(168,85,247,.38)] transition hover:brightness-110"
+              className="flex h-11 items-center gap-2 rounded-full border-fuchsia-200/60 bg-gradient-to-r from-fuchsia-500 to-violet-600 px-6 text-sm font-bold text-white shadow-[0_0_25px_rgba(168,85,247,.38)] transition hover:brightness-110"
             >
               <Play size={17} fill="currentColor" />
               Play Album
@@ -198,7 +198,7 @@ export default function AlbumHero() {
               whileHover={{ scale: 1.035 }}
               whileTap={{ scale: 0.97 }}
               onClick={shuffleAlbum}
-              className="flex h-11 items-center gap-2 rounded-full border border-white/25 bg-black/25 px-5 text-sm font-semibold text-white transition hover:border-fuchsia-300/60 hover:bg-fuchsia-500/10"
+              className="flex h-11 items-center gap-2 rounded-full bg-black/25 px-5 text-sm font-semibold text-white transition hover:border-fuchsia-300/60 hover:bg-fuchsia-500/10"
             >
               <Shuffle size={16} />
               Shuffle
@@ -207,7 +207,7 @@ export default function AlbumHero() {
             <button
               type="button"
               aria-label="Like album"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/25 text-white/80 transition hover:border-fuchsia-300 hover:text-fuchsia-200"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-black/25 text-white/80 transition hover:border-fuchsia-300 hover:text-fuchsia-200"
             >
               <Heart size={18} />
             </button>
@@ -215,7 +215,7 @@ export default function AlbumHero() {
             <button
               type="button"
               aria-label="Download album"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/25 text-white/80 transition hover:border-fuchsia-300 hover:text-fuchsia-200"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-black/25 text-white/80 transition hover:border-fuchsia-300 hover:text-fuchsia-200"
             >
               <Download size={17} />
             </button>
@@ -223,7 +223,7 @@ export default function AlbumHero() {
         </motion.div>
 
         {/* Compact statistics */}
-        <div className="relative z-10 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 sm:grid-cols-4 lg:grid-cols-1 lg:gap-5 lg:border-l lg:border-t-0 lg:py-2 lg:pl-5">
+        <div className="relative z-10 grid grid-cols-2 gap-4 pt-5 sm:grid-cols-4 lg:grid-cols-1 lg:gap-5 lg:py-2 lg:pl-5">
           {stats.map((stat) => {
             const Icon = stat.icon;
 
@@ -232,7 +232,7 @@ export default function AlbumHero() {
                 key={stat.label}
                 className="flex items-center gap-3"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-fuchsia-300/35 bg-fuchsia-500/10 text-fuchsia-200">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-fuchsia-300/35 bg-fuchsia-500/10 text-fuchsia-200">
                   <Icon size={18} />
                 </div>
 

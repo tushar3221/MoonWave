@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { Heart, Download } from "lucide-react";
 
 import { usePlayer } from "@/app/context/AudioProvider";
+import { useLibrary } from "@/app/context/LibraryProvider";
 
 import PlaybackControls from "./PlaybackControls";
 import ProgressBar from "../player/ProgressBar";
@@ -24,21 +25,22 @@ export default function NowPlaying() {
 
     seek,
 
-    isLiked,
-    isDownloaded,
-
-    toggleLike,
-    toggleDownload,
-
     isPlaying,
-    togglePlay,
 
-    nextSong,
-    previousSong,
   } = usePlayer();
 
+  const {
+    isFavorite,
+    toggleFavorite,
+    isDownloaded: checkDownloaded,
+    toggleDownload,
+  } = useLibrary();
+
+  const isLiked = isFavorite(currentSong.id);
+  const isDownloaded = checkDownloaded(currentSong.id);
+
   return (
-    <section className="mx-auto flex w-full max-w-7xl flex-col gap-10 rounded-[40px] border border-white/10 bg-white/5 p-10 backdrop-blur-3xl">
+    <section className="mx-auto flex w-full max-w-7xl flex-col gap-10 rounded-[40px] bg-white/5 p-10 backdrop-blur-3xl">
 
       {/* Album Artwork */}
 
@@ -78,7 +80,7 @@ export default function NowPlaying() {
 
           <button
             onClick={() =>
-              toggleLike(currentSong)
+              toggleFavorite(currentSong.id)
             }
             className={`rounded-full border p-4 transition ${
               isLiked
@@ -99,7 +101,7 @@ export default function NowPlaying() {
           <button
             onClick={() =>
               toggleDownload(
-                currentSong
+                currentSong.id
               )
             }
             className={`rounded-full border p-4 transition ${

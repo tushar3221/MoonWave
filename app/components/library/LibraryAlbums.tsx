@@ -24,7 +24,7 @@ export default function LibraryAlbums() {
 
   if (!selectedAlbum) {
     return (
-      <section className="rounded-[28px] border border-white/10 bg-white/[0.03] p-10 text-white">
+      <section className="rounded-[28px] bg-white/[0.03] p-10 text-white">
         <p className="text-sm text-white/45">No albums available.</p>
       </section>
     );
@@ -56,7 +56,7 @@ export default function LibraryAlbums() {
               Albums
             </h2>
 
-            <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-semibold text-white/45">
+            <span className="rounded-full bg-white/[0.04] px-3 py-1 text-xs font-semibold text-white/45">
               {albums.length}
             </span>
           </div>
@@ -114,13 +114,13 @@ export default function LibraryAlbums() {
 
                 {/* Top metadata */}
                 <div className="absolute left-4 top-4 flex items-center gap-2">
-                  <span className="rounded-full border border-white/15 bg-black/35 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.18em] text-white/65 backdrop-blur-xl">
+                  <span className="rounded-full bg-black/35 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.18em] text-white/65 backdrop-blur-xl">
                     {album.genre}
                   </span>
                 </div>
 
                 {/* Play */}
-                <div className="absolute bottom-4 right-4 flex h-12 w-12 translate-y-2 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white opacity-0 backdrop-blur-xl transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                <div className="absolute bottom-4 right-4 flex h-12 w-12 translate-y-2 items-center justify-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur-xl transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
                   <Play className="ml-0.5 h-5 w-5 fill-current" />
                 </div>
               </div>
@@ -163,7 +163,7 @@ export default function LibraryAlbums() {
 
       {/* Selected album */}
       <div
-        className="relative overflow-hidden rounded-[32px] border border-white/10 bg-white/[0.035]"
+        className="relative overflow-hidden rounded-[32px] bg-white/[0.035]"
         style={{
           boxShadow: `0 0 80px ${selectedAlbum.theme.primary}12`,
         }}
@@ -177,7 +177,7 @@ export default function LibraryAlbums() {
 
         <div className="relative grid gap-8 p-6 md:grid-cols-[220px_1fr] md:p-8 lg:grid-cols-[260px_1fr]">
           {/* Selected artwork */}
-          <div className="relative aspect-square overflow-hidden rounded-[24px] border border-white/10 shadow-2xl">
+          <div className="relative aspect-square overflow-hidden rounded-[24px] shadow-2xl">
             <Image
               src={selectedAlbum.cover}
               alt={selectedAlbum.title}
@@ -207,15 +207,15 @@ export default function LibraryAlbums() {
             </p>
 
             <div className="mt-5 flex flex-wrap gap-2">
-              <span className="rounded-full border border-white/10 bg-black/20 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">
+              <span className="rounded-full bg-black/20 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">
                 {selectedAlbum.genre}
               </span>
 
-              <span className="rounded-full border border-white/10 bg-black/20 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">
+              <span className="rounded-full bg-black/20 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">
                 {selectedAlbum.duration}
               </span>
 
-              <span className="rounded-full border border-white/10 bg-black/20 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">
+              <span className="rounded-full bg-black/20 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">
                 {selectedAlbum.songs.length} tracks
               </span>
             </div>
@@ -235,7 +235,7 @@ export default function LibraryAlbums() {
                 Play album
               </button>
 
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-3 text-xs font-semibold text-white/45">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/[0.04] px-4 py-3 text-xs font-semibold text-white/45">
                 <Headphones className="h-4 w-4" />
                 {selectedSongs.length > 0
                   ? `${selectedSongs.length} playable now`
@@ -246,7 +246,7 @@ export default function LibraryAlbums() {
         </div>
 
         {/* Track area */}
-        <div className="relative border-t border-white/10">
+        <div className="relative">
           <div className="px-6 py-5 md:px-8">
             <div className="flex items-center justify-between">
               <div>
@@ -302,7 +302,7 @@ export default function LibraryAlbums() {
                       {song.durationLabel}
                     </span>
 
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.03]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.03]">
                       {isCurrent && isPlaying ? (
                         <span className="text-[9px] text-violet-300">●</span>
                       ) : (
@@ -315,7 +315,7 @@ export default function LibraryAlbums() {
             </div>
           ) : (
             <div className="px-6 pb-8 md:px-8">
-              <div className="rounded-2xl border border-dashed border-white/10 bg-black/15 px-6 py-8 text-center">
+              <div className="rounded-2xl border-dashed bg-black/15 px-6 py-8 text-center">
                 <p className="text-sm font-semibold text-white/45">
                   Album track metadata is ready.
                 </p>

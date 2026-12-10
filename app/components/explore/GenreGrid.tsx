@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   ArrowUpRight,
@@ -31,7 +32,7 @@ export default function GenreGrid() {
       <div className="flex items-end justify-between gap-4">
         <div>
           <div className="mb-2 flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full border border-cyan-400/20 bg-cyan-400/10">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full border-cyan-400/20 bg-cyan-400/10">
               <Waves size={14} className="text-cyan-300" />
             </span>
             <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-white/30">
@@ -57,7 +58,7 @@ export default function GenreGrid() {
 
         <button
           type="button"
-          className="group hidden items-center gap-2 rounded-full border border-white/[0.07] bg-white/[0.025] px-4 py-2.5 text-xs font-semibold text-white/40 transition-all duration-300 hover:border-white/[0.14] hover:bg-white/[0.06] hover:text-white sm:flex"
+          className="group hidden items-center gap-2 rounded-full border-white/[0.07] bg-white/[0.025] px-4 py-2.5 text-xs font-semibold text-white/40 transition-all duration-300 hover:border-white/[0.14] hover:bg-white/[0.06] hover:text-white sm:flex"
         >
           Explore all
           <ArrowUpRight size={14} className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -72,13 +73,9 @@ export default function GenreGrid() {
             whileHover={{ y: -6, scale: 1.015 }}
             whileTap={{ scale: 0.985 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="group relative h-[190px] overflow-hidden rounded-[26px] border border-white/[0.09] bg-[#100d19] text-left shadow-[0_18px_55px_rgba(0,0,0,0.25)] transition-all duration-300 hover:border-violet-300/30 hover:shadow-[0_28px_80px_rgba(124,58,237,0.18)]"
+            className="group relative h-[190px] overflow-hidden rounded-[26px] border-white/[0.09] bg-[#100d19] text-left shadow-[0_18px_55px_rgba(0,0,0,0.25)] transition-all duration-300 hover:border-violet-300/30 hover:shadow-[0_28px_80px_rgba(124,58,237,0.18)]"
           >
-            <img
-              src={genre.image}
-              alt={`${genre.name} music atmosphere`}
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-            />
+            <Image src={genre.image} alt={`${genre.name} music atmosphere`} fill unoptimized sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" className="object-cover transition-transform duration-700 ease-out group-hover:scale-110" />
 
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/10" />
             <div className="absolute inset-0 bg-gradient-to-br from-violet-500/15 via-transparent to-cyan-400/10 opacity-70 transition-opacity duration-500 group-hover:opacity-100" />
@@ -91,7 +88,7 @@ export default function GenreGrid() {
               <span className="text-[9px] font-bold tracking-[0.22em] text-white/65">
                 {genre.number}
               </span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/30 text-white/75 backdrop-blur-md transition-all duration-300 group-hover:border-white/30 group-hover:bg-violet-500/50 group-hover:text-white">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black/30 text-white/75 backdrop-blur-md transition-all duration-300 group-hover:bg-violet-500/50 group-hover:text-white">
                 <ArrowUpRight size={14} />
               </span>
             </div>

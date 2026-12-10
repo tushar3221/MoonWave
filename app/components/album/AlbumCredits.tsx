@@ -21,7 +21,7 @@ const credits = [
   {
     icon: Disc3,
     label: "Producer",
-    value: "Music2030 Studios",
+    value: "MoonWave",
     detail: "Production",
     glow: "from-violet-500 to-fuchsia-500",
   },
@@ -49,7 +49,7 @@ const credits = [
   {
     icon: Globe,
     label: "Label",
-    value: "Music2030",
+    value: "MoonWave",
     detail: "Record label",
     glow: "from-indigo-500 to-violet-600",
   },

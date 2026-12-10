@@ -9,7 +9,7 @@ interface PlaylistHeaderProps {
 
 export default function PlaylistHeader({ onCreate }: PlaylistHeaderProps) {
   return (
-    <section className="relative h-[290px] overflow-hidden rounded-[32px] border border-violet-400/35 bg-[#09051a] shadow-[0_18px_65px_rgba(94,35,180,.20)]">
+    <section className="relative h-[290px] overflow-hidden rounded-[32px] border-violet-400/35 bg-[#09051a] shadow-[0_18px_65px_rgba(94,35,180,.20)]">
       <Image
         src="/playlists/moonwave-playlists-hero-v1.png"
         alt=""
@@ -41,7 +41,7 @@ export default function PlaylistHeader({ onCreate }: PlaylistHeaderProps) {
           <button
             type="button"
             onClick={onCreate}
-            className="inline-flex h-[49px] items-center gap-3 rounded-full border border-fuchsia-300/60 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-purple-600 px-7 text-sm font-bold text-white shadow-[0_0_28px_rgba(192,75,255,.48)] transition hover:scale-[1.025]"
+            className="inline-flex h-[49px] items-center gap-3 rounded-full border-fuchsia-300/60 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-purple-600 px-7 text-sm font-bold text-white shadow-[0_0_28px_rgba(192,75,255,.48)] transition hover:scale-[1.025]"
           >
             <Plus size={22} />
             New Playlist
@@ -49,7 +49,7 @@ export default function PlaylistHeader({ onCreate }: PlaylistHeaderProps) {
 
           <button
             type="button"
-            className="inline-flex h-[49px] items-center gap-3 rounded-full border border-violet-300/70 bg-[#09051a]/55 px-7 text-sm font-bold text-white backdrop-blur-xl transition hover:bg-violet-500/20"
+            className="inline-flex h-[49px] items-center gap-3 rounded-full border-violet-300/70 bg-[#09051a]/55 px-7 text-sm font-bold text-white backdrop-blur-xl transition hover:bg-violet-500/20"
           >
             <Shuffle size={19} />
             Smart Playlist

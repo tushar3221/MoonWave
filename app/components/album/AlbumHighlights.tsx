@@ -35,7 +35,7 @@ export default function AlbumHighlights() {
   ];
 
   return (
-    <aside className="h-fit rounded-[25px] border border-violet-300/25 bg-[linear-gradient(145deg,rgba(43,17,68,.78),rgba(12,8,24,.96))] p-4 shadow-[0_20px_65px_rgba(0,0,0,.3)] backdrop-blur-2xl">
+    <aside className="h-fit rounded-[25px] border-violet-300/25 bg-[linear-gradient(145deg,rgba(43,17,68,.78),rgba(12,8,24,.96))] p-4 shadow-[0_20px_65px_rgba(0,0,0,.3)] backdrop-blur-2xl">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-base font-bold text-white">Album Highlights</h2>
         <AudioLines size={20} className="text-fuchsia-300" />
@@ -48,10 +48,10 @@ export default function AlbumHighlights() {
           return (
             <div
               key={item.label}
-              className="min-w-0 rounded-2xl border border-violet-300/20 bg-black/25 p-3"
+              className="min-w-0 rounded-2xl border-violet-300/20 bg-black/25 p-3"
             >
               <div className="flex items-center gap-2">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-fuchsia-300/30 bg-fuchsia-500/10 text-fuchsia-200">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-fuchsia-300/30 bg-fuchsia-500/10 text-fuchsia-200">
                   <Icon size={17} />
                 </div>
                 <p className="min-w-0 truncate text-sm font-bold text-white">

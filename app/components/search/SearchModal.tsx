@@ -1,19 +1,22 @@
 "use client";
 
+import Image from "next/image";
+import { useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Command,
-  Search,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { Play, Search, Sparkles, X, Waves } from "lucide-react";
 
 import { useSearchContext } from "./SearchProvider";
+import { usePlayer } from "../../context/AudioProvider";
+import type { BecalveExperience } from "../../player/sonicEngine";
 import SearchResults from "./SearchResults";
 import SearchEmpty from "./SearchEmpty";
 
-const VIOLET = "#8B5CF6";
-const CYAN = "#06B6D4";
+const QUICK_PICKS = [
+  "BECALIVE",
+  "Spatial 8D",
+  "Instrumental",
+  "MoonWave Signature",
+] as const;
 
 export default function SearchModal() {
   const {
@@ -22,7 +25,65 @@ export default function SearchModal() {
     query,
     setQuery,
     results,
+    saveHistory,
   } = useSearchContext();
+
+  const {
+    songs,
+    currentSong,
+    playSong,
+    becaliveExperiences,
+    selectBecalveExperience,
+  } = usePlayer();
+
+  const featuredTrack = useMemo(() => {
+    return (
+      songs.find(
+        (song) =>
+          song.id === "becalive" ||
+          song.title?.toLowerCase().includes("becalive")
+      ) ?? null
+    );
+  }, [songs]);
+
+  const trimmed = query.trim();
+  const normalizedQuery = trimmed.toLowerCase();
+
+  const experienceResults = useMemo(() => {
+    if (!normalizedQuery) return [];
+
+    return becaliveExperiences.filter((experience) => {
+      const searchableText = [
+        "becalive",
+        experience.id,
+        experience.label,
+        experience.shortLabel,
+        experience.tagline,
+        experience.focus,
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      return searchableText.includes(normalizedQuery);
+    });
+  }, [becaliveExperiences, normalizedQuery]);
+
+  const selectExperience = async (experience: BecalveExperience) => {
+    saveHistory(`BECALIVE · ${experience.label}`);
+
+    // Activate the actual Sonic Engine experience.
+    selectBecalveExperience(experience.id);
+
+    setQuery("");
+    closeSearch();
+
+    // Start BECALIVE if another track is currently selected.
+    if (featuredTrack && currentSong?.id !== featuredTrack.id) {
+      await playSong(featuredTrack);
+    }
+  };
+
+  const resultCount = results.length + experienceResults.length;
 
   return (
     <AnimatePresence>
@@ -31,113 +92,49 @@ export default function SearchModal() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.22 }}
-          className="
-            fixed inset-0 z-[200]
-            flex items-start justify-center
-            overflow-y-auto
-            bg-black/70
-            px-4 pb-20 pt-16
-            backdrop-blur-xl
-            sm:px-6 sm:pt-20
-          "
+          transition={{ duration: 0.2 }}
           onClick={closeSearch}
+          className="fixed inset-0 z-[200] flex items-start justify-center overflow-y-auto bg-[#03020c]/80 px-4 pb-24 pt-14 backdrop-blur-2xl sm:px-6 sm:pt-16"
         >
-          {/* Background universe */}
           <div className="pointer-events-none fixed inset-0 overflow-hidden">
             <div
-              className="absolute left-1/2 top-0 h-[500px] w-[500px] -translate-x-1/2 rounded-full blur-[150px] opacity-[0.09]"
-              style={{ background: VIOLET }}
+              className="absolute left-1/2 top-8 h-[460px] w-[720px] -translate-x-1/2 rounded-full blur-[160px]"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(139,92,246,0.22) 0%, rgba(34,211,238,0.12) 55%, transparent 78%)",
+              }}
             />
-
-            <div
-              className="absolute bottom-0 right-[8%] h-[320px] w-[320px] rounded-full blur-[140px] opacity-[0.06]"
-              style={{ background: CYAN }}
-            />
-
-            <div className="absolute left-[15%] top-[22%] h-1 w-1 rounded-full bg-white/30" />
-            <div className="absolute right-[18%] top-[34%] h-1 w-1 rounded-full bg-violet-300/30" />
-            <div className="absolute left-[28%] bottom-[20%] h-0.5 w-0.5 rounded-full bg-cyan-300/40" />
           </div>
 
           <motion.div
-            initial={{
-              opacity: 0,
-              y: -24,
-              scale: 0.97,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-              scale: 1,
-            }}
-            exit={{
-              opacity: 0,
-              y: -24,
-              scale: 0.97,
-            }}
-            transition={{
-              duration: 0.3,
-              ease: [0.22, 1, 0.36, 1],
-            }}
+            initial={{ opacity: 0, y: -18, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -14, scale: 0.98 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
             onClick={(event) => event.stopPropagation()}
-            className="
-              relative z-10
-              mt-2 w-full max-w-[760px]
-              overflow-hidden
-              rounded-[28px]
-              border border-white/[0.10]
-              bg-[#080910]/92
-              shadow-[0_35px_140px_rgba(0,0,0,0.65)]
-              backdrop-blur-3xl
-              sm:mt-4
-            "
+            className="relative z-10 w-full max-w-[780px] overflow-hidden rounded-[28px] border border-white/12 bg-[#070615]/95 shadow-[0_32px_120px_rgba(0,0,0,0.8),0_0_60px_rgba(139,92,246,0.18),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-3xl"
           >
-            {/* Top cinematic edge */}
-            <div
-              className="pointer-events-none absolute inset-x-0 top-0 h-px"
-              style={{
-                background: `linear-gradient(90deg, transparent, ${VIOLET}80, ${CYAN}70, transparent)`,
-              }}
-            />
+            <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/65 to-transparent" />
 
-            {/* Identity header */}
-            <div className="flex items-center justify-between px-5 pb-4 pt-5 sm:px-6">
-              <div className="flex items-center gap-3">
-                <div
-                  className="flex h-9 w-9 items-center justify-center rounded-xl border"
-                  style={{
-                    borderColor: `${VIOLET}40`,
-                    background: `${VIOLET}0d`,
-                    boxShadow: `0 0 24px ${VIOLET}12`,
-                  }}
-                >
-                  <Sparkles
-                    size={16}
-                    style={{ color: VIOLET }}
-                  />
+            {/* Header */}
+            <div className="flex items-center justify-between gap-4 px-6 pb-4 pt-6">
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-violet-300/30 bg-gradient-to-br from-violet-500/20 via-[#120d2e] to-cyan-400/15 shadow-[0_0_24px_rgba(139,92,246,0.28)]">
+                  <Sparkles className="h-4 w-4 text-violet-300" />
                 </div>
 
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-[15px] font-semibold tracking-tight text-white">
+                  <div className="flex items-center gap-2.5">
+                    <h2 className="text-base font-black tracking-tight text-white sm:text-lg">
                       Search MoonWave
                     </h2>
-
-                    <span
-                      className="hidden rounded-full border px-2 py-0.5 text-[7px] font-bold uppercase tracking-[0.18em] sm:block"
-                      style={{
-                        borderColor: `${CYAN}35`,
-                        background: `${CYAN}0b`,
-                        color: `${CYAN}cc`,
-                      }}
-                    >
-                      Discovery
+                    <span className="rounded-full border border-cyan-300/35 bg-cyan-400/12 px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-[0.2em] text-cyan-200">
+                      DISCOVERY
                     </span>
                   </div>
 
-                  <p className="mt-0.5 text-[9px] text-white/30">
-                    Find your next sound
+                  <p className="mt-0.5 text-xs text-violet-200/60">
+                    Discover music and enter the eight BECALIVE experiences
                   </p>
                 </div>
               </div>
@@ -146,130 +143,209 @@ export default function SearchModal() {
                 type="button"
                 onClick={closeSearch}
                 aria-label="Close search"
-                className="
-                  flex h-8 w-8 items-center justify-center
-                  rounded-xl border border-white/[0.06]
-                  bg-white/[0.025]
-                  text-white/35
-                  transition
-                  hover:bg-white/[0.07]
-                  hover:text-white
-                "
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/12 bg-white/[0.04] text-white/65 transition hover:border-cyan-300/45 hover:bg-white/[0.09] hover:text-white"
               >
-                <X size={16} />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Search field */}
-            <div className="px-4 pb-4 sm:px-5">
-              <div
-                className="
-                  group flex h-[58px] items-center gap-3
-                  rounded-2xl border
-                  bg-white/[0.035]
-                  px-4
-                  transition
-                "
-                style={{
-                  borderColor: query
-                    ? `${VIOLET}35`
-                    : "rgba(255,255,255,0.08)",
-                  boxShadow: query
-                    ? `0 0 35px ${VIOLET}09`
-                    : "none",
-                }}
-              >
-                <Search
-                  size={18}
-                  className="shrink-0 text-white/35 transition group-focus-within:text-violet-300"
-                />
+            {/* Search input */}
+            <div className="space-y-3.5 px-6 pb-5">
+              <div className="flex h-12 items-center gap-3 rounded-2xl border border-violet-400/45 bg-[#0c0922]/90 px-4 shadow-[0_0_28px_rgba(139,92,246,0.18),inset_0_1px_0_rgba(255,255,255,0.07)] transition focus-within:border-cyan-300/65">
+                <Search className="h-4 w-4 shrink-0 text-cyan-300" />
 
                 <input
                   autoFocus
+                  type="text"
                   value={query}
-                  onChange={(event) =>
-                    setQuery(event.target.value)
-                  }
-                  placeholder="Search songs, artists, albums..."
-                  className="
-                    min-w-0 flex-1
-                    bg-transparent
-                    text-[14px] font-medium
-                    text-white
-                    outline-none
-                    placeholder:text-white/25
-                  "
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Search tracks or BECALIVE experiences..."
+                  aria-label="Search MoonWave"
+                  className="min-w-0 flex-1 bg-transparent text-sm font-medium text-white placeholder-white/40 outline-none"
                 />
 
-                <div className="hidden items-center gap-1.5 sm:flex">
-                  <span className="rounded-md border border-white/[0.08] bg-white/[0.035] px-1.5 py-1 text-[8px] font-semibold text-white/25">
-                    ⌘
-                  </span>
-
-                  <span className="rounded-md border border-white/[0.08] bg-white/[0.035] px-1.5 py-1 text-[8px] font-semibold text-white/25">
-                    K
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Discovery status */}
-            <div className="flex items-center justify-between border-y border-white/[0.05] px-5 py-2.5 sm:px-6">
-              <div className="flex items-center gap-2">
-                <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{
-                    background: query ? CYAN : VIOLET,
-                    boxShadow: `0 0 9px ${
-                      query ? CYAN : VIOLET
-                    }`,
-                  }}
-                />
-
-                <span className="text-[8px] font-bold uppercase tracking-[0.22em] text-white/25">
-                  {query
-                    ? `${results.length} ${
-                        results.length === 1
-                          ? "result"
-                          : "results"
-                      }`
-                    : "MoonWave catalog"}
+                <span className="shrink-0 rounded-lg border border-white/12 bg-white/[0.05] px-2.5 py-1 text-[10px] font-bold tracking-wider text-violet-100/80">
+                  ⌘ K
                 </span>
               </div>
 
-              <div className="flex items-center gap-1.5 text-[8px] text-white/20">
-                <Command size={10} />
-                <span>Command K</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="mr-1 text-[10px] font-extrabold uppercase tracking-[0.22em] text-violet-200/50">
+                  QUICK:
+                </span>
+
+                {QUICK_PICKS.map((pick) => {
+                  const selected =
+                    normalizedQuery === pick.toLowerCase();
+
+                  return (
+                    <button
+                      key={pick}
+                      type="button"
+                      onClick={() => setQuery(pick)}
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                        selected
+                          ? "border border-cyan-300/50 bg-gradient-to-r from-violet-600/40 to-cyan-500/25 text-white shadow-[0_0_18px_rgba(139,92,246,0.3)]"
+                          : "border border-white/12 bg-[#110c2b]/80 text-violet-100/80 hover:border-violet-300/40 hover:bg-violet-500/20 hover:text-white"
+                      }`}
+                    >
+                      {pick}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             {/* Results */}
-            <div className="max-h-[58vh] overflow-y-auto scrollbar-none">
-              {results.length > 0 ? (
-                <SearchResults />
+            <div className="border-t border-white/10 bg-[#050410]/70 px-6 py-4">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-violet-400 shadow-[0_0_10px_rgba(167,139,250,0.85)]" />
+
+                  <span className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-violet-100/85">
+                    {trimmed
+                      ? `DISCOVERY RESULTS (${resultCount})`
+                      : `FEATURED CATALOGUE (${featuredTrack ? 1 : 0} TRACK)`}
+                  </span>
+                </div>
+
+                <span className="text-[11px] text-white/45">
+                  Press ESC to close
+                </span>
+              </div>
+
+              {trimmed ? (
+                <div className="max-h-[390px] space-y-4 overflow-y-auto pr-1">
+                  {experienceResults.length > 0 && (
+                    <section>
+                      <div className="mb-2 flex items-center gap-2 px-2">
+                        <Waves className="h-3.5 w-3.5 text-cyan-300" />
+                        <h3 className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-cyan-200/80">
+                          BECALIVE · Listening Experiences
+                        </h3>
+                      </div>
+
+                      <div className="flex flex-col gap-1">
+                        {experienceResults.map((experience) => (
+                          <motion.button
+                            key={experience.id}
+                            type="button"
+                            whileHover={{ scale: 1.008 }}
+                            whileTap={{ scale: 0.985 }}
+                            onClick={() => void selectExperience(experience)}
+                            aria-label={`Play BECALIVE in ${experience.label} mode`}
+                            className="group flex w-full items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-3 text-left transition hover:border-violet-300/30 hover:bg-gradient-to-r hover:from-violet-600/15 hover:to-cyan-500/10"
+                          >
+                            <span
+                              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-xs font-black"
+                              style={{
+                                color: experience.accent,
+                                borderColor: `${experience.accent}55`,
+                                backgroundColor: `${experience.accent}12`,
+                              }}
+                            >
+                              {String(experience.number).padStart(2, "0")}
+                            </span>
+
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-sm font-bold text-white transition group-hover:text-cyan-200">
+                                {experience.label}
+                              </span>
+                              <span className="mt-0.5 block truncate text-xs text-violet-200/60">
+                                {experience.tagline}
+                              </span>
+                            </span>
+
+                            <span className="hidden shrink-0 text-[10px] font-semibold uppercase tracking-wider text-violet-200/50 sm:block">
+                              {experience.focus}
+                            </span>
+
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-violet-300/25 bg-violet-500/15 text-white transition group-hover:border-cyan-300/60 group-hover:bg-violet-600">
+                              <Play className="h-3 w-3 fill-current" />
+                            </span>
+                          </motion.button>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
+                  {results.length > 0 && (
+                    <section>
+                      {experienceResults.length > 0 && (
+                        <div className="mb-2 px-2">
+                          <h3 className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-violet-200/65">
+                            Music Catalogue
+                          </h3>
+                        </div>
+                      )}
+
+                      <SearchResults />
+                    </section>
+                  )}
+
+                  {resultCount === 0 && <SearchEmpty />}
+                </div>
+              ) : featuredTrack ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void playSong(featuredTrack);
+                    closeSearch();
+                  }}
+                  className="group flex w-full items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#0b0820]/85 px-4 py-3 text-left transition hover:border-cyan-300/40 hover:bg-[#120d30]"
+                >
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
+                      <Image
+                        unoptimized
+                        src={featuredTrack.image || "/moonwave/assets/cover.png"}
+                        alt={featuredTrack.title}
+                        fill
+                        sizes="48px"
+                        className="object-cover"
+                      />
+                    </div>
+
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-black tracking-tight text-white">
+                        {featuredTrack.title}
+                      </p>
+                      <p className="truncate text-xs text-violet-200/65">
+                        {featuredTrack.artist}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-3.5">
+                    <span className="rounded-lg border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-violet-200/80">
+                      BECALIVE
+                    </span>
+
+                    <span className="text-xs font-medium text-white/55">
+                      {featuredTrack.durationLabel}
+                    </span>
+
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-violet-500/25 text-white transition group-hover:bg-gradient-to-r group-hover:from-violet-500 group-hover:to-cyan-400">
+                      <Play className="h-3.5 w-3.5 fill-current" />
+                    </span>
+                  </div>
+                </button>
               ) : (
                 <SearchEmpty />
               )}
             </div>
 
-            {/* Bottom hint */}
-            <div className="flex items-center justify-between border-t border-white/[0.05] px-5 py-3 sm:px-6">
-              <span className="text-[8px] font-medium uppercase tracking-[0.2em] text-white/20">
-                MoonWave Discovery
+            {/* Footer */}
+            <div className="flex items-center justify-between border-t border-white/[0.08] bg-[#060512]/90 px-6 py-3.5 text-[10px]">
+              <span className="font-extrabold uppercase tracking-[0.24em] text-white/55">
+                MOONWAVE · MUSIC BEYOND MUSIC
               </span>
-
-              <span className="text-[8px] text-white/15">
-                Search by title, artist or album
+              <span className="text-white/40">
+                Select a track or experience to begin
               </span>
             </div>
 
-            {/* Bottom cinematic edge */}
-            <div
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-px"
-              style={{
-                background: `linear-gradient(90deg, transparent, ${VIOLET}65, ${CYAN}55, transparent)`,
-              }}
-            />
+            <div className="pointer-events-none absolute inset-x-10 bottom-0 h-px bg-gradient-to-r from-transparent via-violet-400/55 to-transparent" />
           </motion.div>
         </motion.div>
       )}
