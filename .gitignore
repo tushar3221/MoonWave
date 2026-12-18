@@ -50,3 +50,10 @@ next-env.d.ts
 
 # local audio assets - keep outside Git for now
 /public/songs/
+# Additional local development backups
+.moonwave-search-backup/
+*.backup
+*.backup-*
+*-backup.*
+*-backup-*
+
