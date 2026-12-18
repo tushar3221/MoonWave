@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+import { motionPresets } from "@/app/design";
 
 interface Props {
   icon: React.ReactNode;
@@ -19,14 +20,16 @@ export default function IconButton({
   disabled = false,
   className = "",
 }: Props) {
+  const reduceMotion = useReducedMotion();
+
   return (
     <motion.button
       type="button"
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      whileHover={disabled ? undefined : { scale: 1.045, y: -1 }}
-      whileTap={disabled ? undefined : { scale: 0.94 }}
+      whileHover={disabled || reduceMotion ? undefined : motionPresets.button.whileHover}
+      whileTap={disabled || reduceMotion ? undefined : motionPresets.button.whileTap}
       className={[
         "group relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-full",
         "border backdrop-blur-xl",

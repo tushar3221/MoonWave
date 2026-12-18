@@ -1,0 +1,643 @@
+/* MOONWAVE — PREMIUM EXPLORE */
+
+.mw-explore-premium {
+  --explore-gold: #d7b68e;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  padding: 12px clamp(14px, 1.8vw, 30px)
+    calc(var(--mw-player-clearance, 118px) + 20px);
+  background: #060510;
+  color: #f8f5fa;
+}
+
+.mw-explore-premium .mw-ref-header {
+  height: 44px;
+  margin-bottom: 14px;
+}
+
+.mw-explore-premium .mw-ref-search {
+  min-height: 40px;
+}
+
+.mw-explore-premium .mw-ref-tools {
+  align-items: center;
+}
+
+/* Cinematic hero */
+
+.mw-explore-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(200px, 30dvh, 360px);
+  overflow: hidden;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  background:
+    linear-gradient(
+      90deg,
+      #060510e8 0%,
+      #06051070 32%,
+      transparent 70%
+    ),
+    linear-gradient(
+      0deg,
+      #060510 0%,
+      transparent 28%
+    ),
+    url("/moonwave/assets/explore-premium/hero.webp")
+      center center / cover no-repeat;
+}
+
+.mw-explore-hero-copy {
+  position: relative;
+  padding: 24px clamp(18px, 2.5vw, 44px);
+}
+
+.mw-explore-eyebrow {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--explore-gold);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .24em;
+}
+
+.mw-explore-hero h1 {
+  margin: 0;
+  font-size: clamp(38px, 4vw, 66px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -.045em;
+}
+
+.mw-explore-hero p {
+  margin: 12px 0 0;
+  font-size: clamp(12px, 1.1vw, 17px);
+  line-height: 1.65;
+  color: #ded5e5;
+}
+
+.mw-explore-compare {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 17px;
+  border: 1px solid #b99a7270;
+  border-radius: 100px;
+  background: #100c1cbb;
+  backdrop-filter: blur(16px);
+  color: #f0dbc2;
+  font-size: 11px;
+  font-weight: 500;
+  transition: background .2s, border-color .2s;
+}
+
+.mw-explore-compare:hover {
+  border-color: var(--explore-gold);
+  background: #2c2038;
+}
+
+/* Eight cinematic experiences */
+
+.mw-explore-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 1.1vw, 18px);
+}
+
+.mw-explore-card {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: clamp(145px, 23dvh, 260px);
+  overflow: hidden;
+  border: 1px solid #b99a7255;
+  border-radius: 14px;
+  background: #100b20;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .25s, box-shadow .25s;
+}
+
+.mw-explore-art {
+  object-fit: cover;
+  object-position: center;
+  transition: transform .5s ease;
+}
+
+.mw-explore-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #05040d55 0%,
+    transparent 30%,
+    #05040d15 45%,
+    #05040dc9 78%,
+    #05040df5 100%
+  );
+  pointer-events: none;
+}
+
+.mw-explore-badge {
+  position: absolute;
+  top: 11px;
+  left: 11px;
+  padding: 5px 9px;
+  border: 1px solid #e4c49d35;
+  border-radius: 100px;
+  background: #080610a8;
+  backdrop-filter: blur(12px);
+  color: #f1e4d5;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: .035em;
+}
+
+.mw-explore-play {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #d7b68e80;
+  border-radius: 50%;
+  background: #0a0717b8;
+  backdrop-filter: blur(12px);
+  color: #ffe4bd;
+}
+
+.mw-explore-card-copy {
+  position: absolute;
+  right: 12px;
+  bottom: 13px;
+  left: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mw-explore-card-copy strong {
+  font-size: clamp(14px, 1.35vw, 23px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+
+.mw-explore-card-copy small {
+  color: #d8cfdf;
+  font-size: clamp(10px, .85vw, 13px);
+  line-height: 1.3;
+  font-weight: 400;
+}
+
+.mw-explore-card:hover,
+.mw-explore-card[aria-pressed="true"] {
+  border-color: #d7b68ed0;
+  box-shadow: 0 0 18px #d7b68e18;
+}
+
+.mw-explore-card:hover .mw-explore-art {
+  transform: scale(1.045);
+}
+
+.mw-explore-card[aria-pressed="true"] .mw-explore-badge {
+  color: #ffe4bd;
+  border-color: #d7b68e80;
+}
+
+.mw-explore-card:focus-visible,
+.mw-explore-compare:focus-visible {
+  outline: 2px solid var(--explore-gold);
+  outline-offset: 3px;
+}
+
+/* Comparison panel */
+
+.mw-explore-comparison {
+  margin-bottom: 18px;
+  padding: 16px;
+  border: 1px solid #b99a7245;
+  border-radius: 14px;
+  background: #100c1d;
+}
+
+.mw-explore-comparison-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.mw-explore-comparison-head h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.mw-explore-comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mw-explore-comparison-grid button {
+  padding: 12px;
+  border: 1px solid #b99a7230;
+  border-radius: 10px;
+  text-align: left;
+  background: #ffffff04;
+}
+
+.mw-explore-comparison-grid button[aria-pressed="true"] {
+  border-color: var(--explore-gold);
+}
+
+.mw-explore-comparison-grid strong,
+.mw-explore-comparison-grid small {
+  display: block;
+}
+
+.mw-explore-comparison-grid strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mw-explore-comparison-grid small {
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--explore-gold);
+}
+
+.mw-explore-comparison-grid p {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #c4b9d0;
+}
+
+/* Compact desktop alignment */
+
+@media (min-width: 1100px) and (max-height: 850px) {
+  .mw-explore-premium .mw-ref-header {
+    margin-bottom: 8px;
+  }
+
+  .mw-explore-hero {
+    min-height: clamp(175px, 28dvh, 230px);
+    margin-bottom: 12px;
+  }
+
+  .mw-explore-grid {
+    gap: 12px;
+  }
+
+  .mw-explore-card {
+    height: clamp(130px, 21dvh, 180px);
+  }
+}
+
+/* Tablet */
+
+@media (max-width: 1000px) {
+  .mw-explore-grid,
+  .mw-explore-comparison-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mw-explore-card {
+    height: auto;
+    aspect-ratio: 1.65;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .mw-explore-premium {
+    padding-inline: 12px;
+  }
+
+  .mw-explore-hero {
+    min-height: 240px;
+    align-items: flex-end;
+    background-position: 65% center;
+  }
+
+  .mw-explore-hero-copy {
+    padding: 18px;
+  }
+
+  .mw-explore-compare {
+    top: 10px;
+    right: 10px;
+    padding: 8px 12px;
+    font-size: 10px;
+  }
+
+  .mw-explore-grid {
+    gap: 10px;
+  }
+
+  .mw-explore-card {
+    min-height: 145px;
+    aspect-ratio: 1.15;
+  }
+
+  .mw-explore-card-copy strong {
+    font-size: 13px;
+  }
+
+  .mw-explore-card-copy small {
+    font-size: 10px;
+  }
+
+  .mw-explore-play {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mw-explore-card,
+  .mw-explore-art {
+    transition: none;
+  }
+}
+
+/* MOONWAVE — EXPLORE FINAL REFINEMENT */
+
+.mw-explore-hero {
+  background-position: center, center, center 25%;
+}
+
+.mw-explore-card {
+  border-color: rgba(185, 154, 114, .48);
+}
+
+.mw-explore-shade {
+  background: linear-gradient(
+    180deg,
+    #05040d40 0%,
+    transparent 35%,
+    #05040d10 48%,
+    #05040db8 80%,
+    #05040de8 100%
+  );
+}
+
+.mw-explore-card:nth-child(5) .mw-explore-art {
+  object-position: center 38%;
+}
+
+@media (min-width: 1100px) and (max-height: 850px) {
+  .mw-explore-hero {
+    min-height: clamp(170px, 27dvh, 220px);
+  }
+
+  .mw-explore-card {
+    height: clamp(125px, 20dvh, 170px);
+  }
+
+  .mw-explore-grid {
+    gap: 12px;
+  }
+}
+
+/* EXPLORE — HUMANITY HERO FRAMING */
+
+@media (min-width: 1100px) {
+  .mw-explore-hero {
+    background-size: cover, cover, 100% 100%;
+    background-position: center;
+  }
+}
+
+/* EXPLORE — CINEMATIC HERO PRIORITY */
+
+@media (min-width: 1100px) {
+
+  .mw-explore-hero {
+    min-height: clamp(260px, 25vw, 400px);
+    background-size: cover, cover, contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    margin-bottom: 12px;
+  }
+
+  .mw-explore-card {
+    height: clamp(125px, 18dvh, 210px);
+  }
+
+  .mw-explore-grid {
+    gap: 10px;
+  }
+
+  .mw-explore-card-copy {
+    bottom: 10px;
+    gap: 3px;
+  }
+
+  .mw-explore-play {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@media (min-width: 1100px) and (max-height: 850px) {
+
+  .mw-explore-hero {
+    min-height: 270px;
+  }
+
+  .mw-explore-card {
+    height: 118px;
+  }
+
+  .mw-explore-card-copy strong {
+    font-size: 16px;
+  }
+
+  .mw-explore-card-copy small {
+    font-size: 11px;
+  }
+}
+
+
+/* EXPLORE — SEAMLESS CINEMATIC FINISH */
+
+@media (min-width: 1100px) {
+  .mw-explore-hero {
+    background-image:
+      linear-gradient(
+        90deg,
+        #060510 0%,
+        #06051080 22%,
+        transparent 42%,
+        transparent 78%,
+        #060510 100%
+      ),
+      linear-gradient(
+        0deg,
+        #060510 0%,
+        transparent 22%
+      ),
+      url("/moonwave/assets/explore-premium/hero.webp");
+
+    background-size: 100% 100%, 100% 100%, contain;
+    background-position: center;
+  }
+}
+
+@media (min-width: 1100px) and (max-height: 850px) {
+  .mw-explore-hero {
+    min-height: 270px;
+    margin-bottom: 10px;
+  }
+
+  .mw-explore-card {
+    height: 110px;
+  }
+
+  .mw-explore-grid {
+    gap: 10px;
+  }
+
+  .mw-explore-card-copy {
+    bottom: 9px;
+  }
+
+  .mw-explore-card-copy strong {
+    font-size: 15px;
+  }
+}
+
+
+/* EXPLORE — INTEGRATED CINEMATIC BACKGROUND */
+
+@media (min-width: 1100px) {
+
+  .mw-explore-premium {
+    isolation: isolate;
+    background: #060510;
+  }
+
+  .mw-explore-premium::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: clamp(340px, 35vw, 560px);
+    z-index: -1;
+    pointer-events: none;
+
+    background:
+      linear-gradient(
+        180deg,
+        #06051030 0%,
+        transparent 30%,
+        #06051050 55%,
+        #060510 100%
+      ),
+      linear-gradient(
+        90deg,
+        #060510e8 0%,
+        #06051080 25%,
+        transparent 65%
+      ),
+      url("/moonwave/assets/explore-premium/hero.webp");
+
+    background-size: 100% 100%, 100% 100%, 100% auto;
+    background-position: center, center, center top;
+    background-repeat: no-repeat;
+  }
+
+  .mw-explore-hero {
+    background: transparent;
+    min-height: 120px;
+    margin-bottom: 16px;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .mw-explore-hero::before,
+  .mw-explore-hero::after {
+    content: none;
+  }
+
+  .mw-explore-hero-copy {
+    padding: 12px 0;
+  }
+
+  .mw-explore-eyebrow {
+    margin-bottom: 8px;
+  }
+
+  .mw-explore-hero h1 {
+    font-size: clamp(36px, 3.5vw, 56px);
+  }
+
+  .mw-explore-hero p {
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  .mw-explore-compare {
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+  }
+
+  .mw-explore-grid {
+    gap: 16px;
+  }
+
+  .mw-explore-card {
+    height: clamp(165px, 26dvh, 280px);
+    border-radius: 18px;
+  }
+
+  .mw-explore-card-copy {
+    left: 16px;
+    bottom: 16px;
+    gap: 5px;
+  }
+
+  .mw-explore-card-copy strong {
+    font-size: clamp(16px, 1.5vw, 24px);
+  }
+
+  .mw-explore-card-copy small {
+    font-size: 12px;
+  }
+
+  .mw-explore-play {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (min-width: 1100px) and (max-height: 850px) {
+  .mw-explore-hero {
+    min-height: 115px;
+  }
+
+  .mw-explore-card {
+    height: 25dvh;
+  }
+
+  .mw-explore-grid {
+    gap: 14px;
+  }
+}
+

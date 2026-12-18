@@ -1,6 +1,13 @@
 "use client";
 
 import Image from "next/image";
+import "./playlists-reference.css";
+import { getBecaliveAudioExperience } from "../player/becaliveAudioExperiences";
+import {
+  LayoutGrid, Heart, Footprints, Layers, Headphones,
+  Moon, Target, Zap, Flower2, Dumbbell, Plane,
+  PartyPopper, BedDouble, BookOpen
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -45,83 +52,54 @@ const FEATURED_PLAYLISTS: LuxuryPlaylistCard[] = [
     id: "deep-focus",
     title: "Deep Focus",
     subtitle: "Clear horizon · Unbroken flow",
-    tracksLabel: "50 tracks",
+    tracksLabel: getBecaliveAudioExperience("instrumental").label,
     category: "Activity",
     mode: "instrumental",
-    image: "/moonwave/assets/modes/mode-03.png",
-    href: "/playlists/cinematic",
+    image: "/moonwave/assets/playlists-premium/card-01.webp",
+    href: "/experience/instrumental",
   },
   {
-    id: "midnight-drive",
-    title: "Midnight Drive",
-    subtitle: "Neon orbit · After-dark pulse",
-    tracksLabel: "42 tracks",
-    category: "Activity",
-    mode: "remix",
-    image: "/moonwave/assets/modes/mode-05.png",
-    href: "/playlists/late-night-drive",
+    id: "beyond-reality",
+    title: "Beyond Reality",
+    subtitle: "Immersive spatial depth",
+    tracksLabel: getBecaliveAudioExperience("spatial-8d").label,
+    category: "Theme",
+    mode: "spatial-8d",
+    image: "/moonwave/assets/playlists-premium/card-02.webp",
+    href: "/experience/spatial-8d",
   },
   {
     id: "the-feeling",
     title: "The Feeling",
     subtitle: "Human warmth · Emotional resonance",
-    tracksLabel: "38 tracks",
+    tracksLabel: getBecaliveAudioExperience("vocal").label,
     category: "Mood",
     mode: "vocal",
-    image: "/moonwave/assets/modes/mode-06.png",
-    href: "/playlists/daily-mix",
-  },
-  {
-    id: "beyond-reality",
-    title: "Beyond Reality",
-    subtitle: "360° soundfield · Cosmic depth",
-    tracksLabel: "46 tracks",
-    category: "Theme",
-    mode: "spatial-8d",
-    image: "/moonwave/assets/modes/mode-02.png",
-    href: "/playlists/top-hits",
-  },
-  {
-    id: "pure-energy",
-    title: "Pure Energy",
-    subtitle: "Live stage · Luminous momentum",
-    tracksLabel: "40 tracks",
-    category: "Genre",
-    mode: "live",
-    image: "/moonwave/assets/modes/mode-04.png",
-    href: "/playlists/top-hits",
-  },
-  {
-    id: "slow-moments",
-    title: "Slow Moments",
-    subtitle: "Ambient drift · Stillness & light",
-    tracksLabel: "33 tracks",
-    category: "Mood",
-    mode: "atmospheric",
-    image: "/moonwave/assets/modes/mode-07.png",
-    href: "/playlists/daily-mix",
-  },
-  {
-    id: "becalive-studio-vault",
-    title: "BECALIVE Studio Vault",
-    subtitle: "Pure studio reference · Core pulse",
-    tracksLabel: "24 tracks",
-    category: "Genre",
-    mode: "original",
-    image: "/moonwave/assets/modes/mode-01.png",
-    href: "/becalive",
-  },
-  {
-    id: "moonwave-signature-suite",
-    title: "MoonWave Signature Suite",
-    subtitle: "Flagship violet & cyan curve",
-    tracksLabel: "28 tracks",
-    category: "Theme",
-    mode: "moonwave-signature",
-    image: "/moonwave/assets/modes/mode-08.png",
-    href: "/now-playing",
+    image: "/moonwave/assets/playlists-premium/card-03.webp",
+    href: "/experience/vocal",
   },
 ];
+
+const FILTER_ICONS = {
+  All: LayoutGrid,
+  Mood: Heart,
+  Activity: Footprints,
+  Genre: Layers,
+  Theme: Sparkles,
+};
+
+const VIBES = [
+  { label: "Chill", icon: Moon, mode: "remix" },
+  { label: "Focus", icon: Target, mode: "instrumental" },
+  { label: "Energy", icon: Zap, mode: "spatial-8d" },
+  { label: "Relax", icon: Flower2, mode: "atmospheric" },
+  { label: "Workout", icon: Dumbbell, mode: "instrumental" },
+  { label: "Travel", icon: Plane, mode: "moonwave-signature" },
+  { label: "Party", icon: PartyPopper, mode: "spatial-8d" },
+  { label: "Sleep", icon: BedDouble, mode: "remix" },
+  { label: "Study", icon: BookOpen, mode: "live" },
+  { label: "Humanity", icon: Heart, mode: "moonwave-signature" },
+] as const;
 
 export default function PlaylistsPage() {
   const { openSearch } = useSearchContext();
@@ -137,7 +115,7 @@ export default function PlaylistsPage() {
   const { playlists: userPlaylists } = usePlaylists();
 
   const [selectedFilter, setSelectedFilter] = useState<FilterCategory>("All");
-  const [showAll, setShowAll] = useState(false);
+  
 
   const becaliveSong = useMemo(() => {
     return (
@@ -146,12 +124,9 @@ export default function PlaylistsPage() {
           s.id === "becalive" ||
           s.title?.toLowerCase().includes("becalive") ||
           s.album?.toLowerCase().includes("becalive")
-      ) ??
-      currentSong ??
-      songs[0] ??
-      null
+      ) ?? null
     );
-  }, [songs, currentSong]);
+  }, [songs]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -178,15 +153,12 @@ export default function PlaylistsPage() {
       selectedFilter === "All"
         ? FEATURED_PLAYLISTS
         : FEATURED_PLAYLISTS.filter((item) => item.category === selectedFilter);
-    return showAll ? base : base.slice(0, 6);
-  }, [selectedFilter, showAll]);
+    return base;
+  }, [selectedFilter]);
 
   const handlePlayPlaylistCard = (card: LuxuryPlaylistCard) => {
+    if (!becaliveSong) return;
     selectBecalveExperience(card.mode);
-    if (!becaliveSong) {
-      void togglePlay();
-      return;
-    }
     if (
       currentSong?.id === becaliveSong.id &&
       becaliveExperience.id === card.mode
@@ -198,24 +170,26 @@ export default function PlaylistsPage() {
   };
 
   return (
-    <div className="relative flex min-h-dvh w-full overflow-x-hidden bg-[#04030f] text-white">
+    <div className="mw-playlists-premium relative flex min-h-dvh w-full overflow-x-hidden bg-[#04030f] text-white">
       {/* Unified Cosmic Backdrop */}
-      <div className="pointer-events-none fixed inset-0 z-0">
+      
+
+      {/* Full-Bleed Main Content (Zero Left/Right Gutter Gaps, Zero Box Outlines) */}
+      <main className="mw-playlists-main relative z-10 min-w-0 flex-1 overflow-y-auto px-0 pb-36 pt-4">
+<div className="mw-playlists-background pointer-events-none absolute inset-x-0 top-0 z-0">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-25"
           style={{
-            backgroundImage: "url('/moonwave/assets/about-cosmic-bg.png')",
+            backgroundImage: "url('/moonwave/assets/playlists-premium/hero.webp')",
           }}
         />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_22%_16%,rgba(124,58,237,0.24),transparent_54%),radial-gradient(circle_at_84%_74%,rgba(6,182,212,0.16),transparent_56%)]" />
         <div className="absolute inset-0 bg-[#04030f]/60" />
       </div>
 
-      {/* Full-Bleed Main Content (Zero Left/Right Gutter Gaps, Zero Box Outlines) */}
-      <main className="relative z-10 min-w-0 flex-1 overflow-y-auto px-0 pb-36 pt-4">
-        <div className="w-full max-w-full space-y-7 px-4 sm:px-6 lg:px-8">
+        <div className="mw-playlists-stage w-full max-w-full px-4 sm:px-6 lg:px-8">
           {/* Top Search & Utility Bar */}
-          <header className="flex items-center justify-between gap-4">
+          <header className="mw-playlists-header flex items-center justify-between gap-4">
             <div className="hidden w-12 sm:block" />
 
             <button
@@ -271,40 +245,43 @@ export default function PlaylistsPage() {
           </header>
 
           {/* Luxury Header & Filter Pills */}
-          <section className="space-y-4 pt-1">
+          <section className="mw-playlists-heading space-y-4 pt-1">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <div className="mb-1 inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.26em] text-cyan-300">
                   <Sparkles className="h-3.5 w-3.5" />
-                  <span>CURATED SONIC JOURNEYS</span>
+                  <span>CURATED PLAYLISTS</span>
                 </div>
                 <h1 className="text-3xl font-black tracking-tight text-white sm:text-[40px]">
-                  Discover Playlists
+                  Discover <span>Playlists</span>
                 </h1>
                 <p className="mt-1 text-sm font-semibold text-violet-100/90">
-                  Curated Sounds. Extraordinary Experiences.
+                  Curated sounds. Extraordinary experiences.
                 </p>
                 <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-violet-200/65 sm:text-sm">
-                  Explore collections crafted for every feeling, every journey, and
-                  every moment across the MoonWave universe.
+                  Explore eight BECALIVE experiences for every feeling,
+                  every journey, and every moment.
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <div className="mw-playlists-filters flex flex-wrap items-center gap-2.5 pt-1">
               {FILTER_TABS.map((tab) => {
                 const active = selectedFilter === tab;
+                const FilterIcon = FILTER_ICONS[tab];
                 return (
                   <button
                     key={tab}
                     type="button"
                     onClick={() => setSelectedFilter(tab)}
+                    aria-pressed={active}
                     className={`h-9 rounded-full px-5 text-xs font-semibold transition ${
                       active
                         ? "bg-gradient-to-r from-[#8b5cf6] via-[#6366f1] to-[#22d3ee] text-white shadow-[0_8px_24px_rgba(124,58,237,0.5)]"
                         : "bg-[#0e0a2a]/80 text-violet-200/75 hover:bg-white/12 hover:text-white"
                     }`}
                   >
+                    <FilterIcon size={16} />
                     {tab}
                   </button>
                 );
@@ -316,19 +293,23 @@ export default function PlaylistsPage() {
           <section className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-extrabold tracking-tight text-white sm:text-lg">
+                <Sparkles size={21} />
                 Featured Playlists
               </h2>
-              <button
-                type="button"
-                onClick={() => setShowAll((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3.5 py-1.5 text-xs font-semibold text-violet-100/85 transition hover:bg-violet-500/25 hover:text-cyan-200"
+              <Link
+                href="/experiences"
+                className="mw-playlists-view-all"
               >
-                <span>{showAll ? "Show Featured (6)" : "View All"}</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
+                All Experiences <ArrowRight size={14} />
+              </Link>
             </div>
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mw-playlists-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+              {visiblePlaylists.length === 0 && (
+                <p className="mw-playlists-empty">
+                  No featured collections in this category yet.
+                </p>
+              )}
               {visiblePlaylists.map((card) => {
                 const isCardActive =
                   becaliveExperience.id === card.mode &&
@@ -339,7 +320,7 @@ export default function PlaylistsPage() {
                 return (
                   <div
                     key={card.id}
-                    className="group relative flex aspect-[16/10] flex-col justify-between overflow-hidden rounded-[22px] bg-[#08051c] p-5 shadow-[0_18px_50px_rgba(0,0,0,0.62)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_58px_rgba(124,58,237,0.36)]"
+                    className="mw-playlists-card group relative flex flex-col justify-between overflow-hidden rounded-[22px] bg-[#08051c] p-5 shadow-[0_18px_50px_rgba(0,0,0,0.62)] transition duration-300 hover:shadow-[0_24px_58px_rgba(124,58,237,0.36)]"
                   >
                     <Image
                       unoptimized
@@ -347,13 +328,13 @@ export default function PlaylistsPage() {
                       alt={card.title}
                       fill
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="pointer-events-none object-cover object-center opacity-85 transition duration-500 group-hover:scale-105 group-hover:opacity-100"
+                      className="pointer-events-none object-cover object-center opacity-100"
                     />
                     <div
                       className="pointer-events-none absolute inset-0"
                       style={{
                         background:
-                          "linear-gradient(180deg, rgba(6,4,20,0.36) 0%, rgba(7,4,22,0.52) 52%, rgba(4,2,14,0.94) 100%)",
+                          "linear-gradient(180deg, rgba(6,4,20,0.24), transparent 40%, rgba(4,2,14,0.88) 100%)",
                       }}
                     />
 
@@ -369,6 +350,7 @@ export default function PlaylistsPage() {
                         {card.category}
                       </span>
                       <span className="rounded-full bg-black/50 px-2.5 py-0.5 text-[10px] font-semibold text-violet-100/85 backdrop-blur-md">
+                        <Headphones size={12} />
                         {card.tracksLabel}
                       </span>
                     </div>
@@ -408,18 +390,57 @@ export default function PlaylistsPage() {
             </div>
           </section>
 
+          <section className="mw-playlists-vibes">
+            <div className="mw-playlists-section-heading">
+              <Sparkles size={23} />
+              <div>
+                <h2>Explore by Vibe</h2>
+                <p>Find an experience for your state of mind.</p>
+              </div>
+            </div>
+            <div className="mw-playlists-vibe-grid">
+              {VIBES.map(({ label, icon: Icon, mode }) => (
+                <Link
+                  key={label}
+                  href={`/experience/${mode}`}
+                  className="mw-playlists-vibe"
+                >
+                  <Icon size={25} />
+                  <span>{label}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          {FEATURED_PLAYLISTS.some(card =>
+            getBecaliveAudioExperience(card.mode).status !== "ready"
+          ) && (
+            <p className="mw-playlists-preview">
+              Preview mode · Experiences currently use the BECALIVE master.
+            </p>
+          )}
+
           {/* Active & Custom Collections Strip (Borderless Cosmic Glass) */}
+          {userPlaylists.length === 0 && (
+            <section className="mw-playlists-personal">
+              <ListMusic size={24} />
+              <div>
+                <h2>Your Playlists</h2>
+                <p>No personal playlists to display yet.</p>
+              </div>
+            </section>
+          )}
           {userPlaylists.length > 0 && (
             <section className="space-y-3 pt-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <ListMusic className="h-4 w-4 text-cyan-300" />
                   <h2 className="text-base font-extrabold tracking-tight text-white sm:text-lg">
-                    Your Active Collections
+                    Your Playlists
                   </h2>
                 </div>
                 <span className="rounded-full bg-white/[0.06] px-3 py-1 text-[11px] font-semibold text-violet-200/80">
-                  {userPlaylists.length} Playlists
+                  {userPlaylists.length} {userPlaylists.length === 1 ? "Playlist" : "Playlists"}
                 </span>
               </div>
 
@@ -448,7 +469,7 @@ export default function PlaylistsPage() {
                     />
                     <div className="relative z-10 flex items-center justify-between">
                       <span className="rounded-full bg-black/50 px-2.5 py-0.5 text-[10px] font-bold text-cyan-200">
-                        {pl.songs.length} Tracks
+                        {pl.songs.length} {pl.songs.length === 1 ? "Track" : "Tracks"}
                       </span>
                       <ArrowRight className="h-3.5 w-3.5 text-white/75 transition group-hover:translate-x-0.5 group-hover:text-cyan-200" />
                     </div>

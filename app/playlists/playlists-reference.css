@@ -1,0 +1,499 @@
+
+/* MOONWAVE — PREMIUM PLAYLISTS */
+
+.mw-playlists-premium {
+  isolation: isolate;
+  background: #050715;
+}
+
+.mw-playlists-background {
+  height: 350px;
+  overflow: hidden;
+}
+
+.mw-playlists-background > div:first-child {
+  opacity: 1;
+  background-size: 100% auto;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+
+.mw-playlists-background > div:nth-child(2) {
+  background: linear-gradient(
+    90deg,
+    #050715b8,
+    #05071535 48%,
+    transparent 75%
+  );
+}
+
+.mw-playlists-background > div:last-child {
+  background: linear-gradient(
+    0deg,
+    #050715,
+    #05071525 35%,
+    transparent 70%
+  );
+}
+
+.mw-playlists-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mw-playlists-header {
+  min-height: 42px;
+}
+
+.mw-playlists-header > button {
+  border: 1px solid #a8a0d438;
+  background: #100e26bd;
+}
+
+.mw-playlists-heading {
+  padding-top: 8px;
+}
+
+.mw-playlists-heading h1 {
+  font-size: clamp(30px, 3.8vw, 54px);
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -.035em;
+}
+
+.mw-playlists-heading h1 span {
+  background: linear-gradient(
+    100deg,
+    #d6c4ff,
+    #e7a6e6
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.mw-playlists-heading > div:first-child > div > div {
+  color: #e3c3ee;
+  font-weight: 600;
+}
+
+.mw-playlists-heading p {
+  max-width: 520px;
+  color: #d0cddd;
+  line-height: 1.6;
+}
+
+.mw-playlists-filters {
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.mw-playlists-filters > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding-inline: 22px;
+  border: 1px solid #b8a5df2b;
+  background: #141126c9;
+  font-weight: 500;
+}
+
+.mw-playlists-filters > button svg {
+  color: #e6c99a;
+}
+
+.mw-playlists-filters > button[aria-pressed="true"] {
+  background: linear-gradient(
+    180deg,
+    #7850c0,
+    #402366
+  );
+  border-color: #d4a7ff;
+  box-shadow:
+    inset 0 0 14px #d1a1ff45,
+    0 0 15px #9b5de52b;
+}
+
+.mw-playlists-filters > button[aria-pressed="true"] svg {
+  color: white;
+}
+
+.mw-playlists-stage h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+
+.mw-playlists-stage h2 > svg {
+  color: #d8baff;
+}
+
+.mw-playlists-view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid #c4b1e52e;
+  background: #141125c9;
+  color: #ded6ef;
+  font-size: 11px;
+}
+
+.mw-playlists-grid {
+  gap: 15px;
+}
+
+.mw-playlists-card {
+  height: clamp(170px, 15vw, 240px);
+  border: 1px solid #b5a0e88c;
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow:
+    inset 0 0 12px #b99af329,
+    0 0 16px #9272d526;
+}
+
+.mw-playlists-card:nth-child(1) {
+  border-color: #a5c8f78c;
+}
+
+.mw-playlists-card:nth-child(3) {
+  border-color: #d6a2bd8c;
+}
+
+.mw-playlists-card h3 {
+  font-size: clamp(17px, 1.65vw, 24px);
+  font-weight: 650;
+}
+
+.mw-playlists-card p {
+  font-style: normal;
+  font-size: 12px;
+  color: #e2dbea;
+}
+
+.mw-playlists-card span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mw-playlists-card button {
+  border: 1px solid #d8b4fe9c;
+  background: linear-gradient(
+    145deg,
+    #a174e9,
+    #6530b9
+  );
+  box-shadow:
+    inset 0 0 8px #ffffff25,
+    0 0 14px #a574e85c;
+}
+
+/* Explore by Vibe */
+
+.mw-playlists-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 14px;
+}
+
+.mw-playlists-section-heading > svg {
+  color: #d4a5fa;
+}
+
+.mw-playlists-section-heading p {
+  color: #aaa4bc;
+  font-size: 12px;
+  margin-top: 3px;
+}
+
+.mw-playlists-vibe-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mw-playlists-vibe {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 76px;
+  padding: 10px 5px;
+  border: 1px solid #b5a0d13d;
+  border-radius: 15px;
+  background: linear-gradient(
+    145deg,
+    #211a36,
+    #0d1021
+  );
+  box-shadow: inset 0 0 12px #b4a0e00b;
+  color: #eee9f7;
+  font-size: 12px;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.mw-playlists-vibe svg {
+  color: #e4c998;
+  stroke-width: 1.6;
+}
+
+.mw-playlists-vibe:hover {
+  border-color: #d3a6ff;
+  box-shadow:
+    inset 0 0 18px #ac6de82b,
+    0 0 14px #a76de52b;
+}
+
+.mw-playlists-personal {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border: 1px solid #b5a0d12b;
+  border-radius: 16px;
+  background: linear-gradient(
+    110deg,
+    #19142b,
+    #0c1121
+  );
+}
+
+.mw-playlists-personal > svg {
+  color: #d8baff;
+}
+
+.mw-playlists-personal p,
+.mw-playlists-preview,
+.mw-playlists-empty {
+  color: #aaa4bc;
+  font-size: 12px;
+}
+
+.mw-playlists-empty {
+  grid-column: 1 / -1;
+  padding: 30px;
+  text-align: center;
+}
+
+.mw-playlists-premium a:focus-visible,
+.mw-playlists-premium button:focus-visible {
+  outline: 2px solid #d8baff;
+  outline-offset: 3px;
+}
+
+/* Independent scrolling */
+
+@media (min-width: 1024px) {
+  .mw-playlists-premium {
+    height: calc(100dvh - var(--mw-player-clearance, 118px));
+    min-height: 0 !important;
+    overflow: hidden;
+  }
+
+  .mw-playlists-main {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 24px;
+    scrollbar-width: thin;
+    scrollbar-color: #8270ad55 transparent;
+  }
+}
+
+/* Compact desktop */
+
+@media (min-width: 1100px) and (max-height: 850px) {
+  .mw-playlists-stage {
+    gap: 15px;
+  }
+
+  .mw-playlists-background {
+    height: 290px;
+  }
+
+  .mw-playlists-heading {
+    padding-top: 2px;
+  }
+
+  .mw-playlists-heading h1 {
+    font-size: 43px;
+  }
+
+  .mw-playlists-filters {
+    margin-top: 12px;
+  }
+
+  .mw-playlists-card {
+    height: 172px;
+    padding: 13px;
+  }
+
+  .mw-playlists-vibe {
+    min-height: 65px;
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  .mw-playlists-vibe svg {
+    width: 23px;
+    height: 23px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .mw-playlists-vibe-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .mw-playlists-background > div:first-child {
+    background-size: cover;
+    background-position: 75% top;
+  }
+
+  .mw-playlists-card {
+    height: 200px;
+  }
+
+  .mw-playlists-vibe-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .mw-playlists-filters {
+    gap: 6px;
+  }
+
+  .mw-playlists-filters > button {
+    padding-inline: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mw-playlists-premium * {
+    transition: none !important;
+  }
+}
+
+
+/* MOONWAVE — FINAL PLAYLISTS POLISH */
+
+.mw-playlists-background {
+  height: 340px;
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 48%,
+    transparent 100%
+  );
+}
+
+.mw-playlists-background > div:first-child {
+  background-size: cover;
+  background-position: center top;
+}
+
+.mw-playlists-stage > section:last-child a {
+  border: 1px solid rgba(190,165,230,.25);
+  box-shadow: inset 0 0 18px rgba(160,120,230,.08);
+}
+
+.mw-playlists-card {
+  box-shadow:
+    inset 0 0 16px rgba(185,154,243,.16),
+    0 4px 20px rgba(120,85,200,.12);
+}
+
+.mw-playlists-vibe {
+  background: linear-gradient(145deg,#211a35,#101322);
+}
+
+@media (min-width: 1100px) and (max-height: 850px) {
+  .mw-playlists-stage {
+    gap: 10px;
+  }
+
+  .mw-playlists-main {
+    padding-top: 8px;
+  }
+
+  .mw-playlists-heading {
+    padding-top: 0;
+  }
+
+  .mw-playlists-heading h1 {
+    font-size: 39px;
+  }
+
+  .mw-playlists-heading p {
+    line-height: 1.4;
+    max-width: 620px;
+  }
+
+  .mw-playlists-filters {
+    margin-top: 8px;
+    padding-top: 0;
+  }
+
+  .mw-playlists-filters > button {
+    height: 32px;
+  }
+
+  .mw-playlists-stage > section {
+    --tw-space-y-reverse: 0;
+  }
+
+  .mw-playlists-grid {
+    margin-top: 10px;
+  }
+
+  .mw-playlists-card {
+    height: 158px;
+  }
+
+  .mw-playlists-section-heading {
+    margin-bottom: 8px;
+  }
+
+  .mw-playlists-vibe {
+    min-height: 60px;
+    border-radius: 12px;
+  }
+
+  .mw-playlists-stage h2 {
+    font-size: 19px;
+  }
+}
+
+
+
+/* MOONWAVE — NATURAL HERO SCROLLING */
+
+.mw-playlists-main {
+  position: relative;
+  isolation: isolate;
+}
+
+.mw-playlists-main > .mw-playlists-background {
+  position: absolute !important;
+  inset: 0 0 auto 0 !important;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.mw-playlists-stage {
+  position: relative;
+  z-index: 1;
+}
+

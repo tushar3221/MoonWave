@@ -2,6 +2,7 @@ import CosmicShell from '../components/CosmicShell';
 import "./globals.css";
 import type { Metadata } from "next";
 import { AudioProvider } from "./context/AudioProvider";
+import { AuthProvider } from "./context/AuthContext";
 import BottomPlayer from "./components/player/BottomPlayer";
 import { LibraryProvider } from "./context/LibraryProvider";
 import { PlaylistProvider } from "./context/PlaylistProvider";
@@ -29,6 +30,7 @@ export default function RootLayout(
   return (
     <html lang="en">
       <body>
+        <AuthProvider>
         <AudioProvider>
           <ThemeProvider>
             <NavigationProvider>
@@ -49,6 +51,7 @@ export default function RootLayout(
             </NavigationProvider>
           </ThemeProvider>
         </AudioProvider>
+        </AuthProvider>
       </body>
     </html>
   );

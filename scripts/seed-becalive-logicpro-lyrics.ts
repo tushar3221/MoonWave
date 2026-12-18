@@ -2,13 +2,7 @@ import dotenv from "dotenv";
 
 dotenv.config({ path: ".env.local" });
 
-const entries: Array<{
-  bar: number | null;
-  beat?: number;
-  endBar?: number;
-  text: string;
-  note?: string;
-}> = [
+const entries = [
   // INTRO
   { bar: 1, text: "Be Alive" },
   { bar: 3, endBar: 5, text: "I was asleep but now I am becoming alive" },
@@ -66,11 +60,11 @@ const entries: Array<{
   { bar: 72, text: "Existence is only survival" },
   { bar: 73, endBar: 74, text: "Work, consume, repeat" },
   { bar: 75, text: "Until the light within is gone" },
-  { bar: 76, beat: 1, text: "But one awakened soul" },
-  { bar: 77, beat: 1, text: "Can shatter generations of blindness" },
-  { bar: 78, beat: 1, text: "Because real power" },
-  { bar: 78, beat: 4, text: "It was never violence" },
-  { bar: 79, beat: 1, text: "It was consciousness" },
+  { bar: 76, text: "But one awakened soul" },
+  { bar: 76, text: "Can shatter generations of blindness" },
+  { bar: 77, text: "Because real power" },
+  { bar: 78, text: "It was never violence" },
+  { bar: 78, text: "It was consciousness" },
   { bar: 79, text: "Make a better world" },
   { bar: 80, text: "Make it a better place" },
 
@@ -158,21 +152,16 @@ async function main() {
       ...(entry.bar !== null
         ? {
             time: Number(
-              ((((entry.bar - 1) * 4 + ((entry.beat ?? 1) - 1)) * 60) / 95).toFixed(3)
+              (((entry.bar - 1) * 4 * 60) / 95).toFixed(3)
             ),
           }
         : {}),
       text: entry.text,
-      ...(entry.bar !== null ? { beat: entry.beat ?? 1 } : {}),
       bar: entry.bar,
       ...(entry.endBar ? { barEnd: entry.endBar } : {}),
       ...(entry.note ? { note: entry.note } : {}),
       timingStatus:
-        entry.bar === null
-          ? "manual-position-required"
-          : entry.beat
-            ? "beat-position-confirmed"
-            : "bar-estimate",
+        entry.bar === null ? "manual-position-required" : "bar-estimate",
       order: index,
     }));
 
@@ -198,7 +187,7 @@ async function main() {
             projectStartBar: 1,
             projectEndBar: 145,
             secondsPerBar: (4 * 60) / 95,
-            status: "mixed-bar-and-beat-estimates",
+            status: "provisional-bar-estimates",
           },
           lines,
           updatedAt: now,
@@ -217,7 +206,7 @@ async function main() {
       songId: "becalive",
       lines: lines.length,
       status: "draft",
-      timing: "Mixed bar-start estimates and confirmed beat positions",
+      timing: "Provisional bar-start estimates",
       publishedLyricsChanged: false,
     });
   } finally {

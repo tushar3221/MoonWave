@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -38,11 +39,23 @@ type NavigationContextValue = {
   back: () => void;
 };
 
+type MoonWaveHistoryState = {
+  __moonwaveView?: NavigationState;
+};
+
 const NavigationContext =
   createContext<NavigationContextValue | null>(null);
 
-function resolvePath(path: string): NavigationState {
-  const cleanPath = path.split("?")[0].replace(/\/+$/, "") || "/";
+function decodePathSegment(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+function resolvePath(pathname: string): NavigationState {
+  const cleanPath = pathname.replace(/\/+$/, "") || "/";
 
   if (cleanPath === "/") return { view: "home" };
 
@@ -61,45 +74,29 @@ function resolvePath(path: string): NavigationState {
     "/sonic-chapters": "sonic-chapters",
   };
 
-  if (staticRoutes[cleanPath]) {
-    return { view: staticRoutes[cleanPath] };
-  }
+  const staticView = staticRoutes[cleanPath];
+
+  if (staticView) return { view: staticView };
 
   const playlistMatch = cleanPath.match(/^\/playlists\/([^/]+)$/);
+
   if (playlistMatch) {
     return {
       view: "playlist-detail",
-      params: { id: decodeURIComponent(playlistMatch[1]) },
+      params: { id: decodePathSegment(playlistMatch[1]) },
     };
   }
 
   const experienceMatch = cleanPath.match(/^\/experience\/([^/]+)$/);
+
   if (experienceMatch) {
     return {
       view: "experience",
-      params: { mode: decodeURIComponent(experienceMatch[1]) },
+      params: { mode: decodePathSegment(experienceMatch[1]) },
     };
   }
 
   return { view: "home" };
-}
-
-function readInitialState(): NavigationState {
-  if (typeof window === "undefined") return { view: "home" };
-
-  const state = window.history.state?.moonWaveNavigation as
-    | NavigationState
-    | undefined;
-
-  const initial = state ?? resolvePath(window.location.pathname);
-
-  window.history.replaceState(
-    { ...window.history.state, moonWaveNavigation: initial },
-    "",
-    "/"
-  );
-
-  return initial;
 }
 
 export function NavigationProvider({
@@ -112,33 +109,51 @@ export function NavigationProvider({
   });
 
   useEffect(() => {
-    // Synchronize browser history after hydration to avoid server/client mismatch.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setCurrent(readInitialState());
-
-    const handlePopState = (event: PopStateEvent) => {
-      const state = event.state?.moonWaveNavigation as
-        | NavigationState
-        | undefined;
-
-      setCurrent(state ?? { view: "home" });
-    };
-
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, []);
-
-  const navigate = useCallback((path: string) => {
-    const next = resolvePath(path);
-
-    window.history.pushState(
-      { ...window.history.state, moonWaveNavigation: next },
+    window.history.replaceState(
+      {
+        ...(window.history.state ?? {}),
+        __moonwaveView: { view: "home" },
+      },
       "",
       "/"
     );
 
-    setCurrent(next);
+    function handlePopState(event: PopStateEvent) {
+      const state = event.state as MoonWaveHistoryState | null;
+
+      setCurrent(state?.__moonwaveView ?? { view: "home" });
+    }
+
+    window.addEventListener("popstate", handlePopState);
+
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
   }, []);
+
+  const navigate = useCallback(
+    (path: string) => {
+      const url = new URL(path, window.location.origin);
+
+      if (url.origin !== window.location.origin) return;
+
+      const nextView = resolvePath(url.pathname);
+
+      if (JSON.stringify(current) === JSON.stringify(nextView)) return;
+
+      window.history.pushState(
+        {
+          ...(window.history.state ?? {}),
+          __moonwaveView: nextView,
+        },
+        "",
+        "/"
+      );
+
+      setCurrent(nextView);
+    },
+    [current]
+  );
 
   const back = useCallback(() => {
     window.history.back();

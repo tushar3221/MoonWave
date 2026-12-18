@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import "./library-reference.css";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -34,80 +35,89 @@ const LIBRARY_MODE_CARDS: LibraryModeCard[] = [
   {
     id: "original",
     num: "01",
-    title: "Original",
-    subtitle: "Pure Studio Master",
+    title: "8D Instrumental",
+    subtitle: "Spatial Instrumental",
     category: "core",
-    image: "/moonwave/assets/modes/mode-01.png",
+    image: "/moonwave/assets/library-premium/card-01.webp",
     duration: "5:53",
   },
   {
     id: "spatial-8d",
     num: "02",
-    title: "Spatial 8D",
+    title: "8D Audio",
     subtitle: "Immersive 360°",
     category: "spatial",
-    image: "/moonwave/assets/modes/mode-02.png",
+    image: "/moonwave/assets/library-premium/card-02.webp",
     duration: "5:53",
   },
   {
     id: "instrumental",
     num: "03",
     title: "Instrumental",
-    subtitle: "Orchestral Harmony",
+    subtitle: "Pure Instrumental",
     category: "core",
-    image: "/moonwave/assets/modes/mode-03.png",
+    image: "/moonwave/assets/library-premium/card-03.webp",
     duration: "5:53",
   },
   {
     id: "live",
     num: "04",
-    title: "Live",
-    subtitle: "Stage Energy",
+    title: "Acoustic Piano Cover",
+    subtitle: "Acoustic Piano",
     category: "performance",
-    image: "/moonwave/assets/modes/mode-04.png",
+    image: "/moonwave/assets/library-premium/card-04.webp",
     duration: "6:12",
   },
   {
     id: "remix",
     num: "05",
-    title: "Remix",
-    subtitle: "Elevated Pulse",
+    title: "Slowed + Reverb",
+    subtitle: "Slow Motion & Reverb",
     category: "performance",
-    image: "/moonwave/assets/modes/mode-05.png",
+    image: "/moonwave/assets/library-premium/card-05.webp",
     duration: "5:38",
   },
   {
     id: "vocal",
     num: "06",
-    title: "Vocal",
-    subtitle: "Heart & Soul",
+    title: "Vocal Boost",
+    subtitle: "Vocal Clarity",
     category: "performance",
-    image: "/moonwave/assets/modes/mode-06.png",
+    image: "/moonwave/assets/library-premium/card-06.webp",
     duration: "5:53",
   },
   {
     id: "atmospheric",
     num: "07",
-    title: "Atmospheric",
-    subtitle: "Ambient Dreams",
+    title: "Atmosphere",
+    subtitle: "FX Boost",
     category: "spatial",
-    image: "/moonwave/assets/modes/mode-07.png",
+    image: "/moonwave/assets/library-premium/card-07.webp",
     duration: "6:18",
   },
   {
     id: "moonwave-signature",
     num: "08",
-    title: "MoonWave Signature",
-    subtitle: "Exclusive Edition",
+    title: "BECALIVE Signature",
+    subtitle: "Human Nature",
     category: "core",
-    image: "/moonwave/assets/modes/mode-08.png",
+    image: "/moonwave/assets/library-premium/card-08.webp",
     duration: "5:53",
   },
 ];
 
-type ModeFilter = "all" | "favorites" | "spatial" | "performance";
+import {
+  Layers as LibraryLayers,
+  AudioWaveform as LibraryWaveform,
+  Music2 as LibraryMusic,
+  Crown as LibraryCrown,
+  ChevronDown as LibraryChevron,
+} from "lucide-react";
+
+type ModeFilter = "all" | "favorites" | "spatial" | "performance" | "instrumental" | "signature";
 
 export default function LibraryPage() {
+  const [savedExpanded, setSavedExpanded] = useState(false);
   const { openSearch } = useSearchContext();
   const {
     songs,
@@ -175,10 +185,24 @@ export default function LibraryPage() {
       return LIBRARY_MODE_CARDS.filter((m) => savedModes.includes(m.id));
     }
     if (filter === "spatial") {
-      return LIBRARY_MODE_CARDS.filter((m) => m.category === "spatial");
+      return LIBRARY_MODE_CARDS.filter((m) =>
+        m.id === "spatial-8d" || m.id === "original"
+      );
     }
     if (filter === "performance") {
-      return LIBRARY_MODE_CARDS.filter((m) => m.category === "performance");
+      return LIBRARY_MODE_CARDS.filter((m) =>
+        m.id === "vocal" || m.id === "live"
+      );
+    }
+    if (filter === "instrumental") {
+      return LIBRARY_MODE_CARDS.filter((m) =>
+        m.id === "instrumental" || m.id === "original"
+      );
+    }
+    if (filter === "signature") {
+      return LIBRARY_MODE_CARDS.filter((m) =>
+        m.id === "moonwave-signature"
+      );
     }
     return LIBRARY_MODE_CARDS;
   }, [filter, savedModes]);
@@ -202,13 +226,13 @@ export default function LibraryPage() {
   };
 
   return (
-    <div className="relative flex min-h-dvh w-full overflow-x-hidden bg-[#04030f] text-white">
+    <div className="mw-library-premium relative flex min-h-dvh w-full overflow-x-hidden bg-[#04030f] text-white">
       {/* Unified Cosmic Backdrop */}
-      <div className="pointer-events-none fixed inset-0 z-0">
+      <div className="mw-library-background pointer-events-none absolute inset-x-0 top-0 z-0">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-25"
           style={{
-            backgroundImage: "url('/moonwave/assets/about-cosmic-bg.png')",
+            backgroundImage: "url('/moonwave/assets/library-premium/hero.webp')",
           }}
         />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_22%_18%,rgba(124,58,237,0.24),transparent_54%),radial-gradient(circle_at_84%_72%,rgba(6,182,212,0.16),transparent_56%)]" />
@@ -216,10 +240,10 @@ export default function LibraryPage() {
       </div>
 
       {/* Full-Bleed Main Stage (Zero Left/Right Gutter Gaps, Zero Box Outlines) */}
-      <main className="relative z-10 min-w-0 flex-1 overflow-y-auto px-0 pb-36 pt-4">
-        <div className="w-full max-w-full space-y-7 px-4 sm:px-6 lg:px-8">
+      <main className="mw-library-main relative z-10 min-w-0 flex-1 overflow-y-auto px-0 pb-36 pt-4">
+        <div className="mw-library-stage w-full max-w-full px-4 sm:px-6 lg:px-8">
           {/* Top Search & Utility Bar */}
-          <header className="flex items-center justify-between gap-4">
+          <header className="mw-library-header flex items-center justify-between gap-4">
             <div className="hidden w-12 sm:block" />
 
             <button
@@ -273,27 +297,29 @@ export default function LibraryPage() {
           </header>
 
           {/* Header & Filter Controls */}
-          <section className="flex flex-wrap items-end justify-between gap-4 pt-1">
+          <section className="mw-library-heading flex flex-col gap-4 pt-1">
             <div>
               <div className="mb-1 inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.26em] text-cyan-300/90">
                 <Sparkles className="h-3.5 w-3.5" />
-                <span>PERSONAL COSMIC VAULT</span>
+                <span>YOUR MUSIC LIBRARY</span>
               </div>
               <h1 className="text-3xl font-black tracking-tight text-white sm:text-[38px]">
-                Your BECALIVE Collection
+                Your <span>BECALIVE</span> Collection
               </h1>
               <p className="mt-1 text-xs text-violet-200/70 sm:text-[13.5px]">
                 Your saved experiences, favorite dimensions, and curated transmissions
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="mw-library-filters flex flex-wrap items-center gap-2">
               {(
                 [
-                  { id: "all", label: "All Modes" },
-                  { id: "favorites", label: "Favorites" },
-                  { id: "spatial", label: "Spatial" },
-                  { id: "performance", label: "Vocal & Live" },
+                  { id: "all", label: "All Modes", icon: LayoutGrid },
+                  { id: "favorites", label: "Favorites", icon: Heart },
+                  { id: "spatial", label: "Spatial", icon: LibraryLayers },
+                  { id: "performance", label: "Vocal & Live", icon: LibraryWaveform },
+                  { id: "instrumental", label: "Instrumental", icon: LibraryMusic },
+                  { id: "signature", label: "Signature", icon: LibraryCrown },
                 ] as const
               ).map((tab) => {
                 const active = filter === tab.id;
@@ -302,18 +328,20 @@ export default function LibraryPage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setFilter(tab.id)}
+                    aria-pressed={active}
                     className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
                       active
                         ? "bg-gradient-to-r from-[#8b5cf6] to-[#22d3ee] text-white shadow-[0_6px_22px_rgba(124,58,237,0.45)]"
                         : "bg-[#0e0a2a]/80 text-violet-200/75 hover:bg-white/10 hover:text-white"
                     }`}
                   >
+                    <tab.icon size={15} aria-hidden="true" />
                     {tab.label}
                   </button>
                 );
               })}
 
-              <div className="ml-1 flex items-center rounded-full bg-[#0e0a2a]/85 p-1">
+              <div className="mw-library-view ml-auto flex items-center rounded-full bg-[#0e0a2a]/85 p-1">
                 <button
                   type="button"
                   onClick={() => setViewMode("grid")}
@@ -360,7 +388,7 @@ export default function LibraryPage() {
               </button>
             </section>
           ) : viewMode === "grid" ? (
-            <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <section className="mw-library-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
               {visibleModes.map((mode) => {
                 const isSelected = becaliveExperience.id === mode.id;
                 const isModePlaying =
@@ -377,12 +405,12 @@ export default function LibraryPage() {
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
+                      if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
                         e.preventDefault();
                         handlePlayMode(mode.id);
                       }
                     }}
-                    className={`group relative flex h-[196px] cursor-pointer flex-col justify-between overflow-hidden rounded-[22px] bg-[#08051c] p-5 transition duration-300 hover:-translate-y-1 ${
+                    className={`mw-library-card group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[22px] bg-[#08051c] p-5 transition duration-300 ${
                       isSelected
                         ? "shadow-[0_20px_50px_rgba(34,211,238,0.32),0_0_36px_rgba(139,92,246,0.42)]"
                         : "shadow-[0_16px_42px_rgba(0,0,0,0.58)] hover:shadow-[0_22px_50px_rgba(124,58,237,0.34)]"
@@ -394,13 +422,13 @@ export default function LibraryPage() {
                       alt={mode.title}
                       fill
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                      className="pointer-events-none object-cover object-center opacity-85 transition duration-500 group-hover:scale-105 group-hover:opacity-100"
+                      className="mw-library-art pointer-events-none object-cover object-center opacity-100 transition duration-500 group-hover:opacity-100"
                     />
                     <div
                       className="pointer-events-none absolute inset-0"
                       style={{
                         background:
-                          "linear-gradient(180deg, rgba(5,3,18,0.48) 0%, rgba(6,4,20,0.42) 48%, rgba(4,3,15,0.92) 100%)",
+                          "linear-gradient(180deg, rgba(5,3,18,0.22) 0%, transparent 35%, rgba(4,3,15,0.82) 100%)",
                       }}
                     />
 
@@ -425,8 +453,8 @@ export default function LibraryPage() {
                         >
                           <Heart
                             className="h-3.5 w-3.5"
-                            fill={liked ? "#22d3ee" : "none"}
-                            color={liked ? "#22d3ee" : "currentColor"}
+                            fill={liked ? "#f2d29a" : "none"}
+                            color={liked ? "#f2d29a" : "currentColor"}
                           />
                         </button>
 
@@ -470,7 +498,7 @@ export default function LibraryPage() {
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
+                      if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
                         e.preventDefault();
                         handlePlayMode(mode.id);
                       }
@@ -509,7 +537,7 @@ export default function LibraryPage() {
 
                     <div className="flex items-center gap-3">
                       <span className="hidden text-xs text-violet-200/55 sm:inline">
-                        {mode.duration}
+                        —
                       </span>
                       <button
                         type="button"
@@ -522,8 +550,8 @@ export default function LibraryPage() {
                       >
                         <Heart
                           className="h-3.5 w-3.5"
-                          fill={liked ? "#22d3ee" : "none"}
-                          color={liked ? "#22d3ee" : "currentColor"}
+                          fill={liked ? "#f2d29a" : "none"}
+                          color={liked ? "#f2d29a" : "currentColor"}
                         />
                       </button>
                       <span className="flex h-9 w-9 items-center justify-center rounded-full bg-violet-600/80 text-white transition group-hover:bg-violet-500">
@@ -538,22 +566,41 @@ export default function LibraryPage() {
 
           {/* Saved Transmissions & Tracks (Frameless Rows) */}
           {savedTracks.length > 0 && (
-            <section className="space-y-3 pt-2">
+            <section className="mw-library-saved space-y-3 pt-2">
               <div className="flex items-center justify-between">
-                <div>
+                <div className="mw-library-transmission-copy">
+                  <div className="mw-library-transmission-icon">
+                    <LibraryWaveform size={25} />
+                  </div>
+                  <div>
                   <h2 className="text-base font-extrabold tracking-tight text-white sm:text-lg">
                     Saved Transmissions
                   </h2>
                   <p className="text-xs text-violet-200/65">
                     Instant playback across your MoonWave library
                   </p>
+                  </div>
                 </div>
-                <span className="rounded-full bg-white/[0.06] px-3 py-1 text-[11px] font-semibold text-violet-200/80">
-                  {savedTracks.length} Tracks
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setSavedExpanded(v => !v)}
+                  aria-expanded={savedExpanded}
+                  aria-controls="library-saved-tracks"
+                  className="mw-library-saved-toggle"
+                >
+                  {savedTracks.length} {savedTracks.length === 1 ? "Track" : "Tracks"}
+                  <LibraryChevron
+                    size={14}
+                    className={savedExpanded ? "rotate-180" : ""}
+                  />
+                </button>
               </div>
 
-              <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+              <div
+                id="library-saved-tracks"
+                hidden={!savedExpanded}
+                className={savedExpanded ? "grid grid-cols-1 gap-2.5 md:grid-cols-2" : "hidden"}
+              >
                 {savedTracks.map((song) => {
                   const active = currentSong?.id === song.id;
                   const songLiked = isFavorite(song.id);
@@ -564,7 +611,7 @@ export default function LibraryPage() {
                       role="button"
                       tabIndex={0}
                       onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
+                        if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
                           e.preventDefault();
                           void playSong(song);
                         }
@@ -608,8 +655,8 @@ export default function LibraryPage() {
                         >
                           <Heart
                             className="h-3.5 w-3.5"
-                            fill={songLiked ? "#22d3ee" : "none"}
-                            color={songLiked ? "#22d3ee" : "currentColor"}
+                            fill={songLiked ? "#f2d29a" : "none"}
+                            color={songLiked ? "#f2d29a" : "currentColor"}
                           />
                         </button>
                         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition group-hover:bg-violet-500">

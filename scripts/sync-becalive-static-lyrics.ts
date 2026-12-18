@@ -1,3 +1,4 @@
+import type { LyricsDocument } from "../lib/db/types";
 import dotenv from "dotenv";
 import { writeFile } from "node:fs/promises";
 
@@ -8,7 +9,7 @@ async function main() {
   const client = await clientPromise;
 
   try {
-    const record = await client.db("moonDB").collection("lyrics").findOne({
+    const record = await client.db("moonDB").collection<LyricsDocument>("lyrics").findOne({
       id: "lyrics-becalive-en-logicpro-v2",
       songId: "becalive",
       audioUrl: "/songs/becalive.mp3",
@@ -20,7 +21,7 @@ async function main() {
       throw new Error("Expected published 111-line BECALIVE lyrics were not found.");
     }
 
-    const lines = record.lines.map((line: any) => ({
+    const lines = record.lines.map((line) => ({
       ...(typeof line.time === "number" ? { time: line.time } : {}),
       text: line.text,
     }));
@@ -42,8 +43,8 @@ export const lyrics: LyricLine[] = ${JSON.stringify(lines, null, 2)};
     console.log("STATIC LYRICS SYNCHRONIZED");
     console.log("Source:", record.id);
     console.log("Lines:", lines.length);
-    console.log("Timed:", lines.filter((line: any) => line.time !== undefined).length);
-    console.log("Untimed:", lines.filter((line: any) => line.time === undefined).length);
+    console.log("Timed:", lines.filter((line) => line.time !== undefined).length);
+    console.log("Untimed:", lines.filter((line) => line.time === undefined).length);
     console.log("Opening:", lines[0].text);
     console.log("Intro:", lines[1].text);
   } finally {

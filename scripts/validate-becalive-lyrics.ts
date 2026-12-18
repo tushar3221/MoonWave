@@ -1,3 +1,4 @@
+import type { LyricsDocument, SongDocument } from "../lib/db/types";
 import dotenv from "dotenv";
 
 dotenv.config({ path: ".env.local" });
@@ -8,8 +9,8 @@ async function main() {
 
   try {
     const db = client.db("moonDB");
-    const song = await db.collection("songs").findOne({ id: "becalive" });
-    const draft = await db.collection("lyrics").findOne({
+    const song = await db.collection<SongDocument>("songs").findOne({ id: "becalive" });
+    const draft = await db.collection<LyricsDocument>("lyrics").findOne({
       id: "lyrics-becalive-en-logicpro-v2",
     });
 
@@ -21,11 +22,11 @@ async function main() {
       ["Exactly 111 lyric lines", lines.length === 111],
       ["Correct opening lyric", lines[0]?.text === "Be Alive"],
       ["Correct intro lyric", lines[1]?.text === "I was asleep but now I am becoming alive"],
-      ["Correct mechanisms lyric", lines.some((line: any) => line.text === "We treat each other like mechanisms")],
-      ["Correct bridge lyric", lines.some((line: any) => line.text === "Fear trapped inside towers")],
-      ["Correct work lyric", lines.some((line: any) => line.text === "Work, consume, repeat")],
-      ["Five confirmed bridge beat positions", lines.filter((line: any) => line.timingStatus === "beat-position-confirmed").length === 5],
-      ["Six untimed manual-position lines", lines.filter((line: any) => line.timingStatus === "manual-position-required").length === 6],
+      ["Correct mechanisms lyric", lines.some((line) => line.text === "We treat each other like mechanisms")],
+      ["Correct bridge lyric", lines.some((line) => line.text === "Fear trapped inside towers")],
+      ["Correct work lyric", lines.some((line) => line.text === "Work, consume, repeat")],
+      ["Five confirmed bridge beat positions", lines.filter((line) => line.timingStatus === "beat-position-confirmed").length === 5],
+      ["Six untimed manual-position lines", lines.filter((line) => line.timingStatus === "manual-position-required").length === 6],
       ["Draft remains unpublished", draft.status === "draft"],
     ];
 
@@ -37,7 +38,7 @@ async function main() {
     console.log("DRAFT STATUS:", draft.status);
     console.log("EXISTING PUBLISHED RECORDS:");
     console.dir(
-      await db.collection("lyrics").find({
+      await db.collection<LyricsDocument>("lyrics").find({
         songId: "becalive",
         audioUrl: song.audio,
         language: "en",

@@ -1,0 +1,411 @@
+
+/* MOONWAVE — EIGHT SONIC DIMENSIONS */
+
+.mw-experiences-premium {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  padding: 12px clamp(16px, 2vw, 36px)
+    calc(var(--mw-player-clearance, 118px) + 20px);
+  background: #060510;
+  color: #f8f5ff;
+}
+
+/* Seamlessly integrated planet artwork */
+
+.mw-experiences-premium::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(300px, 34vw, 500px);
+  z-index: -1;
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      90deg,
+      #060510 0%,
+      #060510e0 25%,
+      #06051050 55%,
+      transparent 90%
+    ),
+    linear-gradient(
+      0deg,
+      #060510 0%,
+      #06051070 25%,
+      transparent 65%
+    ),
+    url("/moonwave/assets/experiences-premium/hero.webp");
+
+  background-size: 100% 100%, 100% 100%, 65% auto;
+  background-position: center, center, right top;
+  background-repeat: no-repeat;
+}
+
+.mw-experiences-premium .mw-ref-header {
+  height: 44px;
+  margin-bottom: 14px;
+}
+
+/* Planet Stage heading */
+
+.mw-exp-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 155px;
+  padding: 12px 4px;
+}
+
+.mw-exp-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 9px;
+  color: #a4e6ef;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .25em;
+}
+
+.mw-exp-hero h1 {
+  font-size: clamp(30px, 3.4vw, 58px);
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  color: #f5f0ff;
+  text-shadow: 0 4px 24px #060510;
+}
+
+.mw-exp-hero-copy > p {
+  margin-top: 10px;
+  font-size: clamp(13px, 1.25vw, 18px);
+  line-height: 1.5;
+  color: #d7d0e7;
+  text-shadow: 0 2px 12px #060510;
+}
+
+.mw-exp-now {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 9px;
+  min-height: 36px;
+  padding: 8px 16px;
+  border: 1px solid #b69bd45c;
+  border-radius: 100px;
+  background: #100b20bb;
+  color: #f4eaff;
+  font-size: 12px;
+  font-weight: 600;
+  backdrop-filter: blur(12px);
+}
+
+.mw-exp-now svg {
+  color: #e4c18b;
+}
+
+.mw-exp-notice {
+  margin: 8px 4px 18px;
+  color: #c0b8d0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* Eight immersive worlds */
+
+.mw-exp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.mw-exp-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: clamp(190px, 26dvh, 290px);
+  min-width: 0;
+  overflow: hidden;
+  padding: 13px 15px;
+  border: 1px solid #8d78c86b;
+  border-radius: 21px;
+  background: #0c091c;
+  box-shadow: 0 5px 22px #0003;
+  transition: border-color .25s, box-shadow .25s;
+}
+
+.mw-exp-art {
+  z-index: -2;
+  object-fit: cover;
+  object-position: center;
+  transition: transform .6s ease;
+}
+
+.mw-exp-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    #06051045 0%,
+    transparent 25%,
+    #06051015 38%,
+    #060510b0 67%,
+    #0b081be8 100%
+  );
+}
+
+.mw-exp-card:hover {
+  border-color: #b9a1f2a0;
+  box-shadow: 0 0 24px #8755dc20;
+}
+
+.mw-exp-card:hover .mw-exp-art {
+  transform: scale(1.035);
+}
+
+.mw-exp-card[data-selected="true"] {
+  border-color: #76d9e7b0;
+  box-shadow:
+    0 0 18px #54cbe326,
+    inset 0 0 15px #a14ae51a;
+}
+
+.mw-exp-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mw-exp-card-top > span {
+  color: #fff;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .08em;
+  text-shadow: 0 2px 8px #000;
+}
+
+.mw-exp-play {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #c1a9f68c;
+  border-radius: 50%;
+  background: linear-gradient(
+    145deg,
+    #6b52b9bb,
+    #1c123dcc
+  );
+  color: #fff;
+  box-shadow: 0 0 13px #8154d945;
+}
+
+.mw-exp-play:hover {
+  background: #7151c4;
+}
+
+.mw-exp-card-content {
+  position: relative;
+  min-width: 0;
+}
+
+.mw-exp-card-content h2 {
+  font-size: clamp(14px, 1.3vw, 20px);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+  color: #fff;
+  text-shadow: 0 2px 10px #000;
+}
+
+.mw-exp-card-content > p {
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #d2c9e0;
+}
+
+.mw-exp-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.mw-exp-select {
+  min-height: 30px;
+  padding: 6px 12px;
+  border: 1px solid #d7b68e85;
+  border-radius: 100px;
+  background: #39291c80;
+  color: #fff3de;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mw-exp-select:hover {
+  background: #59402d;
+}
+
+.mw-exp-select[aria-pressed="true"] {
+  border-color: #dc9af0;
+  background: #65267580;
+  color: #fff0ff;
+  box-shadow: 0 0 13px #c56ae740;
+}
+
+.mw-exp-enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #eee8fa;
+}
+
+.mw-exp-enter:hover {
+  color: #a4e6ef;
+}
+
+.mw-exp-toast {
+  position: fixed;
+  top: 65px;
+  right: 24px;
+  z-index: 50;
+  padding: 10px 16px;
+  border: 1px solid #b69bd46b;
+  border-radius: 12px;
+  background: #100b20ed;
+  color: #fff;
+  font-size: 12px;
+  backdrop-filter: blur(16px);
+}
+
+.mw-experiences-premium button:focus-visible,
+.mw-experiences-premium a:focus-visible {
+  outline: 2px solid #b9e6f2;
+  outline-offset: 3px;
+}
+
+/* Compact desktop — all eight worlds visible */
+
+@media (min-width: 1100px) and (max-height: 850px) {
+  .mw-experiences-premium .mw-ref-header {
+    margin-bottom: 7px;
+  }
+
+  .mw-exp-hero {
+    min-height: 128px;
+    padding: 8px 4px;
+  }
+
+  .mw-exp-hero h1 {
+    font-size: clamp(30px, 3.2vw, 46px);
+  }
+
+  .mw-exp-eyebrow {
+    margin-bottom: 6px;
+  }
+
+  .mw-exp-hero-copy > p {
+    margin-top: 6px;
+    font-size: 14px;
+  }
+
+  .mw-exp-notice {
+    margin: 5px 4px 12px;
+    font-size: 10px;
+  }
+
+  .mw-exp-grid {
+    gap: 12px;
+  }
+
+  .mw-exp-card {
+    height: clamp(165px, 24dvh, 190px);
+    padding: 10px 12px;
+    border-radius: 17px;
+  }
+
+  .mw-exp-card-content h2 {
+    font-size: 15px;
+  }
+
+  .mw-exp-card-content > p {
+    font-size: 10px;
+  }
+
+  .mw-exp-card-actions {
+    margin-top: 8px;
+  }
+
+  .mw-exp-select {
+    min-height: 27px;
+    padding: 4px 10px;
+  }
+
+  .mw-exp-play {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* Tablet */
+
+@media (max-width: 1099px) {
+  .mw-exp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mw-exp-card {
+    height: 230px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .mw-exp-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .mw-exp-eyebrow {
+    font-size: 9px;
+    letter-spacing: .15em;
+  }
+
+  .mw-exp-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mw-exp-card {
+    height: 245px;
+  }
+
+  .mw-exp-card-content h2 {
+    font-size: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mw-exp-card,
+  .mw-exp-art {
+    transition: none;
+  }
+}
+

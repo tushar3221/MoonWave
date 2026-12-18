@@ -1,3 +1,4 @@
+import type { LyricsDocument, SongDocument } from "../lib/db/types";
 import dotenv from "dotenv";
 
 dotenv.config({ path: ".env.local" });
@@ -8,8 +9,8 @@ async function main() {
 
   try {
     const db = client.db("moonDB");
-    const songs = db.collection("songs");
-    const lyrics = db.collection("lyrics");
+    const songs = db.collection<SongDocument>("songs");
+    const lyrics = db.collection<LyricsDocument>("lyrics");
 
     const song = await songs.findOne({ id: "becalive" });
     if (!song) throw new Error("BECALIVE song not found.");
@@ -40,7 +41,7 @@ async function main() {
     if (lines.length !== 111) throw new Error(`Expected 111 lines; found ${lines.length}.`);
 
     for (const phrase of expectedPhrases) {
-      if (!lines.some((line: any) => line.text === phrase)) {
+      if (!lines.some((line) => line.text === phrase)) {
         throw new Error(`Missing canonical lyric: ${phrase}`);
       }
     }
@@ -59,7 +60,7 @@ async function main() {
     if (existingPublished.length !== 1 ||
         existingPublished[0].id !== "lyrics-becalive-en-original") {
       throw new Error(
-        `Unexpected published records: ${existingPublished.map((x: any) => x.id).join(", ")}`
+        `Unexpected published records: ${existingPublished.map((x) => x.id).join(", ")}`
       );
     }
 
@@ -114,8 +115,8 @@ async function main() {
     console.log("Status:", active.status);
     console.log("Sync type:", active.syncType);
     console.log("Total lines:", active.lines.length);
-    console.log("Timed lines:", active.lines.filter((line: any) => typeof line.time === "number").length);
-    console.log("Untimed lines:", active.lines.filter((line: any) => typeof line.time !== "number").length);
+    console.log("Timed lines:", active.lines.filter((line) => typeof line.time === "number").length);
+    console.log("Untimed lines:", active.lines.filter((line) => typeof line.time !== "number").length);
     console.log("Previous record:", "lyrics-becalive-en-original", "-> draft");
   } finally {
     await client.close();

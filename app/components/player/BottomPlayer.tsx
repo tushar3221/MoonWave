@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -32,13 +32,47 @@ export default function BottomPlayer() {
   const [queueOpen, setQueueOpen] = useState(false);
   const [sonicOpen, setSonicOpen] = useState(false);
 
+  const dockRef = useRef<HTMLDivElement>(null);
+  const hasSong = Boolean(currentSong);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const dock = dockRef.current;
+
+    if (!hasSong || !dock) {
+      root.style.setProperty("--mw-player-clearance", "0px");
+      return;
+    }
+
+    const updateClearance = () => {
+      const height = Math.ceil(
+        dock.getBoundingClientRect().height
+      );
+
+      root.style.setProperty(
+        "--mw-player-clearance",
+        `${height}px`
+      );
+    };
+
+    updateClearance();
+
+    const observer = new ResizeObserver(updateClearance);
+    observer.observe(dock);
+
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--mw-player-clearance");
+    };
+  }, [hasSong]);
+
   if (!currentSong) return null;
 
   const haloEdge = spatialOrbit ? "#06B6D4" : "#8B5CF6";
 
   return (
     <>
-      <div className="mw-bottom-player-dock pointer-events-none fixed inset-x-0 bottom-0 z-[90]">
+      <div ref={dockRef} className="mw-bottom-player-dock pointer-events-none fixed inset-x-0 bottom-0 z-[90]">
         <div className="pointer-events-auto relative">
           <AnimatePresence>
             {sonicOpen && (

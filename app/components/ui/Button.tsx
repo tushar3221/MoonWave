@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { motionPresets } from "@/app/design";
 
 interface Props {
@@ -22,15 +22,16 @@ export default function Button({
   className = "",
   ariaLabel,
 }: Props) {
+  const reduceMotion = useReducedMotion();
+
   return (
     <motion.button
-      {...motionPresets.button}
       type={type}
       onClick={onClick}
       disabled={disabled}
       aria-label={ariaLabel}
-      whileHover={disabled ? undefined : { scale: 1.025, y: -1 }}
-      whileTap={disabled ? undefined : { scale: 0.975 }}
+      whileHover={disabled || reduceMotion ? undefined : motionPresets.button.whileHover}
+      whileTap={disabled || reduceMotion ? undefined : motionPresets.button.whileTap}
       className={[
         "relative inline-flex items-center justify-center gap-2 overflow-hidden",
         "h-12 rounded-full px-6 text-sm font-semibold",

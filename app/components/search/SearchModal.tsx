@@ -13,9 +13,9 @@ import SearchEmpty from "./SearchEmpty";
 
 const QUICK_PICKS = [
   "BECALIVE",
-  "Spatial 8D",
+  "8D Audio",
   "Instrumental",
-  "MoonWave Signature",
+  "BECALIVE Signature",
 ] as const;
 
 export default function SearchModal() {
@@ -94,7 +94,7 @@ export default function SearchModal() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={closeSearch}
-          className="fixed inset-0 z-[200] flex items-start justify-center overflow-y-auto bg-[#03020c]/80 px-4 pb-24 pt-14 backdrop-blur-2xl sm:px-6 sm:pt-16"
+          className="fixed inset-0 z-[200] flex items-start justify-center overflow-y-auto bg-[#03020c]/45 px-4 pb-24 pt-14 backdrop-blur-md sm:px-6 sm:pt-16"
         >
           <div className="pointer-events-none fixed inset-0 overflow-hidden">
             <div
@@ -111,8 +111,11 @@ export default function SearchModal() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -14, scale: 0.98 }}
             transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Discover MoonWave"
             onClick={(event) => event.stopPropagation()}
-            className="relative z-10 w-full max-w-[780px] overflow-hidden rounded-[28px] border border-white/12 bg-[#070615]/95 shadow-[0_32px_120px_rgba(0,0,0,0.8),0_0_60px_rgba(139,92,246,0.18),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-3xl"
+            className="relative z-10 w-full max-w-[720px] overflow-hidden rounded-[28px] border border-white/10 bg-[#090817]/90 shadow-[0_32px_120px_rgba(0,0,0,0.8),0_0_60px_rgba(139,92,246,0.18),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-3xl"
           >
             <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/65 to-transparent" />
 
@@ -126,15 +129,13 @@ export default function SearchModal() {
                 <div>
                   <div className="flex items-center gap-2.5">
                     <h2 className="text-base font-black tracking-tight text-white sm:text-lg">
-                      Search MoonWave
+                      Discover MoonWave
                     </h2>
-                    <span className="rounded-full border border-cyan-300/35 bg-cyan-400/12 px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-[0.2em] text-cyan-200">
-                      DISCOVERY
-                    </span>
+
                   </div>
 
                   <p className="mt-0.5 text-xs text-violet-200/60">
-                    Discover music and enter the eight BECALIVE experiences
+                    One creation. Eight experiences.
                   </p>
                 </div>
               </div>
@@ -151,17 +152,18 @@ export default function SearchModal() {
 
             {/* Search input */}
             <div className="space-y-3.5 px-6 pb-5">
-              <div className="flex h-12 items-center gap-3 rounded-2xl border border-violet-400/45 bg-[#0c0922]/90 px-4 shadow-[0_0_28px_rgba(139,92,246,0.18),inset_0_1px_0_rgba(255,255,255,0.07)] transition focus-within:border-cyan-300/65">
-                <Search className="h-4 w-4 shrink-0 text-cyan-300" />
+              <div className="flex h-12 items-center gap-3 rounded-full border border-white/15 bg-white/[0.035] px-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition focus-within:border-white/30">
+                <Search className="h-4 w-4 shrink-0 text-violet-200/75" />
 
                 <input
                   autoFocus
                   type="text"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Search tracks or BECALIVE experiences..."
+                  placeholder="Find your next experience..."
                   aria-label="Search MoonWave"
-                  className="min-w-0 flex-1 bg-transparent text-sm font-medium text-white placeholder-white/40 outline-none"
+                  data-moonwave-search-input
+                  className="min-w-0 flex-1 bg-transparent text-sm font-medium text-white placeholder-white/50 outline-none focus-visible:outline-none"
                 />
 
                 <span className="shrink-0 rounded-lg border border-white/12 bg-white/[0.05] px-2.5 py-1 text-[10px] font-bold tracking-wider text-violet-100/80">
@@ -205,7 +207,7 @@ export default function SearchModal() {
                   <span className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-violet-100/85">
                     {trimmed
                       ? `DISCOVERY RESULTS (${resultCount})`
-                      : `FEATURED CATALOGUE (${featuredTrack ? 1 : 0} TRACK)`}
+                      : "FEATURED CREATION"}
                   </span>
                 </div>
 
@@ -334,6 +336,49 @@ export default function SearchModal() {
                 <SearchEmpty />
               )}
             </div>
+
+            {!trimmed && (
+              <section className="border-t border-white/[0.07] px-4 py-4 sm:px-6">
+                <div className="mb-3 flex items-center gap-2">
+                  <Waves className="h-4 w-4 text-cyan-300" />
+                  <h3 className="text-sm font-semibold text-white">
+                    Eight Sonic Dimensions
+                  </h3>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {becaliveExperiences.map((experience) => (
+                    <button
+                      key={experience.id}
+                      type="button"
+                      onClick={() => void selectExperience(experience)}
+                      className="group flex min-w-0 items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2.5 text-left transition hover:border-violet-300/35 hover:bg-violet-500/10"
+                    >
+                      <span
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[11px] font-semibold"
+                        style={{
+                          color: experience.accent,
+                          backgroundColor: `${experience.accent}15`,
+                        }}
+                      >
+                        {String(experience.number).padStart(2, "0")}
+                      </span>
+
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-xs font-semibold text-white">
+                          {experience.label}
+                        </span>
+                        <span className="mt-0.5 block text-[10px] text-violet-200/60">
+                          {experience.focus}
+                        </span>
+                      </span>
+
+                      <Play className="h-3 w-3 shrink-0 text-violet-200/60 transition group-hover:text-white" />
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
 
             {/* Footer */}
             <div className="flex items-center justify-between border-t border-white/[0.08] bg-[#060512]/90 px-6 py-3.5 text-[10px]">

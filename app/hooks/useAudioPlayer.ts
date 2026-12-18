@@ -68,6 +68,9 @@ export function useAudioPlayer() {
   const sourceSwitchTokenRef =
     useRef<number>(0);
 
+  const playRequestTokenRef =
+    useRef<number>(0);
+
   // =====================================================
   // QUEUE
   // =====================================================
@@ -748,6 +751,8 @@ export function useAudioPlayer() {
           return;
         }
 
+        const requestToken = ++playRequestTokenRef.current;
+
         console.log(
           "[MoonWave] CLICK:",
           song.id,
@@ -802,7 +807,12 @@ export function useAudioPlayer() {
         try {
           await initializeAudioContext();
 
+          if (requestToken !== playRequestTokenRef.current) return;
+
           await audio.play();
+
+          if (requestToken !== playRequestTokenRef.current) return;
+
           console.log("PLAYING:", song.title);
 
           setIsPlaying(
@@ -814,6 +824,8 @@ export function useAudioPlayer() {
             song.title
           );
         } catch (error) {
+          if (requestToken !== playRequestTokenRef.current) return;
+
           console.error(
             "[MoonWave] PLAY FAILED:",
             error
@@ -1192,6 +1204,8 @@ export function useAudioPlayer() {
           return;
         }
 
+        const requestToken = ++playRequestTokenRef.current;
+
         audio.pause();
 
         audio.currentTime = 0;
@@ -1208,10 +1222,16 @@ export function useAudioPlayer() {
             try {
               await initializeAudioContext();
 
+              if (requestToken !== playRequestTokenRef.current) return;
+
               await audio.play();
+
+              if (requestToken !== playRequestTokenRef.current) return;
 
               setIsPlaying(true);
             } catch (error) {
+              if (requestToken !== playRequestTokenRef.current) return;
+
               console.error(
                 "[MoonWave] PLAYLIST PLAY FAILED:",
                 error

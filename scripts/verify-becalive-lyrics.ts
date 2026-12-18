@@ -1,3 +1,4 @@
+import type { LyricsDocument } from "../lib/db/types";
 import dotenv from "dotenv";
 
 dotenv.config({ path: ".env.local" });
@@ -12,7 +13,7 @@ async function main() {
 
   const doc = await client
     .db("moonDB")
-    .collection("lyrics")
+    .collection<LyricsDocument>("lyrics")
     .findOne({ id: "lyrics-becalive-en-logicpro-v2" });
 
   if (!doc) throw new Error("Draft lyrics record not found.");
@@ -27,7 +28,7 @@ async function main() {
     "It was never violence",
     "It was consciousness",
   ]) {
-    const line = doc.lines.find((item: any) => item.text === text);
+    const line = doc.lines.find((item) => item.text === text);
     console.log(text, line
       ? { bar: line.bar, beat: line.beat, time: line.time }
       : "NOT FOUND");

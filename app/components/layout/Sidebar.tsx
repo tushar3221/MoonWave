@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import AccountAccess from "@/app/components/auth/AccountAccess";
 import { useMoonWaveNavigation } from "@/app/context/NavigationContext";
 import {
   Album,
@@ -12,6 +13,7 @@ import {
   Library,
   ListMusic,
   Mic2,
+  Orbit,
   PlayCircle,
   Sparkles,
   AudioWaveform,
@@ -29,6 +31,7 @@ const NAV_ITEMS = [
   { name: "Artists", href: "/artist", icon: Mic2 },
   { name: "Playlists", href: "/playlists", icon: ListMusic },
   { name: "BECALIVE", href: "/becalive", icon: Sparkles },
+  { name: "Experiences", href: "/experiences", icon: Orbit },
   { name: "Sonic Journey", href: "/sonic-journey", icon: AudioWaveform },
   { name: "Now Playing", href: "/now-playing", icon: PlayCircle },
   { name: "Our Message", href: "/our-message", icon: Heart },
@@ -47,7 +50,10 @@ export default function Sidebar({ activePage }: SidebarProps) {
     playlists: "/playlists",
     "playlist-detail": "/playlists",
     becalive: "/becalive",
+    experiences: "/experiences",
+    experience: "/experiences",
     "sonic-journey": "/sonic-journey",
+    "sonic-chapters": "/sonic-chapters",
     "now-playing": "/now-playing",
     "our-message": "/our-message",
     about: "/about",
@@ -55,39 +61,63 @@ export default function Sidebar({ activePage }: SidebarProps) {
 
   const currentHref = activeHref[current.view];
 
+  const navigationGroups = [
+    {
+      title: "Discover",
+      routes: [
+        "/", "/explore", "/becalive",
+        "/experiences", "/sonic-journey",
+      ],
+    },
+    {
+      title: "Your Music",
+      routes: [
+        "/library", "/playlists", "/album",
+        "/artist", "/now-playing",
+      ],
+    },
+    {
+      title: "MoonWave",
+      routes: ["/our-message", "/about"],
+    },
+  ];
+
   return (
     <aside
       aria-label="MoonWave Navigation"
-      className="sticky top-0 z-30 flex h-dvh w-[264px] shrink-0 flex-col justify-between overflow-y-auto border-r border-violet-300/20 bg-[#050412]/95 px-3.5 py-4 pb-36 text-[#f4f1ff] backdrop-blur-3xl"
+      className="sticky top-0 z-30 flex h-dvh w-[220px] shrink-0 flex-col gap-4 overflow-y-auto border-0 bg-transparent px-3.5 py-4 pb-[calc(var(--mw-player-clearance)+16px)] text-[#f4f1ff]"
     >
-      <div className="pointer-events-none absolute -left-16 top-20 h-64 w-64 rounded-full bg-[#8B5CF6]/16 blur-[120px]" />
-      <div className="pointer-events-none absolute -right-12 bottom-24 h-56 w-56 rounded-full bg-[#06B6D4]/12 blur-[120px]" />
 
-      <div className="relative space-y-3.5">
-        {/* Top Sidebar Brand Header */}
+      <div className="mw-sidebar-main relative space-y-3.5">
+        {/* Premium MoonWave Brand Signature */}
         <Link
           href="/"
           prefetch
           aria-label="MoonWave Home"
-          className="group flex items-center gap-3 px-2 py-1.5 transition hover:opacity-95"
+          className="group flex items-center gap-2.5 px-1 py-2"
         >
           <img
             src="/moonwave/assets/sidebar-logo.png"
             alt="MoonWave Logo"
-            className="h-9 w-auto max-w-[68px] shrink-0 object-contain drop-shadow-[0_0_20px_rgba(139,92,246,0.5)] transition duration-300 group-hover:scale-105"
+            className="h-9 w-[54px] shrink-0 object-contain transition-transform duration-300 motion-safe:group-hover:scale-105"
           />
-          <div className="min-w-0 flex-1 leading-tight">
-            <div className="truncate bg-gradient-to-r from-white via-violet-100 to-cyan-200 bg-clip-text text-[16px] font-black tracking-tight text-transparent">
+          <div className="min-w-0 flex-1">
+            <div className="text-[17px] font-bold tracking-tight text-white">
               MoonWave
             </div>
-            <div className="mt-0.5 truncate text-[7px] font-bold uppercase tracking-[0.26em] text-cyan-200/75">
+            <div className="mt-0.5 whitespace-nowrap text-[6.5px] font-semibold tracking-[0.12em] text-cyan-100/80">
               MUSIC BEYOND MUSIC
             </div>
           </div>
         </Link>
 
-        <nav className="space-y-0.5" aria-label="Primary Navigation">
-          {NAV_ITEMS.map(({ name, href, icon: Icon }) => {
+        <nav className="mw-sidebar-navigation" aria-label="Primary Navigation">
+          {navigationGroups.map(group => (
+            <div key={group.title} className="mw-sidebar-group">
+              <p className="mw-sidebar-group-title">{group.title}</p>
+              {group.routes.flatMap(href =>
+                NAV_ITEMS.filter(item => item.href === href)
+              ).map(({ name, href, icon: Icon }) => {
             const active = activePage
               ? activePage.toLowerCase() === name.toLowerCase()
               : currentHref === href;
@@ -98,9 +128,9 @@ export default function Sidebar({ activePage }: SidebarProps) {
                 href={href}
                 prefetch
                 aria-current={active ? "page" : undefined}
-                className={`group flex h-9 items-center justify-between rounded-xl px-3 text-[13px] font-semibold transition-all duration-200 ${
+                className={`group flex h-[34px] items-center justify-between rounded-xl px-2.5 text-[12px] font-semibold transition-all duration-200 ${
                   active
-                    ? "border border-violet-300/40 bg-gradient-to-r from-[#8B5CF6]/45 via-[#6D28D9]/25 to-cyan-500/10 text-white shadow-[0_0_24px_rgba(139,92,246,0.3)]"
+                    ? "border border-violet-300/40 bg-gradient-to-r from-[#8B5CF6]/45 via-[#6D28D9]/25 to-cyan-500/10 text-white shadow-[0_0_16px_rgba(139,92,246,0.16)]"
                     : "border border-transparent text-violet-200/70 hover:border-white/10 hover:bg-white/[0.04] hover:text-white"
                 }`}
               >
@@ -120,26 +150,34 @@ export default function Sidebar({ activePage }: SidebarProps) {
                 )}
               </Link>
             );
-          })}
+              })}
+            </div>
+          ))}
         </nav>
       </div>
 
-      <div className="relative mt-4 rounded-2xl border border-violet-300/25 bg-gradient-to-br from-[#1b0f3e]/95 via-[#0e0926]/95 to-[#060818]/95 p-3.5 shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
+      <div className="relative mt-auto flex shrink-0 flex-col gap-3">
+      <div className="mw-sidebar-promo relative rounded-2xl border border-violet-300/25 bg-gradient-to-br from-[#1b0f3e]/95 via-[#0e0926]/95 to-[#060818]/95 p-3.5 shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
         <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/60 to-transparent" />
         <p className="text-[12px] font-extrabold tracking-tight text-white">
-          BECALIVE · 2090
+          BECALIVE
         </p>
         <p className="mt-0.5 text-[10px] text-violet-200/65">
-          Eight Sonic Dimensions
+          Eight Experiences
         </p>
         <Link
           href="/becalive"
           prefetch
           className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-cyan-300/35 bg-violet-600/25 px-3 py-1 text-[10.5px] font-semibold text-white transition hover:border-cyan-300 hover:bg-violet-600/45"
         >
-          <span>Enter Worlds</span>
+          <span>Enter Universe</span>
           <ArrowRight size={12} className="text-cyan-300" />
         </Link>
+      </div>
+
+      <div>
+        <AccountAccess />
+      </div>
       </div>
     </aside>
   );

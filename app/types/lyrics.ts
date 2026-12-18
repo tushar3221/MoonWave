@@ -1,9 +1,16 @@
 export interface LyricLine {
   time?: number;
   text: string;
-  bar?: number;
-  beat?: string;
+  bar?: number | null;
+  barEnd?: number;
+  beat?: string | number;
   section?: string;
+  note?: string;
+  timingStatus?:
+    | "beat-position-confirmed"
+    | "bar-estimate"
+    | "manual-position-required";
+  order?: number;
   words?: {
     text: string;
     start: number;

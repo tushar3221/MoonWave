@@ -8,10 +8,50 @@ import {
   ArrowRight,
   Bell,
   Search,
+  Play,
+  Infinity as InfinityIcon,
+  Layers,
+  Heart,
+  Sparkles,
+  Music2,
+  Users,
+  Globe,
 } from "lucide-react";
 
 import { useSearchContext } from "../components/search/SearchProvider";
 import { usePlayer } from "../context/AudioProvider";
+import "./about-reference.css";
+
+const ASSETS = "/moonwave/assets/about-premium";
+
+const principles = [
+  {
+    icon: InfinityIcon,
+    title: "Music for Humanity",
+    text: "Sound that unites and uplifts.",
+  },
+  {
+    icon: Layers,
+    title: "Beyond Listening",
+    text: "Immersive sonic journeys.",
+  },
+  {
+    icon: Heart,
+    title: "Emotional Connection",
+    text: "Music that feels human.",
+  },
+  {
+    icon: Sparkles,
+    title: "A Kinder Universe",
+    text: "Where empathy echoes louder.",
+  },
+];
+
+const milestones = [
+  { icon: Music2, title: "8", text: "Sonic Dimensions" },
+  { icon: Users, title: "One Creation", text: "Emotions Connected" },
+  { icon: Globe, title: "A Global Vision", text: "Built on Kindness" },
+];
 
 export default function AboutPage() {
   const { openSearch } = useSearchContext();
@@ -25,14 +65,17 @@ export default function AboutPage() {
         (target.tagName === "INPUT" ||
           target.tagName === "TEXTAREA" ||
           target.isContentEditable)
+      ) return;
+
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        event.key.toLowerCase() === "k"
       ) {
-        return;
-      }
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         openSearch();
       }
     };
+
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [openSearch]);
@@ -45,143 +88,153 @@ export default function AboutPage() {
           s.id === "becalive" ||
           s.title?.toLowerCase().includes("becalive")
       ) ?? songs[0];
+
     if (target) void playSong(target);
   };
 
   return (
-    <div className="relative flex min-h-dvh w-full overflow-x-hidden bg-[#050411] text-white">
-      {/* Open Full-Bleed Cosmic Horizon Backdrop */}
-      <div className="pointer-events-none fixed inset-0 z-0">
-        <Image
-          unoptimized
-          src="/moonwave/assets/about-cosmic-bg.png"
-          alt="MoonWave Cosmic Horizon"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center opacity-90"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(92deg, rgba(5,4,17,0.88) 0%, rgba(7,5,24,0.46) 48%, rgba(5,4,17,0.28) 100%)",
-          }}
-        />
-        <div
-          className="absolute inset-x-0 bottom-0 h-44"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(5,4,17,0) 0%, rgba(5,4,17,0.92) 100%)",
-          }}
-        />
-      </div>
+    <main className="mw-about-page">
+      <section className="mw-about-hero">
+        <div className="mw-about-backdrop" />
 
-      {/* Full-Bleed Open Stage (Zero Left/Right Gutter Gaps, Zero Box Outlines) */}
-      <main className="relative z-10 flex min-h-dvh min-w-0 flex-1 flex-col justify-between px-0 pb-36 pt-4">
-        <div className="w-full max-w-full px-5 sm:px-8 lg:px-12">
-          {/* Top Search & Utility Bar */}
-          <header className="flex items-center justify-between gap-4">
-            <div className="hidden w-12 sm:block" />
+        <header className="mw-about-toolbar">
+          <button
+            className="mw-about-search"
+            onClick={openSearch}
+          >
+            <Search size={17} />
+            <span>Search songs, artists, albums...</span>
+            <kbd>⌘ K</kbd>
+          </button>
 
+          <div className="mw-about-utilities">
             <button
-              type="button"
-              onClick={openSearch}
-              className="flex h-10 w-full max-w-[460px] items-center justify-between rounded-full bg-[#0b0822]/75 px-4 text-left text-[12.5px] text-violet-200/75 shadow-[0_8px_28px_rgba(0,0,0,0.45)] backdrop-blur-2xl transition hover:bg-[#130e38]/90 hover:text-white"
+              onClick={handleSpatialQuick}
+              aria-label="Spatial 8D Mode"
             >
-              <span className="flex items-center gap-2.5 truncate">
-                <Search className="h-3.5 w-3.5 shrink-0 text-violet-300" />
-                <span className="truncate">Search songs, artists, albums...</span>
-              </span>
-              <kbd className="ml-2 shrink-0 rounded-full bg-white/[0.08] px-2.5 py-0.5 text-[10px] font-semibold text-violet-200/85">
-                ⌘ K
-              </kbd>
+              <Activity size={18} />
             </button>
 
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={handleSpatialQuick}
-                aria-label="Spatial 8D Mode"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0d0928]/80 text-violet-200/85 shadow-[0_6px_20px_rgba(0,0,0,0.4)] backdrop-blur-xl transition hover:bg-cyan-500/25 hover:text-cyan-200"
-              >
-                <Activity className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={openSearch}
-                aria-label="Quick Search"
-                className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#0d0928]/80 text-violet-200/85 shadow-[0_6px_20px_rgba(0,0,0,0.4)] backdrop-blur-xl transition hover:bg-violet-500/25 hover:text-white"
-              >
-                <Bell className="h-4 w-4" />
-                <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-cyan-300" />
-              </button>
-              <Link
-                href="/becalive"
-                aria-label="BECALIVE Hub"
-                className="relative h-9 w-9 overflow-hidden rounded-full shadow-[0_0_20px_rgba(139,92,246,0.55)] transition hover:scale-105"
-              >
-                <Image
-                  unoptimized
-                  src="/moonwave/assets/cover.png"
-                  alt="BECALIVE"
-                  fill
-                  sizes="36px"
-                  className="object-cover"
-                />
-              </Link>
-            </div>
-          </header>
-        </div>
+            <button
+              onClick={openSearch}
+              aria-label="Quick Search"
+            >
+              <Bell size={18} />
+            </button>
 
-        {/* Open Editorial Manifesto & Cosmic Lockup */}
-        <section className="mx-auto grid w-full max-w-full items-center gap-10 px-5 py-12 sm:px-8 lg:grid-cols-12 lg:px-12 lg:py-16">
-          <div className="space-y-5 lg:col-span-7">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.3em] text-violet-300/90">
+            <Link href="/becalive" aria-label="BECALIVE">
+              <Image
+                src="/moonwave/assets/cover.png"
+                alt="BECALIVE"
+                width={40}
+                height={40}
+                unoptimized
+              />
+            </Link>
+          </div>
+        </header>
+
+        <div className="mw-about-hero-content">
+          <div className="mw-about-intro">
+            <div className="mw-about-eyebrow">
               ABOUT MOONWAVE
-            </p>
+              <i />
+            </div>
 
-            <h1 className="text-3xl font-black leading-[1.08] tracking-tight text-white drop-shadow-[0_4px_22px_rgba(0,0,0,0.9)] sm:text-5xl lg:text-[52px]">
+            <h1>
               The Vision Behind
               <br />
-              BECALIVE &amp; MoonWave
+              BECALIVE &amp;
+              <br />
+              <span>MoonWave</span>
             </h1>
 
-            <p className="max-w-xl text-sm leading-relaxed text-violet-100/88 drop-shadow-[0_2px_14px_rgba(0,0,0,0.88)] sm:text-base">
-              MoonWave is more than a platform — it&apos;s a movement. A universe
-              where music connects hearts, inspires change and celebrates the
-              human spirit.
+            <p>
+              MoonWave is more than a platform — it&apos;s a movement.
+              A universe where music connects hearts, inspires change
+              and celebrates the human spirit.
             </p>
 
-            <div className="pt-2">
-              <Link
-                href="/our-message"
-                prefetch
-                className="inline-flex h-11 items-center gap-2.5 rounded-full bg-gradient-to-r from-[#7c3aed] via-[#8b5cf6] to-[#22d3ee] px-6 text-xs font-extrabold text-white shadow-[0_12px_34px_rgba(124,58,237,0.55)] transition hover:scale-[1.02] hover:brightness-110 sm:text-sm"
-              >
-                <span>Our Vision</span>
-                <ArrowRight className="h-4 w-4" />
+            <div className="mw-about-actions">
+              <Link href="/our-message" className="mw-about-primary">
+                <Play size={16} fill="currentColor" />
+                Our Vision
+              </Link>
+
+              <Link href="/sonic-journey" className="mw-about-secondary">
+                <ArrowRight size={18} />
+                Our Journey
               </Link>
             </div>
           </div>
 
-          <div className="flex flex-col items-center justify-center pt-10 text-center lg:col-span-5 lg:pt-24">
-            <h2 className="bg-gradient-to-r from-white via-violet-100 to-cyan-200 bg-clip-text text-2xl font-black uppercase tracking-[0.28em] text-transparent drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] sm:text-4xl">
-              MOONWAVE
-            </h2>
-            <p className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.36em] text-violet-200/85 drop-shadow-[0_2px_14px_rgba(0,0,0,0.95)] sm:text-xs">
-              MUSIC BEYOND MUSIC
-            </p>
+          <div className="mw-about-brand">
+            <Image
+              src={`${ASSETS}/logo.webp`}
+              alt="MoonWave — Music Beyond Music"
+              width={768}
+              height={512}
+              unoptimized
+              priority
+            />
           </div>
+        </div>
+      </section>
+
+      <div className="mw-about-content">
+        <section className="mw-about-principles">
+          {principles.map(({ icon: Icon, title, text }) => (
+            <article key={title}>
+              <Icon size={32} strokeWidth={1.5} />
+              <div>
+                <h2>{title}</h2>
+                <p>{text}</p>
+              </div>
+            </article>
+          ))}
         </section>
 
-        {/* Open Horizon Footer Tagline */}
-        <footer className="w-full px-5 text-center sm:px-8 lg:px-12">
-          <p className="text-[11px] font-bold uppercase tracking-[0.4em] text-violet-200/85 drop-shadow-[0_2px_14px_rgba(0,0,0,0.95)] sm:text-xs">
-            BECALIVE &bull; FOR HUMANITY &bull; FOREVER
-          </p>
-        </footer>
-      </main>
-    </div>
+        <section className="mw-about-story">
+          <div className="mw-about-story-art">
+            <Image
+              src={`${ASSETS}/story.webp`}
+              alt="MoonWave cosmic universe"
+              fill
+              sizes="(max-width: 760px) 100vw, 30vw"
+              unoptimized
+            />
+          </div>
+
+          <div className="mw-about-story-copy">
+            <div className="mw-about-eyebrow">
+              OUR STORY
+              <i />
+            </div>
+
+            <h2>From a Song to a Universe</h2>
+
+            <p>
+              What began as a creative vision for <strong>BECALIVE</strong>
+              {" "}evolved into MoonWave — a larger space for music,
+              emotion, and human connection. Today, we build experiences
+              that go beyond sound, where every track, album, and journey
+              carries a deeper meaning.
+            </p>
+          </div>
+
+          <div className="mw-about-milestones">
+            {milestones.map(({ icon: Icon, title, text }) => (
+              <article key={title}>
+                <Icon size={27} strokeWidth={1.5} />
+                <div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      </div>
+    </main>
   );
 }

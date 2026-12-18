@@ -1,22 +1,20 @@
 export const motionPresets = {
   hover: {
     whileHover: {
-      scale: 1.04,
-      y: -6,
+      scale: 1.015,
+      y: -3,
     },
-
     whileTap: {
-      scale: 0.97,
+      scale: 0.985,
     },
   },
 
   button: {
     whileHover: {
-      scale: 1.05,
+      scale: 1.025,
     },
-
     whileTap: {
-      scale: 0.96,
+      scale: 0.975,
     },
   },
 };

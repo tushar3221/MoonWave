@@ -53,7 +53,7 @@ export default function NavigationViewHost() {
     case "sonic-chapters":
       return <SonicChaptersPage />;
     case "experience":
-      return <MoonWaveSubPage />;
+      return <MoonWaveSubPage mode={current.params?.mode} />;
     default:
       return <HomePage />;
   }

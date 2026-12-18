@@ -11,6 +11,8 @@ interface LyricsApiResponse {
   } | null;
 }
 
+const EMPTY_LYRICS: LyricLine[] = [];
+
 interface LyricsState {
   songId: string | undefined;
   lines: LyricLine[];
@@ -18,11 +20,14 @@ interface LyricsState {
 
 export function useSongLyrics(
   songId: string | undefined,
-  fallbackLines: LyricLine[] = []
+  fallbackLines: LyricLine[] = EMPTY_LYRICS
 ): LyricLine[] {
+  const resolvedFallbackLines =
+    fallbackLines.length > 0 ? fallbackLines : EMPTY_LYRICS;
+
   const [state, setState] = useState<LyricsState>(() => ({
     songId,
-    lines: fallbackLines,
+    lines: resolvedFallbackLines,
   }));
 
   useEffect(() => {
@@ -54,7 +59,7 @@ export function useSongLyrics(
           lines:
             result.available && result.data
               ? result.data.lines
-              : fallbackLines,
+              : resolvedFallbackLines,
         });
       } catch (error) {
         if (error instanceof Error && error.name !== "AbortError") {
@@ -69,9 +74,9 @@ export function useSongLyrics(
       active = false;
       controller.abort();
     };
-  }, [songId]);
+  }, [songId, resolvedFallbackLines]);
 
   if (!songId) return [];
 
-  return state.songId === songId ? state.lines : fallbackLines;
+  return state.songId === songId ? state.lines : resolvedFallbackLines;
 }
