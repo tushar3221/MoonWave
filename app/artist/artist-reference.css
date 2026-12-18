@@ -1,0 +1,1028 @@
+.mw-artist-page {
+  --artist-purple: #bd83ff;
+  width: 100%;
+  min-width: 0;
+  min-height: 100dvh;
+  background: #050514;
+  color: #f7f4ff;
+  padding-bottom: calc(var(--mw-player-clearance, 118px) + 24px);
+  overflow-x: hidden;
+}
+
+.mw-artist-page button,
+.mw-artist-page a {
+  cursor: pointer;
+  transition: background .2s, border-color .2s, box-shadow .2s;
+}
+
+.mw-artist-hero {
+  position: relative;
+  min-height: 340px;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 18px 26px 26px;
+}
+
+.mw-artist-hero-image {
+  object-fit: cover;
+  object-position: right center;
+  z-index: -2;
+}
+
+.mw-artist-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg,#050514 0%,#050514dd 26%,#05051444 60%,transparent 100%),
+    linear-gradient(0deg,#050514 0%,transparent 40%);
+}
+
+.mw-artist-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.mw-artist-toolbar button,
+.mw-artist-actions button,
+.mw-artist-actions a,
+.mw-artist-heading > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #a982ff40;
+  border-radius: 999px;
+  background: #110d29bb;
+  padding: 9px 16px;
+  font-size: 12px;
+}
+
+.mw-artist-toolbar button:first-child {
+  width: min(470px, 70%);
+  justify-content: flex-start;
+}
+
+.mw-artist-toolbar kbd {
+  margin-left: auto;
+  color: #c9b5e7;
+}
+
+.mw-artist-identity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.mw-artist-intro {
+  max-width: 590px;
+}
+
+.mw-artist-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: .25em;
+  color: #d3a6ff;
+}
+
+.mw-artist-intro h1 {
+  font-size: clamp(44px,5vw,76px);
+  font-weight: 750;
+  letter-spacing: .36em;
+  line-height: 1.2;
+  margin: 8px 0;
+  text-shadow: 0 0 24px #b57cff66;
+}
+
+.mw-artist-tagline {
+  font-size: 13px;
+  font-style: italic;
+  color: #eee3ff;
+}
+
+.mw-artist-description {
+  font-size: 13px;
+  line-height: 1.6;
+  max-width: 520px;
+  margin: 10px 0;
+  color: #d8d0e7;
+}
+
+.mw-artist-stats,
+.mw-artist-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.mw-artist-stats span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: #ded3f4;
+}
+
+.mw-artist-stats svg {
+  width: 16px;
+  color: var(--artist-purple);
+}
+
+.mw-artist-actions .mw-artist-primary {
+  background: linear-gradient(110deg,#bd51ff,#6525ed);
+  box-shadow: 0 0 22px #9a43ff77;
+  font-weight: 700;
+}
+
+.mw-artist-signature {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid #b77bff66;
+  border-radius: 20px;
+  background: #110a2ac9;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 0 35px #8b36ff22;
+  flex-shrink: 0;
+}
+
+.mw-artist-signature img {
+  border-radius: 12px;
+  width: 85px;
+  height: 85px;
+  object-fit: cover;
+}
+
+.mw-artist-signature small,
+.mw-artist-discography small {
+  color: #c0a2ff;
+  font-size: 9px;
+  letter-spacing: .16em;
+}
+
+.mw-artist-signature h3 {
+  font-weight: 700;
+  margin: 5px 0;
+}
+
+.mw-artist-signature p {
+  font-size: 11px;
+  color: #c7bddc;
+}
+
+.mw-artist-signature span,
+.mw-artist-discography span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #b3dfff;
+  margin-top: 8px;
+}
+
+.mw-artist-tabs {
+  display: flex;
+  gap: 12px;
+  padding: 8px 26px;
+  border-bottom: 1px solid #9471d633;
+  overflow-x: auto;
+}
+
+.mw-artist-tabs button {
+  padding: 9px 18px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.mw-artist-tabs button.active {
+  border-color: #b878ff99;
+  background: linear-gradient(180deg,#5b229d88,#20103e);
+  box-shadow: 0 0 14px #a646ff44;
+}
+
+.mw-artist-content {
+  padding: 22px 26px;
+  display: grid;
+  gap: 28px;
+}
+
+.mw-artist-content section {
+  min-width: 0;
+  scroll-margin-top: 20px;
+}
+
+.mw-artist-dashboard {
+  display: grid;
+  grid-template-columns: minmax(0,2.1fr) minmax(250px,1fr);
+  gap: 20px;
+}
+
+.mw-artist-main,
+.mw-artist-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.mw-artist-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.mw-artist-heading h2,
+.mw-artist-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.mw-artist-heading h2 svg {
+  width: 21px;
+  color: var(--artist-purple);
+}
+
+.mw-artist-heading p,
+.mw-artist-card p {
+  font-size: 11px;
+  color: #b5abc9;
+  margin-top: 4px;
+}
+
+.mw-artist-heading > a {
+  font-size: 10px;
+  white-space: nowrap;
+  padding: 6px 11px;
+}
+
+.mw-artist-release-grid {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 12px;
+}
+
+.mw-artist-card {
+  display: block;
+  min-width: 0;
+  text-align: left;
+  border-radius: 14px;
+}
+
+.mw-artist-art {
+  position: relative;
+  aspect-ratio: 1.12;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid #a66aff66;
+  background: #140b2e;
+}
+
+.mw-artist-art img {
+  object-fit: cover;
+  transition: transform .3s;
+}
+
+.mw-artist-card:hover .mw-artist-art img {
+  transform: scale(1.045);
+}
+
+.mw-artist-card.selected .mw-artist-art {
+  border-color: #e2bdff;
+  box-shadow: 0 0 15px #ad55ff66;
+}
+
+.mw-artist-card h3 {
+  font-size: 12px;
+  font-weight: 650;
+  margin-top: 9px;
+}
+
+.mw-artist-card-play {
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  border: 1px solid #d3baff88;
+  background: #34165ac9;
+}
+
+.mw-artist-tracklist,
+.mw-artist-panel,
+.mw-artist-discography {
+  border: 1px solid #a47be944;
+  border-radius: 17px;
+  overflow: hidden;
+  background: linear-gradient(140deg,#170e2b,#090819);
+}
+
+.mw-artist-track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  border-bottom: 1px solid #ffffff0b;
+  font-size: 12px;
+}
+
+.mw-artist-track:last-child {
+  border-bottom: 0;
+}
+
+.mw-artist-track img {
+  width: 37px;
+  height: 37px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.mw-artist-track > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.mw-artist-track small {
+  display: block;
+  color: #b8a9d2;
+  font-size: 10px;
+  margin-top: 3px;
+}
+
+.mw-artist-track button {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  color: #e5ccff;
+  border: 1px solid #bd83ff77;
+}
+
+.mw-artist-track button:hover {
+  background: #6c2cbd;
+}
+
+.mw-artist-panel {
+  padding: 20px;
+}
+
+.mw-artist-panel p {
+  color: #d6cde7;
+  font-size: 12px;
+  line-height: 1.65;
+  margin-top: 12px;
+}
+
+.mw-artist-about {
+  background:
+    linear-gradient(180deg,#10091ddd,#0a081bee),
+    url("/moonwave/assets/artist-premium/about.webp") center / cover;
+}
+
+.mw-artist-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.mw-artist-tags span {
+  padding: 5px 10px;
+  font-size: 10px;
+  border-radius: 999px;
+  background: #ffffff0a;
+  border: 1px solid #c09bff33;
+}
+
+.mw-artist-universe {
+  min-height: 200px;
+  flex: 1;
+  background:
+    linear-gradient(180deg,#10091d88,#0a081bee),
+    url("/moonwave/assets/artist-premium/universe.webp") center / cover;
+}
+
+.mw-artist-universe-stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  margin-top: 28px;
+  text-align: center;
+}
+
+.mw-artist-universe-stats span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+}
+
+.mw-artist-universe-stats svg {
+  color: var(--artist-purple);
+  width: 21px;
+}
+
+.mw-artist-universe-stats b {
+  font-size: 21px;
+}
+
+.mw-artist-discography {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 18px;
+  background:
+    linear-gradient(90deg,#11091f,#0c0824bb),
+    url("/moonwave/assets/artist-premium/discography-06.webp") center / cover;
+}
+
+.mw-artist-discography img {
+  border-radius: 12px;
+  width: 130px;
+  height: 130px;
+}
+
+.mw-artist-discography h2 {
+  font-size: 28px;
+  letter-spacing: .1em;
+  margin: 7px 0;
+}
+
+.mw-artist-discography p {
+  font-size: 12px;
+  color: #d3c5e9;
+}
+
+.mw-artist-modes {
+  display: grid;
+  grid-template-columns: repeat(8,minmax(0,1fr));
+  gap: 12px;
+}
+
+.mw-artist-philosophy {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 14px;
+}
+
+.mw-artist-philosophy > div {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 22px 12px;
+  border: 1px solid #b57cff55;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at top left,#512a7855,transparent 70%),#0c0a20;
+}
+
+.mw-artist-philosophy svg {
+  color: var(--artist-purple);
+}
+
+.mw-artist-philosophy h3 {
+  font-weight: 650;
+}
+
+.mw-artist-philosophy p {
+  font-size: 11px;
+  color: #c9bbdf;
+}
+
+@media(max-width:1100px) {
+  .mw-artist-identity {
+    flex-wrap: wrap;
+  }
+  .mw-artist-modes {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+}
+
+@media(max-width:760px) {
+  .mw-artist-hero,
+  .mw-artist-content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .mw-artist-dashboard {
+    grid-template-columns: 1fr;
+  }
+  .mw-artist-release-grid,
+  .mw-artist-modes,
+  .mw-artist-philosophy {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .mw-artist-toolbar button:first-child span {
+    display: none;
+  }
+  .mw-artist-discography img {
+    width: 95px;
+    height: 95px;
+  }
+  .mw-artist-signature {
+    max-width: 100%;
+  }
+}
+
+/* ===== ARTIST PREMIUM HERO REFINEMENT ===== */
+
+.mw-artist-hero {
+  background: #050514;
+}
+
+.mw-artist-hero-image {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: right center !important;
+  opacity: 1;
+}
+
+.mw-artist-shade {
+  background:
+    linear-gradient(
+      90deg,
+      #050514c9 0%,
+      #05051480 30%,
+      #05051422 55%,
+      transparent 75%
+    ),
+    linear-gradient(
+      0deg,
+      #050514 0%,
+      #05051444 12%,
+      transparent 35%
+    );
+}
+
+.mw-artist-intro h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(44px, 5vw, 76px);
+  font-weight: 400;
+  letter-spacing: .28em;
+  line-height: 1.15;
+  color: #f5efff;
+  text-shadow:
+    0 0 12px #cbb5ff66,
+    0 0 32px #9755ff44;
+}
+
+.mw-artist-signature {
+  background: linear-gradient(
+    135deg,
+    #170d32e8,
+    #090719d9
+  );
+  border-color: #b77bff88;
+  box-shadow: 0 0 28px #8b36ff33;
+}
+
+@media (min-width: 1100px) {
+  .mw-artist-hero {
+    min-height: 340px;
+  }
+
+  .mw-artist-toolbar {
+    margin-bottom: 20px;
+  }
+}
+
+/* ===== END ARTIST PREMIUM HERO ===== */
+
+
+/* ===== ARTIST FINAL FINISH ===== */
+
+.mw-artist-page {
+  min-height: 0;
+  padding-bottom: 24px;
+  background:
+    radial-gradient(ellipse at 100% 65%, #180b3022, transparent 45%),
+    #050514;
+}
+
+.mw-artist-hero {
+  padding: 16px 24px 20px;
+}
+
+.mw-artist-shade {
+  background:
+    linear-gradient(90deg,
+      #050514ed 0%,
+      #050514b8 28%,
+      #05051455 48%,
+      transparent 72%),
+    linear-gradient(0deg,
+      #050514 0%,
+      #05051444 15%,
+      transparent 40%);
+}
+
+.mw-artist-toolbar {
+  margin-bottom: 16px;
+}
+
+.mw-artist-intro h1 {
+  font-size: clamp(40px, 4.3vw, 66px);
+  letter-spacing: .28em;
+  line-height: 1.1;
+  margin: 7px 0 10px;
+}
+
+.mw-artist-description {
+  max-width: 490px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.mw-artist-tagline {
+  font-size: 12px;
+}
+
+.mw-artist-stats,
+.mw-artist-actions {
+  margin-top: 12px;
+  gap: 10px;
+}
+
+.mw-artist-signature {
+  padding: 12px;
+  border-radius: 16px;
+  background: linear-gradient(135deg,#170d32ed,#090719ed);
+}
+
+.mw-artist-signature img {
+  width: 76px;
+  height: 76px;
+}
+
+.mw-artist-tabs {
+  padding: 6px 24px;
+  gap: 8px;
+}
+
+.mw-artist-tabs button {
+  padding: 8px 17px;
+}
+
+.mw-artist-content {
+  padding: 18px 24px 12px;
+  gap: 24px;
+}
+
+.mw-artist-dashboard {
+  gap: 16px;
+  grid-template-columns: minmax(0,2.15fr) minmax(240px,1fr);
+}
+
+.mw-artist-main,
+.mw-artist-aside {
+  gap: 20px;
+}
+
+.mw-artist-heading {
+  margin-bottom: 12px;
+}
+
+.mw-artist-heading h2,
+.mw-artist-panel h2 {
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.mw-artist-release-grid,
+.mw-artist-modes {
+  align-items: start;
+  gap: 12px;
+}
+
+.mw-artist-card {
+  align-self: start;
+  width: 100%;
+  padding: 0;
+}
+
+.mw-artist-art {
+  aspect-ratio: 1;
+  border-radius: 12px;
+  border-color: #a77bff55;
+  box-shadow: 0 5px 18px #00000033;
+}
+
+.mw-artist-art img {
+  object-fit: cover;
+  object-position: center;
+}
+
+.mw-artist-card h3 {
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 8px;
+}
+
+.mw-artist-modes .mw-artist-card h3 {
+  min-height: 2.8em;
+}
+
+.mw-artist-card-play {
+  width: 28px;
+  height: 28px;
+  background: #160c32c9;
+  backdrop-filter: blur(8px);
+}
+
+.mw-artist-card:hover .mw-artist-art {
+  border-color: #c18aff;
+  box-shadow: 0 0 18px #934aff44;
+}
+
+.mw-artist-tracklist {
+  background: linear-gradient(135deg,#140c28,#090819);
+}
+
+.mw-artist-track {
+  padding: 7px 12px;
+  gap: 10px;
+}
+
+.mw-artist-track img {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.mw-artist-track > span:first-child {
+  width: 20px;
+  color: #b9acd2;
+}
+
+.mw-artist-track:hover {
+  background: #a15cff0d;
+}
+
+.mw-artist-track button {
+  flex-shrink: 0;
+  width: 27px;
+  height: 27px;
+}
+
+.mw-artist-panel {
+  padding: 18px;
+  border-color: #b388ff44;
+}
+
+.mw-artist-about {
+  background:
+    linear-gradient(90deg,#10091df5,#0a081bd9),
+    url("/moonwave/assets/artist-premium/hero.webp")
+    right top / cover no-repeat;
+}
+
+.mw-artist-panel p {
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 10px;
+}
+
+/* Remove the old background containing duplicated text. */
+
+.mw-artist-universe {
+  min-height: 190px;
+  flex: 1;
+  background:
+    linear-gradient(180deg,#10091de8,#0a081b66),
+    url("/moonwave/assets/artist-premium/hero.webp")
+    78% center / cover no-repeat;
+}
+
+.mw-artist-universe-stats {
+  margin-top: 22px;
+  padding: 14px 0;
+  border-top: 1px solid #b78aff33;
+  background: #09071977;
+  border-radius: 10px;
+}
+
+.mw-artist-discography {
+  padding: 16px;
+  gap: 22px;
+  background:
+    linear-gradient(90deg,
+      #10091ff5 0%,
+      #10091fd9 35%,
+      #10091f55 75%,
+      #10091f22),
+    url("/moonwave/assets/album-premium/hero.webp")
+    right center / cover no-repeat;
+}
+
+.mw-artist-discography img {
+  width: 116px;
+  height: 116px;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 6px 24px #00000066;
+}
+
+.mw-artist-discography h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+}
+
+.mw-artist-philosophy {
+  gap: 12px;
+}
+
+.mw-artist-philosophy > div {
+  padding: 20px 12px;
+  background:
+    radial-gradient(ellipse at 50% 0%,
+      #7238b344, transparent 75%),
+    linear-gradient(145deg,#170e30,#090819);
+  box-shadow:
+    inset 0 1px 0 #ffffff12,
+    0 6px 20px #00000022;
+}
+
+.mw-artist-philosophy svg {
+  filter: drop-shadow(0 0 9px #b566ff66);
+}
+
+.mw-artist-page button:focus-visible,
+.mw-artist-page a:focus-visible {
+  outline: 2px solid #c18aff;
+  outline-offset: 3px;
+}
+
+@media (min-width: 1100px) {
+  .mw-artist-hero {
+    min-height: 300px;
+  }
+
+  .mw-artist-modes {
+    grid-template-columns: repeat(8,minmax(0,1fr));
+  }
+}
+
+@media (max-width: 1100px) {
+  .mw-artist-modes {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .mw-artist-dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  .mw-artist-hero,
+  .mw-artist-content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .mw-artist-release-grid,
+  .mw-artist-modes,
+  .mw-artist-philosophy {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .mw-artist-discography img {
+    width: 90px;
+    height: 90px;
+  }
+
+  .mw-artist-discography h2 {
+    font-size: 22px;
+  }
+
+  .mw-artist-signature {
+    min-width: 0;
+  }
+}
+
+/* ===== END ARTIST FINAL FINISH ===== */
+
+
+/* ===== ARTIST APPROVED REFERENCE ===== */
+
+.mw-artist-page {
+  --artist-purple: #d57bff;
+  background: #050411;
+}
+
+.mw-artist-shade {
+  background:
+    linear-gradient(90deg,
+      #050411e8 0%,
+      #050411a6 30%,
+      #05041122 58%,
+      transparent 80%),
+    linear-gradient(0deg,
+      #050411 0%,
+      transparent 35%);
+}
+
+.mw-artist-intro h1 {
+  color: #fff4ff;
+  text-shadow:
+    0 0 12px #d4aaff88,
+    0 0 32px #ad45ff66;
+}
+
+.mw-artist-signature,
+.mw-artist-panel,
+.mw-artist-discography,
+.mw-artist-tracklist {
+  border-color: #a74aff88;
+  box-shadow:
+    inset 0 0 18px #8d28ff0d,
+    0 0 18px #8625ff12;
+}
+
+.mw-artist-actions .mw-artist-primary {
+  background: linear-gradient(110deg,#c52aff,#7024e8);
+  border-color: #df8aff;
+  box-shadow: 0 0 20px #b12aff66;
+}
+
+.mw-artist-tabs button.active {
+  border-color: #c56aff;
+  box-shadow:
+    inset 0 0 12px #b547ff44,
+    0 0 12px #a646ff55;
+}
+
+.mw-artist-art {
+  border-color: #a65aff88;
+  box-shadow: 0 0 12px #842dff20;
+}
+
+.mw-artist-about {
+  background:
+    linear-gradient(90deg,
+      #0b0718fa 0%,
+      #0b0718cc 45%,
+      #0b071833 100%),
+    url("/moonwave/assets/artist-premium/hero.webp")
+    right center / cover no-repeat;
+}
+
+.mw-artist-universe {
+  background:
+    linear-gradient(180deg,
+      #09051be0 0%,
+      #09051b22 65%,
+      #09051bcc 100%),
+    url("/moonwave/assets/artist-premium/hero.webp")
+    right center / cover no-repeat;
+}
+
+.mw-artist-universe-stats {
+  background: #08041455;
+}
+
+.mw-artist-philosophy > div {
+  border-color: #b64fff99;
+  background:
+    radial-gradient(ellipse at 15% 100%,
+      #9d20ff55, transparent 65%),
+    radial-gradient(ellipse at 90% 0%,
+      #6d26d744, transparent 60%),
+    #0b061d;
+  box-shadow: inset 0 0 16px #9b36ff22;
+}
+
+.mw-artist-philosophy svg {
+  color: #e08aff;
+  filter: drop-shadow(0 0 8px #c338ff99);
+}
+
+@media (min-width: 1101px) {
+  .mw-artist-release-grid .mw-artist-art {
+    aspect-ratio: 1.65;
+  }
+
+  .mw-artist-philosophy > div {
+    padding: 16px 12px;
+  }
+}
+
+/* ===== END ARTIST APPROVED REFERENCE ===== */
