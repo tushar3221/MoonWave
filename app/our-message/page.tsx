@@ -1,230 +1,225 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo } from "react";
 import {
-  Activity,
-  ArrowRight,
-  Bell,
-  Pause,
-  Play,
-  Search,
+  Activity, ArrowRight, BookOpen, Heart,
+  Users, Flower2, Infinity as InfinityIcon,
+  Play, Pause, Search, AudioLines, Crosshair
 } from "lucide-react";
 
 import { useSearchContext } from "../components/search/SearchProvider";
 import { usePlayer } from "../context/AudioProvider";
+import "./message-reference.css";
+
+const ASSETS = "/moonwave/assets/message-premium";
+
+const PHILOSOPHY = [
+  {
+    title: "Feel Deeper",
+    copy: "Music that reaches beyond the surface.",
+    icon: Heart,
+    image: "feel",
+    color: "#ffad91"
+  },
+  {
+    title: "Connect Brighter",
+    copy: "Shared experiences that bring us closer.",
+    icon: Users,
+    image: "connect",
+    color: "#a9e7ff"
+  },
+  {
+    title: "Be Kinder",
+    copy: "A reminder of empathy in a fast-moving world.",
+    icon: Flower2,
+    image: "kindness",
+    color: "#ffd48a"
+  },
+  {
+    title: "Stay Human",
+    copy: "Because being human is the greatest experience of all.",
+    icon: InfinityIcon,
+    image: "human",
+    color: "#ffdb88"
+  }
+];
 
 export default function OurMessagePage() {
   const { openSearch } = useSearchContext();
+
   const {
-    songs,
-    currentSong,
-    isPlaying,
-    togglePlay,
-    playSong,
-    selectBecalveExperience,
+    songs, currentSong, isPlaying,
+    togglePlay, playSong,
+    selectBecalveExperience, becaliveExperience
   } = usePlayer();
 
-  const becaliveSong = useMemo(() => {
-    return (
-      songs.find(
-        (s) =>
-          s.id === "becalive" ||
-          s.title?.toLowerCase().includes("becalive") ||
-          s.album?.toLowerCase().includes("becalive")
-      ) ??
-      currentSong ??
-      songs[0] ??
-      null
-    );
-  }, [songs, currentSong]);
+  const song = songs.find(s => s.id === "becalive");
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.isContentEditable)
-      ) {
-        return;
-      }
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        openSearch();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [openSearch]);
+  const playing = Boolean(
+    song &&
+    currentSong?.id === song.id &&
+    isPlaying &&
+    becaliveExperience.id === "moonwave-signature"
+  );
 
-  const handleFeelMessage = () => {
-    selectBecalveExperience("moonwave-signature");
-    if (!becaliveSong) {
+  const feelMessage = () => {
+    if (!song) return;
+
+    if (playing) {
       void togglePlay();
       return;
     }
-    if (currentSong?.id === becaliveSong.id) {
-      if (!isPlaying) {
-        void togglePlay();
-      }
-    } else {
-      void playSong(becaliveSong);
+
+    selectBecalveExperience("moonwave-signature");
+
+    if (currentSong?.id !== song.id) {
+      void playSong(song);
+    } else if (!isPlaying) {
+      void togglePlay();
     }
   };
 
-  const isMessagePlaying = Boolean(
-    isPlaying && becaliveSong && currentSong?.id === becaliveSong.id
-  );
+  const spatial = () => {
+    if (!song) return;
+
+    selectBecalveExperience("spatial-8d");
+
+    if (currentSong?.id !== song.id) {
+      void playSong(song);
+    } else if (!isPlaying) {
+      void togglePlay();
+    }
+  };
 
   return (
-    <div className="relative flex min-h-dvh w-full overflow-x-hidden bg-[#04030e] text-white">
-      {/* Open Full-Bleed Cosmic Horizon Backdrop */}
-      <div className="pointer-events-none fixed inset-0 z-0">
-        <Image
-          unoptimized
-          src="/moonwave/assets/our-message-bg.png"
-          alt="We are Human. We are Alive."
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center opacity-75"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(90deg, rgba(4,3,14,0.88) 0%, rgba(7,5,24,0.48) 50%, rgba(4,3,14,0.72) 100%)",
-          }}
-        />
-        <div
-          className="absolute inset-x-0 bottom-0 h-44"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(4,3,14,0) 0%, rgba(4,3,14,0.94) 100%)",
-          }}
-        />
-      </div>
+    <main className="mw-message-page">
 
-      {/* Full-Bleed Open Stage (Zero Left/Right Gutter Gaps, Zero Box Outlines) */}
-      <main className="relative z-10 flex min-h-dvh min-w-0 flex-1 flex-col justify-between px-0 pb-36 pt-4">
-        <div className="w-full max-w-full px-5 sm:px-8 lg:px-12">
-          {/* Top Search & Utility Bar */}
-          <header className="flex items-center justify-between gap-4">
-            <div className="hidden w-12 sm:block" />
+      <header className="mw-message-toolbar">
+        <button onClick={openSearch} className="mw-message-search">
+          <Search size={17} />
+          <span>Search songs, artists, albums, or moods...</span>
+          <kbd>⌘ K</kbd>
+        </button>
 
+        <button onClick={spatial} className="mw-message-spatial">
+          <Activity size={18} /> SPATIAL
+        </button>
+      </header>
+
+      <section className="mw-message-hero">
+
+        <div className="mw-message-earth" />
+
+        <div className="mw-message-intro">
+          <div className="mw-message-eyebrow">
+            <Heart size={23} />
+            <span>OUR <b>MESSAGE</b></span>
+          </div>
+
+          <h1>
+            We are Human.
+            <br />
+            We are <span>Alive.</span>
+          </h1>
+
+          <p>
+            In a world of machines and algorithms, BECALIVE
+            reminds us of what truly matters — our humanity,
+            our kindness, our connection.
+          </p>
+
+          <div className="mw-message-actions">
             <button
-              type="button"
-              onClick={openSearch}
-              className="flex h-10 w-full max-w-[460px] items-center justify-between rounded-full bg-[#0b0822]/75 px-4 text-left text-[12.5px] text-violet-200/75 shadow-[0_8px_28px_rgba(0,0,0,0.45)] backdrop-blur-2xl transition hover:bg-[#130e38]/90 hover:text-white"
+              className="mw-message-primary"
+              onClick={feelMessage}
+              disabled={!song}
             >
-              <span className="flex items-center gap-2.5 truncate">
-                <Search className="h-3.5 w-3.5 shrink-0 text-violet-300" />
-                <span className="truncate">Search songs, artists, albums...</span>
-              </span>
-              <kbd className="ml-2 shrink-0 rounded-full bg-white/[0.08] px-2.5 py-0.5 text-[10px] font-semibold text-violet-200/85">
-                ⌘ K
-              </kbd>
+              {playing ? <Pause size={17} /> : <Play size={17} />}
+              {playing ? "Pause the Message" : "Feel the Message"}
             </button>
 
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  selectBecalveExperience("spatial-8d");
-                  if (becaliveSong) void playSong(becaliveSong);
-                }}
-                aria-label="Spatial 8D Mode"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0d0928]/80 text-violet-200/85 shadow-[0_6px_20px_rgba(0,0,0,0.4)] backdrop-blur-xl transition hover:bg-cyan-500/25 hover:text-cyan-200"
-              >
-                <Activity className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={openSearch}
-                aria-label="Quick Search"
-                className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#0d0928]/80 text-violet-200/85 shadow-[0_6px_20px_rgba(0,0,0,0.4)] backdrop-blur-xl transition hover:bg-violet-500/25 hover:text-white"
-              >
-                <Bell className="h-4 w-4" />
-                <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-cyan-300" />
-              </button>
-              <Link
-                href="/becalive"
-                aria-label="BECALIVE Hub"
-                className="relative h-9 w-9 overflow-hidden rounded-full shadow-[0_0_20px_rgba(139,92,246,0.55)] transition hover:scale-105"
-              >
-                <Image
-                  unoptimized
-                  src="/moonwave/assets/cover.png"
-                  alt="BECALIVE"
-                  fill
-                  sizes="36px"
-                  className="object-cover"
-                />
-              </Link>
-            </div>
-          </header>
+            <button
+              onClick={() =>
+                document.getElementById("message-philosophy")
+                  ?.scrollIntoView({ behavior: "smooth" })
+              }
+            >
+              <BookOpen size={18} /> Our Philosophy
+            </button>
+          </div>
         </div>
 
-        {/* Wide-Open Editorial Manifesto */}
-        <section className="mx-auto grid w-full max-w-full items-center gap-12 px-5 py-12 sm:px-8 lg:grid-cols-12 lg:px-12 lg:py-16">
-          <div className="space-y-5 lg:col-span-7">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.3em] text-cyan-300">
-              OUR MESSAGE
-            </p>
+        <blockquote className="mw-message-quote">
+          <span>“</span>
+          <p>Let&apos;s choose kindness.</p>
+          <p>Let&apos;s choose love.</p>
+          <p>Let&apos;s choose to be human.</p>
+          <footer>— MoonWave</footer>
+        </blockquote>
 
-            <h1 className="text-4xl font-black leading-[1.06] tracking-tight text-white drop-shadow-[0_8px_36px_rgba(0,0,0,0.85)] sm:text-5xl lg:text-[62px]">
-              We are Human.
-              <br />
-              We are{" "}
-              <span className="bg-gradient-to-r from-[#a78bfa] via-[#8b5cf6] to-[#38bdf8] bg-clip-text text-transparent">
-                Alive.
-              </span>
-            </h1>
+      </section>
 
-            <p className="max-w-lg text-sm leading-relaxed text-violet-100/88 drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] sm:text-base">
-              In a world of machines and algorithms, BECALIVE reminds us of what
-              truly matters — our humanity, our kindness, our connection.
-            </p>
+      <div className="mw-message-content">
 
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={handleFeelMessage}
-                className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#22d3ee] via-[#38bdf8] to-[#818cf8] px-7 py-3.5 text-xs font-extrabold text-slate-950 shadow-[0_12px_36px_rgba(34,211,238,0.45)] transition hover:scale-[1.02] hover:brightness-110 sm:text-sm"
-              >
-                {isMessagePlaying ? (
-                  <>
-                    <Pause className="h-4 w-4 fill-current" />
-                    <span>Playing the Message</span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="h-4 w-4 fill-current" />
-                    <span>Feel the Message</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </>
-                )}
-              </button>
+        <section
+          className="mw-message-philosophy"
+          id="message-philosophy"
+        >
+          <div className="mw-message-heading">
+            <AudioLines size={27} />
+            <div>
+              <h2>The BECALIVE Philosophy</h2>
+              <p>Eight sonic dimensions. One human experience.</p>
             </div>
           </div>
 
-          <div className="flex flex-col justify-center lg:col-span-5 lg:items-end lg:text-right">
-            <blockquote className="space-y-2 text-base font-medium leading-relaxed text-white/95 drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)] sm:text-lg">
-              <p>Let&apos;s choose kindness.</p>
-              <p>Let&apos;s choose love.</p>
-              <p>Let&apos;s choose to be human.</p>
-              <footer className="pt-2 text-xs italic text-violet-200/85 sm:text-sm">
-                — MoonWave
-              </footer>
-            </blockquote>
+          <div className="mw-message-grid">
+            {PHILOSOPHY.map(item => (
+              <article
+                key={item.title}
+                className="mw-message-card"
+                style={{
+                  backgroundImage:
+                    `url("${ASSETS}/${item.image}.webp")`
+                }}
+              >
+                <item.icon
+                  size={28}
+                  style={{ color: item.color }}
+                />
+                <h3>{item.title}</h3>
+                <p>{item.copy}</p>
+              </article>
+            ))}
           </div>
         </section>
 
-        <div className="h-2" />
-      </main>
-    </div>
+        <Link href="/becalive" className="mw-message-universe">
+          <div>
+            <h2>BECALIVE</h2>
+            <p>EIGHT EXPERIENCES</p>
+          </div>
+          <span><Play size={19} /></span>
+        </Link>
+
+        <section className="mw-message-vision">
+          <div className="mw-message-heading">
+            <Crosshair size={27} />
+            <div>
+              <h2>Our Vision</h2>
+              <p>
+                A universe where music, emotion, and humanity
+                exist in perfect harmony.
+              </p>
+            </div>
+          </div>
+
+          <Link href="/becalive">
+            Explore BECALIVE <ArrowRight size={16} />
+          </Link>
+        </section>
+
+      </div>
+    </main>
   );
 }

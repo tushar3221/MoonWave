@@ -1,0 +1,672 @@
+.mw-message-page {
+  --message-gold: #ffcb76;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  color: #f8f7f5;
+  background: #080b0f;
+  padding-bottom: 24px;
+  overflow: hidden;
+}
+
+.mw-message-toolbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 26px;
+}
+
+.mw-message-page button,
+.mw-message-page a {
+  cursor: pointer;
+  transition: box-shadow .2s, border-color .2s, filter .2s;
+}
+
+.mw-message-search,
+.mw-message-spatial,
+.mw-message-actions button,
+.mw-message-vision > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid #e6c38b55;
+  border-radius: 999px;
+  background: #101318bb;
+  padding: 10px 18px;
+  font-size: 12px;
+}
+
+.mw-message-search {
+  width: min(620px, 75%);
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+.mw-message-search span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mw-message-search kbd {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 10px;
+  color: #ddd5c6;
+}
+
+.mw-message-spatial {
+  color: #ffe5b5;
+  border-color: #e9a94e;
+  box-shadow: inset 0 0 16px #d68b3433,
+              0 0 14px #e5a23b33;
+  letter-spacing: .08em;
+  font-weight: 650;
+}
+
+.mw-message-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 315px;
+  padding: 22px 38px 32px;
+  gap: 20px;
+}
+
+.mw-message-earth {
+  position: absolute;
+  inset: -45px 0 -20px 30%;
+  z-index: -2;
+  background:
+    linear-gradient(90deg,
+      #080b0f 0%,
+      transparent 30%,
+      transparent 76%,
+      #080b0f99 100%),
+    linear-gradient(0deg,
+      #080b0f 0%,
+      transparent 22%),
+    url("/moonwave/assets/message-premium/hero.webp")
+    center / cover no-repeat;
+}
+
+.mw-message-intro {
+  max-width: 510px;
+  position: relative;
+}
+
+.mw-message-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  letter-spacing: .12em;
+  font-weight: 650;
+}
+
+.mw-message-eyebrow svg,
+.mw-message-eyebrow b,
+.mw-message-heading > svg {
+  color: var(--message-gold);
+}
+
+.mw-message-intro h1 {
+  font-size: clamp(36px, 4vw, 60px);
+  line-height: 1.08;
+  font-weight: 750;
+  letter-spacing: -.025em;
+  margin: 16px 0 20px;
+}
+
+.mw-message-intro h1 span {
+  background: linear-gradient(110deg,#ffe1a1,#ed9638);
+  background-clip: text;
+  color: transparent;
+}
+
+.mw-message-intro > p {
+  max-width: 460px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #e4e0db;
+  text-shadow: 0 2px 10px #000;
+}
+
+.mw-message-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.mw-message-actions button {
+  padding: 12px 22px;
+}
+
+.mw-message-actions .mw-message-primary {
+  color: #fff;
+  font-weight: 650;
+  border-color: #ffd68c;
+  background: linear-gradient(180deg,#c48b40,#69421c);
+  box-shadow: inset 0 0 14px #ffd58b88,
+              0 0 20px #f4a53e55;
+}
+
+.mw-message-quote {
+  flex-shrink: 0;
+  align-self: center;
+  text-align: right;
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.9;
+  text-shadow: 0 2px 12px #000;
+}
+
+.mw-message-quote > span {
+  color: #ffcf82;
+  font-family: Georgia, serif;
+  font-size: 44px;
+  line-height: .7;
+}
+
+.mw-message-quote footer {
+  color: var(--message-gold);
+  margin-top: 8px;
+  font-weight: 650;
+}
+
+.mw-message-content {
+  display: grid;
+  grid-template-columns: minmax(0,3fr) minmax(200px,1fr);
+  align-items: end;
+  gap: 24px 18px;
+  padding: 0 28px 12px;
+}
+
+.mw-message-philosophy {
+  min-width: 0;
+  scroll-margin-top: 20px;
+}
+
+.mw-message-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 14px;
+}
+
+.mw-message-heading > svg {
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 7px #d88a44);
+}
+
+.mw-message-heading h2 {
+  font-size: 19px;
+  font-weight: 650;
+}
+
+.mw-message-heading p {
+  color: #c9c5c0;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.mw-message-grid {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 14px;
+}
+
+.mw-message-card {
+  min-height: 160px;
+  padding: 17px 18px 45px;
+  border: 1px solid #c6a36b55;
+  border-radius: 17px;
+  background-color: #11151b;
+  background-position: center bottom;
+  background-size: 100% 45px;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 22px #dba14b0c;
+}
+
+.mw-message-card:nth-child(2) {
+  border-color: #a4d9ee66;
+  background-color: #101d27;
+}
+
+.mw-message-card svg {
+  filter: drop-shadow(0 0 8px currentColor);
+}
+
+.mw-message-card h3 {
+  font-size: 14px;
+  font-weight: 650;
+  margin-top: 9px;
+}
+
+.mw-message-card p {
+  font-size: 11px;
+  color: #d6d3ce;
+  line-height: 1.55;
+  margin-top: 5px;
+}
+
+.mw-message-universe {
+  min-height: 195px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #d5aa6666;
+  border-radius: 19px;
+  padding: 20px;
+  background:
+    linear-gradient(0deg,#080b0f 0%,transparent 70%),
+    url("/moonwave/assets/message-premium/universe.webp")
+    center / cover no-repeat;
+}
+
+.mw-message-universe h2 {
+  font-size: 19px;
+  letter-spacing: .22em;
+  font-weight: 650;
+}
+
+.mw-message-universe p {
+  font-size: 9px;
+  letter-spacing: .25em;
+  margin-top: 5px;
+}
+
+.mw-message-universe > span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #ffce80;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #080b0f99;
+}
+
+.mw-message-vision {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  min-height: 90px;
+  padding: 10px 4px 30px;
+  background:
+    url("/moonwave/assets/message-premium/vision.webp")
+    center bottom / 100% 40px no-repeat;
+}
+
+.mw-message-vision > a {
+  flex-shrink: 0;
+  color: #ffe1ad;
+}
+
+.mw-message-page button:hover,
+.mw-message-page a:hover {
+  border-color: #ffd38a;
+  filter: brightness(1.12);
+}
+
+.mw-message-page button:focus-visible,
+.mw-message-page a:focus-visible {
+  outline: 2px solid #ffce80;
+  outline-offset: 3px;
+}
+
+@media (max-width: 1100px) {
+  .mw-message-content {
+    grid-template-columns: 1fr;
+  }
+
+  .mw-message-universe {
+    min-height: 220px;
+  }
+
+  .mw-message-hero {
+    padding-inline: 24px;
+  }
+
+  .mw-message-quote {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 760px) {
+  .mw-message-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 28px 18px;
+  }
+
+  .mw-message-earth {
+    inset: 0;
+    opacity: .55;
+  }
+
+  .mw-message-quote {
+    align-self: flex-end;
+  }
+
+  .mw-message-content {
+    padding-inline: 16px;
+  }
+
+  .mw-message-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .mw-message-vision {
+    flex-direction: column;
+  }
+
+  .mw-message-toolbar {
+    padding-inline: 16px;
+  }
+}
+
+
+/* ===== MESSAGE FINAL FINISH ===== */
+
+.mw-message-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-size: 100% 55px;
+}
+
+.mw-message-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    transparent 60%,
+    #11151b55 72%,
+    transparent 94%
+  );
+}
+
+.mw-message-vision {
+  position: relative;
+  isolation: isolate;
+  background: none;
+}
+
+.mw-message-vision::before {
+  content: "";
+  position: absolute;
+  inset: 25px 0 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg,#080b0f,transparent 85%),
+    url("/moonwave/assets/message-premium/vision.webp")
+    center bottom / 100% 100% no-repeat;
+  mask-image: linear-gradient(
+    90deg,transparent,#000 12%,#000 88%,transparent
+  );
+}
+
+.mw-message-primary {
+  box-shadow:
+    inset 0 0 16px #ffd58baa,
+    0 0 18px #f4a53e66 !important;
+}
+
+@media (min-width: 1101px) {
+
+  .mw-message-page {
+    padding-bottom: 12px;
+  }
+
+  .mw-message-toolbar {
+    padding-block: 8px;
+  }
+
+  .mw-message-hero {
+    min-height: 265px;
+    padding: 12px 30px 20px;
+  }
+
+  .mw-message-earth {
+    inset: -40px 0 -15px 30%;
+    background-position: center 60%;
+  }
+
+  .mw-message-intro h1 {
+    font-size: clamp(36px,3.7vw,54px);
+    margin: 10px 0 12px;
+  }
+
+  .mw-message-intro > p {
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .mw-message-actions {
+    margin-top: 16px;
+  }
+
+  .mw-message-actions button {
+    padding: 10px 19px;
+  }
+
+  .mw-message-content {
+    gap: 14px 16px;
+    padding: 0 28px 0;
+  }
+
+  .mw-message-heading {
+    margin-bottom: 10px;
+  }
+
+  .mw-message-card {
+    min-height: 140px;
+    padding: 13px 15px 38px;
+  }
+
+  .mw-message-card h3 {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+
+  .mw-message-card p {
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .mw-message-universe {
+    min-height: 175px;
+    padding: 16px;
+  }
+
+  .mw-message-vision {
+    min-height: 75px;
+    padding: 8px 4px 20px;
+  }
+}
+
+/* ===== END MESSAGE FINAL FINISH ===== */
+
+
+/* ===== MESSAGE PRECISION FINISH ===== */
+
+.mw-message-card {
+  background-size: 100% 38px;
+}
+
+.mw-message-card::before {
+  background: linear-gradient(
+    180deg,
+    transparent 65%,
+    #11151b88 76%,
+    transparent 94%
+  );
+}
+
+.mw-message-vision::before {
+  inset: 18px 0 0;
+  mask-image: linear-gradient(
+    90deg, transparent, #000 15%,
+    #000 85%, transparent
+  );
+}
+
+@media (min-width: 1101px) {
+
+  .mw-message-toolbar {
+    padding-block: 6px;
+  }
+
+  .mw-message-hero {
+    min-height: 235px;
+    padding: 8px 30px 14px;
+  }
+
+  .mw-message-earth {
+    inset: -35px 0 0 32%;
+    background-size: auto, auto, 100% auto;
+    background-position: center, center, center center;
+  }
+
+  .mw-message-intro h1 {
+    font-size: clamp(36px,3.4vw,49px);
+    margin: 8px 0 10px;
+  }
+
+  .mw-message-actions {
+    margin-top: 12px;
+  }
+
+  .mw-message-actions button {
+    padding: 9px 18px;
+  }
+
+  .mw-message-content {
+    gap: 10px 16px;
+  }
+
+  .mw-message-heading {
+    margin-bottom: 8px;
+  }
+
+  .mw-message-card {
+    min-height: 128px;
+    padding: 12px 15px 36px;
+  }
+
+  .mw-message-card svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .mw-message-universe {
+    min-height: 155px;
+  }
+
+  .mw-message-vision {
+    min-height: 65px;
+    padding: 6px 4px 16px;
+  }
+
+  .mw-message-page {
+    padding-bottom: 8px;
+  }
+}
+
+/* ===== END MESSAGE PRECISION FINISH ===== */
+
+/* ===== MESSAGE HERO FINAL ALIGNMENT ===== */
+
+@media (min-width: 1101px) {
+
+  .mw-message-earth {
+    inset: -55px 0 -24px 27%;
+    background: none;
+    overflow: visible;
+  }
+
+  .mw-message-earth::before {
+    content: "";
+    position: absolute;
+    inset: auto;
+    bottom: 0;
+    left: 53%;
+    height: 110%;
+    width: auto;
+    aspect-ratio: 585 / 410;
+    transform: translateX(-50%);
+
+    background:
+      url("/moonwave/assets/message-premium/hero.webp")
+      center / contain no-repeat;
+
+    mask-image:
+      linear-gradient(
+        90deg,
+        transparent,
+        #000 12%,
+        #000 88%,
+        transparent
+      ),
+      linear-gradient(
+        0deg,
+        transparent,
+        #000 7%,
+        #000 100%
+      );
+
+    mask-composite: intersect;
+  }
+
+  .mw-message-earth::after {
+    content: none;
+  }
+
+  .mw-message-intro,
+  .mw-message-quote {
+    position: relative;
+    z-index: 1;
+  }
+
+  .mw-message-quote {
+    text-shadow: 0 2px 8px #000;
+  }
+}
+
+/* ===== END MESSAGE HERO FINAL ALIGNMENT ===== */
+
+/* ===== MESSAGE HUMANITY HERO ===== */
+
+@media (min-width: 1101px) {
+  .mw-message-earth {
+    inset: -40px 0 -12px 32%;
+    background:
+      linear-gradient(90deg,
+        #080b0f 0%,
+        rgba(8,11,15,.65) 12%,
+        transparent 32%,
+        transparent 76%,
+        rgba(8,11,15,.65) 100%),
+      linear-gradient(0deg,
+        #080b0f 0%,
+        transparent 20%),
+      url("/moonwave/assets/message-premium/hero-humanity.webp")
+      center 72% / cover no-repeat;
+    background-repeat: no-repeat;
+  }
+}
+
+/* ===== END MESSAGE HUMANITY HERO ===== */
