@@ -14,7 +14,7 @@ export interface BecaliveAudioExperience {
   status: AudioAssetStatus;
 }
 
-const BECALIVE_REFERENCE = "/songs/becalive.mp3";
+const BECALIVE_REFERENCE = "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive.mp3";
 
 export const BECALIVE_AUDIO_EXPERIENCES: BecaliveAudioExperience[] = [
   {

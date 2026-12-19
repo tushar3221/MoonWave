@@ -213,6 +213,7 @@ export function useAudioPlayer() {
     const audio =
       new Audio();
 
+    audio.crossOrigin = "anonymous";
     audio.preload = "auto";
     audio.volume = volume;
 
