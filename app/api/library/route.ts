@@ -17,13 +17,17 @@ type LibraryAction =
   | "addFavorite"
   | "removeFavorite"
   | "addDownload"
-  | "removeDownload";
+  | "removeDownload"
+  | "addExperience"
+  | "removeExperience";
 
 const VALID_ACTIONS = new Set<LibraryAction>([
   "addFavorite",
   "removeFavorite",
   "addDownload",
   "removeDownload",
+  "addExperience",
+  "removeExperience",
 ]);
 
 export async function GET(request: NextRequest) {
@@ -43,6 +47,7 @@ export async function GET(request: NextRequest) {
     return noStoreJson({
       success: true,
       favoriteSongIds: doc?.favoriteSongIds ?? [],
+      favoriteExperienceIds: doc?.favoriteExperienceIds ?? [],
       downloadedSongIds: doc?.downloadedSongIds ?? [],
     });
   } catch (error) {
@@ -110,27 +115,58 @@ export async function POST(request: NextRequest) {
     const { userLibraries } = await getCollections();
     const now = new Date();
 
+    const experienceIds = new Set([
+      "original",
+      "spatial-8d",
+      "instrumental",
+      "live",
+      "remix",
+      "vocal",
+      "atmospheric",
+      "moonwave-signature",
+    ]);
+
+    const experienceAction =
+      action === "addExperience" ||
+      action === "removeExperience";
+
+    if (experienceAction && !experienceIds.has(songId)) {
+      return noStoreJson(
+        { success: false, message: "Invalid experience ID." },
+        { status: 400 }
+      );
+    }
+
+    const field = experienceAction
+      ? "favoriteExperienceIds"
+      : action === "addFavorite" || action === "removeFavorite"
+        ? "favoriteSongIds"
+        : "downloadedSongIds";
+
+    const adding =
+      action === "addFavorite" ||
+      action === "addDownload" ||
+      action === "addExperience";
+
     const updateFilter: UpdateFilter<UserLibraryDocument> = {
       $set: { updatedAt: now },
       $setOnInsert: {
         userId,
-        favoriteSongIds: action === "addFavorite" ? [songId] : [],
-        downloadedSongIds: action === "addDownload" ? [songId] : [],
         createdAt: now,
+        ...(field !== "favoriteSongIds"
+          ? { favoriteSongIds: [] } : {}),
+        ...(field !== "downloadedSongIds"
+          ? { downloadedSongIds: [] } : {}),
+        ...(field !== "favoriteExperienceIds"
+          ? { favoriteExperienceIds: [] } : {}),
       },
     };
 
-    if (action === "addFavorite") {
-      updateFilter.$addToSet = { favoriteSongIds: songId };
-    } else if (action === "removeFavorite") {
-      updateFilter.$pull = {
-        favoriteSongIds: songId,
-      } as unknown as UpdateFilter<UserLibraryDocument>["$pull"];
-    } else if (action === "addDownload") {
-      updateFilter.$addToSet = { downloadedSongIds: songId };
+    if (adding) {
+      updateFilter.$addToSet = { [field]: songId };
     } else {
       updateFilter.$pull = {
-        downloadedSongIds: songId,
+        [field]: songId,
       } as unknown as UpdateFilter<UserLibraryDocument>["$pull"];
     }
 
@@ -143,6 +179,7 @@ export async function POST(request: NextRequest) {
     return noStoreJson({
       success: true,
       favoriteSongIds: result?.favoriteSongIds ?? [],
+      favoriteExperienceIds: result?.favoriteExperienceIds ?? [],
       downloadedSongIds: result?.downloadedSongIds ?? [],
     });
   } catch (error) {

@@ -33,7 +33,7 @@ import {
 
 import { useSearchContext } from "../components/search/SearchProvider";
 import { usePlayer } from "../context/AudioProvider";
-import { usePlaylists } from "../context/PlaylistProvider";
+import { usePlaylists, isOfficialPlaylist } from "../context/PlaylistProvider";
 import type { BecalveExperienceId } from "../player/sonicEngine";
 
 type FilterCategory = "All" | "Mood" | "Activity" | "Genre" | "Theme";
@@ -123,7 +123,14 @@ export default function PlaylistsPage() {
     togglePlay,
     becaliveExperience,
   } = usePlayer();
-  const { playlists: userPlaylists } = usePlaylists();
+  const {
+    playlists, hydrated, pending, error, refreshPlaylists, createPlaylist,
+  } = usePlaylists();
+  const userPlaylists = playlists.filter((pl) => !isOfficialPlaylist(pl.id));
+  const officialPlaylists = playlists.filter((pl) => isOfficialPlaylist(pl.id));
+  const [newName, setNewName] = useState("");
+  const [createAt, setCreateAt] = useState<"header" | "personal" | null>(null);
+  const [createMessage, setCreateMessage] = useState("");
 
   const [selectedFilter, setSelectedFilter] = useState<FilterCategory>("All");
   
@@ -179,6 +186,54 @@ export default function PlaylistsPage() {
     }
   };
 
+  const createForm = (
+      <form
+        id="mw-create-playlist"
+        onSubmit={async (event) => {
+          event.preventDefault();
+          setCreateMessage("");
+          if (await createPlaylist(newName)) {
+            setNewName("");
+            setCreateAt(null);
+            setCreateMessage("Playlist created.");
+            requestAnimationFrame(() => document.getElementById("moonwave-personal-playlists")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+          }
+        }}
+        className="relative z-10 flex flex-wrap items-center gap-2 rounded-2xl border border-[#d5b57a]/25 bg-[#100b20]/90 px-3 py-2.5"
+      >
+        <label htmlFor="moonwave-new-playlist" className="text-xs font-semibold text-white/90">Playlist name</label>
+        <input
+          id="moonwave-new-playlist"
+          value={newName}
+          onChange={(event) => setNewName(event.target.value)}
+          placeholder="Give your playlist a name"
+          required
+          maxLength={80}
+          className="w-full min-w-0 basis-full rounded-xl border border-white/15 bg-[#090619] px-3 py-2 text-sm text-white sm:w-auto sm:flex-1 sm:basis-0"
+        />
+        <button
+          type="submit"
+          disabled={!hydrated || pending || !newName.trim()}
+          className="rounded-full border border-[#d5b57a]/40 bg-[#d5b57a]/15 px-4 py-2 text-xs font-bold text-[#f2d29a] disabled:opacity-40"
+        >
+          {pending ? "Creating..." : "Create"}
+        </button>
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => setCreateAt(null)}
+          className="rounded-full border border-white/15 px-3 py-2 text-xs font-semibold text-white/75 disabled:opacity-40"
+        >
+          Cancel
+        </button>
+        {!hydrated && !error && <p role="status" className="w-full text-xs text-violet-200/75">Loading playlists...</p>}
+        {error && <div role="alert" className="flex w-full flex-wrap items-center gap-2 text-xs text-rose-300">
+          {error}
+          {!hydrated && <button type="button" onClick={() => void refreshPlaylists()} className="underline">Retry</button>}
+        </div>}
+      </form>
+  );
+
   return (
     <div className="mw-playlists-premium relative flex min-h-dvh w-full overflow-x-hidden bg-[#04030f] text-white">
       {/* Unified Cosmic Backdrop */}
@@ -220,7 +275,28 @@ export default function PlaylistsPage() {
                   every journey, and every moment.
                 </p>
               </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  aria-expanded={createAt === "header"}
+                  aria-controls={createAt === "header" ? "mw-create-playlist" : undefined}
+                  disabled={pending}
+                  onClick={() => { setCreateAt((open) => open === "header" ? null : "header"); setCreateMessage(""); }}
+                  className="inline-flex items-center justify-center rounded-full border border-[#d5b57a]/40 bg-[#d5b57a]/10 px-4 py-2.5 text-xs font-semibold text-[#f2d29a] transition hover:bg-[#d5b57a]/20 disabled:opacity-40"
+                >
+                  + Create Playlist
+                </button>
+                <button
+                  type="button"
+                  onClick={() => document.getElementById("moonwave-personal-playlists")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-white/90 hover:border-[#d5b57a]/40"
+                >
+                  <ListMusic size={15} /> Your Playlists
+                </button>
+              </div>
             </div>
+
+            {createAt === "header" && createForm}
 
             <div className="mw-playlists-filters flex flex-wrap items-center gap-2.5 pt-1">
               {FILTER_TABS.map((tab) => {
@@ -299,10 +375,10 @@ export default function PlaylistsPage() {
                       href={card.href}
                       prefetch
                       aria-label={`Open ${card.title}`}
-                      className="absolute inset-0 z-10"
+                      className="absolute inset-0 z-10 rounded-[22px] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#f2d29a]"
                     />
 
-                    <div className="relative z-20 flex items-center justify-between">
+                    <div className="pointer-events-none relative z-20 flex items-center justify-between">
                       <span className="rounded-full bg-black/50 px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-200 backdrop-blur-md">
                         {card.category}
                       </span>
@@ -312,7 +388,7 @@ export default function PlaylistsPage() {
                       </span>
                     </div>
 
-                    <div className="relative z-20 flex items-end justify-between gap-3">
+                    <div className="pointer-events-none relative z-20 flex items-end justify-between gap-3">
                       <div className="min-w-0">
                         <h3 className="truncate text-lg font-black tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] sm:text-xl">
                           {card.title}
@@ -332,7 +408,7 @@ export default function PlaylistsPage() {
                         aria-label={
                           isCardActive ? `Pause ${card.title}` : `Play ${card.title}`
                         }
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#8b5cf6] to-[#22d3ee] text-white shadow-[0_10px_26px_rgba(124,58,237,0.5)] transition hover:scale-105"
+                        className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#8b5cf6] to-[#22d3ee] text-white shadow-[0_10px_26px_rgba(124,58,237,0.5)] transition hover:scale-105"
                       >
                         {isCardActive ? (
                           <Pause className="h-4 w-4 fill-current" />
@@ -377,32 +453,60 @@ export default function PlaylistsPage() {
             </p>
           )}
 
-          {/* Active & Custom Collections Strip (Borderless Cosmic Glass) */}
-          {userPlaylists.length === 0 && (
-            <section className="mw-playlists-personal">
-              <ListMusic size={24} />
-              <div>
-                <h2>Your Playlists</h2>
-                <p>No personal playlists to display yet.</p>
-              </div>
-            </section>
-          )}
-          {userPlaylists.length > 0 && (
-            <section className="space-y-3 pt-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <ListMusic className="h-4 w-4 text-cyan-300" />
-                  <h2 className="text-base font-extrabold tracking-tight text-white sm:text-lg">
-                    Your Playlists
-                  </h2>
-                </div>
-                <span className="rounded-full bg-white/[0.06] px-3 py-1 text-[11px] font-semibold text-violet-200/80">
-                  {userPlaylists.length} {userPlaylists.length === 1 ? "Playlist" : "Playlists"}
-                </span>
-              </div>
+          {/* Personal playlists and official collections are separate. */}
+          {([
+            { key: "personal", title: "Your Playlists", items: userPlaylists, official: false },
+            { key: "official", title: "Official Collections", items: officialPlaylists, official: true },
+          ] as const).map((group) => {
+            if (group.official && group.items.length === 0) return null;
 
+            return (
+              <section
+                key={group.key}
+                id={group.official ? undefined : "moonwave-personal-playlists"}
+                className="space-y-3 pt-2 scroll-mt-28"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    {group.official ? <Sparkles className="h-4 w-4 text-[#f2d29a]" /> : <ListMusic className="h-4 w-4 text-cyan-300" />}
+                    <h2 className="text-base font-extrabold tracking-tight text-white sm:text-lg">{group.title}</h2>
+                    <span className="rounded-full bg-white/[0.06] px-3 py-1 text-[11px] font-semibold text-violet-200/80">
+                      {group.items.length}
+                    </span>
+                  </div>
+                  {!group.official && (
+                    <button
+                      type="button"
+                      aria-expanded={createAt === "personal"}
+                      aria-controls={createAt === "personal" ? "mw-create-playlist" : undefined}
+                      disabled={pending}
+                      onClick={() => { setCreateAt((open) => open === "personal" ? null : "personal"); setCreateMessage(""); }}
+                      className="inline-flex items-center justify-center rounded-full border border-[#d5b57a]/40 bg-[#d5b57a]/10 px-4 py-2.5 text-xs font-semibold text-[#f2d29a] transition hover:bg-[#d5b57a]/20 disabled:opacity-40"
+                    >
+                      + Create Playlist
+                    </button>
+                  )}
+                </div>
+
+                {!group.official && createAt === "personal" && createForm}
+                {!group.official && createMessage && <p role="status" className="text-xs text-emerald-200">{createMessage}</p>}
+                {!group.official && !createAt && error && (
+                  <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-rose-300">
+                    {error}
+                    {!hydrated && <button type="button" onClick={() => void refreshPlaylists()} className="underline">Retry</button>}
+                  </div>
+                )}
+                {!group.official && !hydrated && !error && <p role="status" className="text-xs text-violet-200/75">Loading your playlists...</p>}
+                {!group.official && hydrated && group.items.length === 0 && createAt !== "personal" && (
+                  <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.035] px-4 py-3">
+                    <ListMusic size={20} className="shrink-0 text-violet-300" />
+                    <p className="text-xs text-violet-200/75 sm:text-sm">No personal playlists yet. Create one to start your collection.</p>
+                  </div>
+                )}
+
+                {group.items.length > 0 && (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {userPlaylists.map((pl, idx) => {
+                {group.items.map((pl, idx) => {
                   const tracks = pl.songs.flatMap(id => {
                     const track = songs.find(song => song.id === id);
                     return track ? [track] : [];
@@ -420,14 +524,14 @@ export default function PlaylistsPage() {
                   <Link
                     href={`/playlists/${encodeURIComponent(pl.id)}`}
                     prefetch
-                    className="group relative flex h-[132px] flex-col justify-between overflow-hidden rounded-2xl bg-[#09061d] p-4 shadow-[0_14px_36px_rgba(0,0,0,0.5)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_46px_rgba(124,58,237,0.34)]"
+                    className="group relative flex min-h-[142px] flex-col justify-between gap-2 overflow-hidden rounded-2xl bg-[#09061d] p-4 shadow-[0_14px_36px_rgba(0,0,0,0.5)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_46px_rgba(124,58,237,0.34)]"
                   >
                     <Image
                       unoptimized
                       src={`/moonwave/assets/modes/mode-${String((idx % 8) + 1).padStart(2, "0")}.png`}
                       alt={pl.title}
                       fill
-                      sizes="25vw"
+                      sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 25vw"
                       className="pointer-events-none object-cover opacity-70 transition duration-500 group-hover:scale-105 group-hover:opacity-90"
                     />
                     <div
@@ -443,13 +547,14 @@ export default function PlaylistsPage() {
                       </span>
                       <ArrowRight className="h-3.5 w-3.5 text-white/75 transition group-hover:translate-x-0.5 group-hover:text-cyan-200" />
                     </div>
-                    <div className="relative z-10">
-                      <p className="truncate text-sm font-extrabold text-white">
+                    <div className="relative z-10 pr-12">
+                      <p title={pl.title} className="line-clamp-2 break-words text-sm font-extrabold leading-tight text-white">
                         {pl.title}
                       </p>
                       <p className="truncate text-[11px] text-violet-200/70">
                         {pl.creator || "MoonWave"}
                       </p>
+                      <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#f2d29a]">{isOfficialPlaylist(pl.id) ? "Official collection" : "Manage playlist"} <ArrowRight size={12} /></span>
                     </div>
                   </Link>
 
@@ -473,8 +578,10 @@ export default function PlaylistsPage() {
                   );
                 })}
               </div>
-            </section>
-          )}
+                )}
+              </section>
+            );
+          })}
         </div>
       </main>
     </div>

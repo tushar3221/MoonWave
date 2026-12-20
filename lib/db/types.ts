@@ -57,6 +57,7 @@ export type PlaylistDocument = Document &
 export type UserLibraryDocument = Document & {
   userId: ObjectId;
   favoriteSongIds: string[];
+  favoriteExperienceIds?: string[];
   downloadedSongIds: string[];
   createdAt: Date;
   updatedAt: Date;

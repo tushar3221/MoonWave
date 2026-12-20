@@ -37,3 +37,14 @@ export function loadDownloads(): string[] {
 export function saveDownloads(ids: string[]) {
   writeStringList(DOWNLOADS_KEY, ids);
 }
+
+
+const EXPERIENCES_KEY = "moonwave-favorite-experiences";
+
+export function loadFavoriteExperiences(): string[] {
+  return readStringList(EXPERIENCES_KEY);
+}
+
+export function saveFavoriteExperiences(ids: string[]) {
+  writeStringList(EXPERIENCES_KEY, ids);
+}

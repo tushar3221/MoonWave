@@ -1,387 +1,234 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { Song } from "../types/song";
 import type { Playlist } from "../types/playlist";
-
 import { playlists as defaultPlaylists } from "../data/playlists";
+import { useAuth } from "./AuthContext";
 
-import {
-  loadPlaylists,
-  savePlaylists,
-} from "../utils/playlistStorage";
+type PlaylistUpdates = Partial<Pick<Playlist, "title" | "description" | "songs" | "public">>;
 
 interface PlaylistContextType {
   playlists: Playlist[];
   hydrated: boolean;
   authenticated: boolean;
+  pending: boolean;
+  error: string;
   refreshPlaylists: () => Promise<void>;
-  createPlaylist: (name: string) => void;
-  addSongToPlaylist: (playlistId: string, song: Song) => void;
-  removeSongFromPlaylist: (playlistId: string, songId: string) => void;
-  updatePlaylist: (
-    playlistId: string,
-    updates: Partial<Pick<Playlist, "title" | "description" | "songs" | "public">>
-  ) => void;
-  deletePlaylist: (playlistId: string) => void;
+  createPlaylist: (name: string) => Promise<boolean>;
+  addSongToPlaylist: (playlistId: string, song: Song) => Promise<boolean>;
+  removeSongFromPlaylist: (playlistId: string, songId: string) => Promise<boolean>;
+  updatePlaylist: (playlistId: string, updates: PlaylistUpdates) => Promise<boolean>;
+  deletePlaylist: (playlistId: string) => Promise<boolean>;
 }
 
 const PlaylistContext = createContext<PlaylistContextType | null>(null);
+const GUEST_KEY = "moonwave-playlists-guest-v2";
 
-function mergeStoredWithDefaults(storedPlaylists: Playlist[]): Playlist[] {
-  const defaultIds = new Set(defaultPlaylists.map((playlist) => playlist.id));
+export function isOfficialPlaylist(id: string) {
+  return defaultPlaylists.some((playlist) => playlist.id === id);
+}
 
-  const refreshedDefaults = defaultPlaylists.map((defaultPlaylist) => {
-    const savedPlaylist = storedPlaylists.find(
-      (playlist) => playlist.id === defaultPlaylist.id
-    );
+function personalOnly(items: Playlist[]) {
+  return items.filter((item) => !isOfficialPlaylist(item.id));
+}
 
-    if (!savedPlaylist) return defaultPlaylist;
+function readGuestPlaylists(): Playlist[] {
+  const raw = localStorage.getItem(GUEST_KEY);
+  if (!raw) return [];
+  const parsed: unknown = JSON.parse(raw);
+  if (!Array.isArray(parsed)) throw new Error("Unable to read your local playlists.");
+  return personalOnly(parsed as Playlist[]);
+}
 
-    return {
-      ...savedPlaylist,
-      ...defaultPlaylist,
-      songs: Array.from(
-        new Set([
-          ...defaultPlaylist.songs,
-          ...savedPlaylist.songs.filter(
-            (songId): songId is string => typeof songId === "string"
-          ),
-        ])
-      ),
-    };
+async function request(path: string, init?: RequestInit) {
+  const response = await fetch(path, {
+    cache: "no-store",
+    credentials: "same-origin",
+    ...init,
   });
-
-  const customPlaylists = storedPlaylists.filter(
-    (playlist) => !defaultIds.has(playlist.id)
-  );
-
-  return [...refreshedDefaults, ...customPlaylists];
-}
-
-async function hydrateInitialPlaylists(): Promise<{
-  playlists: Playlist[];
-  authenticated: boolean;
-}> {
-  const localMerged = mergeStoredWithDefaults(loadPlaylists());
-
-  try {
-    const response = await fetch("/api/playlists/user", {
-      cache: "no-store",
-      credentials: "include",
-    });
-    if (response.ok) {
-      const payload = await response.json();
-      if (payload.success && Array.isArray(payload.data)) {
-        const userPlaylists = payload.data as Playlist[];
-        const defaultIds = new Set(defaultPlaylists.map((p) => p.id));
-        const defaultsOnly = localMerged.filter((p) => defaultIds.has(p.id));
-        return {
-          playlists: [...defaultsOnly, ...userPlaylists],
-          authenticated: true,
-        };
-      }
-    }
-  } catch {
-    // Fall back to local storage playlists when offline or unauthenticated
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || payload?.success === false) {
+    throw new Error(payload?.message || "Playlist request failed. Please try again.");
   }
-
-  return {
-    playlists: localMerged,
-    authenticated: false,
-  };
+  return payload;
 }
 
-export function PlaylistProvider({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const [playlists, setPlaylists] = useState<Playlist[]>(defaultPlaylists);
-  const [hydrated, setHydrated] = useState(false);
-  const [authenticated, setAuthenticated] = useState(false);
+type Snapshot = {
+  scope: string | null;
+  generation: number;
+  hydrated: boolean;
+  pending: boolean;
+  error: string;
+  personal: Playlist[];
+};
 
-  const idAliasRef = useRef<Map<string, string>>(new Map());
+const INITIAL: Snapshot = {
+  scope: null, generation: 0, hydrated: false, pending: false, error: "", personal: [],
+};
 
-  const resolveServerId = useCallback((playlistId: string) => {
-    return idAliasRef.current.get(playlistId) ?? playlistId;
-  }, []);
+export function PlaylistProvider({ children }: { children: React.ReactNode }) {
+  const { user, loading: authLoading } = useAuth();
+  const scope = authLoading ? null : user ? `user:${user.id}` : "guest";
+  const authenticated = Boolean(scope && scope !== "guest");
+  const creatorName = user?.displayName || "You";
+  const [snapshot, setSnapshot] = useState<Snapshot>(INITIAL);
+  const sequence = useRef(0);
+  const lock = useRef<{ scope: string; generation: number } | null>(null);
+  const activeRequest = useRef<{ scope: string; generation: number } | null>(null);
 
   const refreshPlaylists = useCallback(async () => {
-    const result = await hydrateInitialPlaylists();
-    setPlaylists(result.playlists);
-    setAuthenticated(result.authenticated);
-    setHydrated(true);
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      const result = await hydrateInitialPlaylists();
-      if (cancelled) return;
-      setPlaylists(result.playlists);
-      setAuthenticated(result.authenticated);
-      setHydrated(true);
+    if (!scope) {
+      activeRequest.current = null;
+      return;
     }
+    if (lock.current?.scope === scope && lock.current.generation === activeRequest.current?.generation) return;
+    const generation = ++sequence.current;
+    activeRequest.current = { scope, generation };
+    setSnapshot({ ...INITIAL, scope, generation });
 
-    void load();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    try {
+      let personal: Playlist[];
+      if (scope === "guest") {
+        personal = readGuestPlaylists();
+      } else {
+        const payload = await request("/api/playlists/user");
+        if (!Array.isArray(payload?.data)) throw new Error("Unable to load your playlists.");
+        personal = personalOnly(payload.data as Playlist[]);
+      }
+      setSnapshot((old) => old.generation === generation
+        ? { ...old, hydrated: true, personal }
+        : old);
+    } catch (error) {
+      setSnapshot((old) => old.generation === generation
+        ? { ...old, error: error instanceof Error ? error.message : "Unable to load playlists." }
+        : old);
+    }
+  }, [scope]);
 
   useEffect(() => {
-    if (!hydrated) return;
-    savePlaylists(playlists);
-  }, [playlists, hydrated]);
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) void refreshPlaylists();
+    });
+    return () => { active = false; };
+  }, [refreshPlaylists]);
 
-  const createPlaylist = useCallback(
-    (name: string) => {
-      const trimmed = name.trim();
-      if (!trimmed) return;
+  const ready = scope !== null && snapshot.scope === scope && snapshot.hydrated;
+  const personal = ready ? snapshot.personal : [];
+  const playlists = [...defaultPlaylists, ...personal];
 
-      const tempId = crypto.randomUUID();
-      const newPlaylist: Playlist = {
-        id: tempId,
+  // Serialize writes and commit only after local storage or the server succeeds.
+  // A completed request from a previous account cannot overwrite the current view.
+  const mutate = useCallback(async (
+    operation: (items: Playlist[], remote: boolean) => Promise<Playlist[]>
+  ): Promise<boolean> => {
+    if (!scope || snapshot.scope !== scope || !snapshot.hydrated || activeRequest.current?.generation !== snapshot.generation || (lock.current?.scope === scope && lock.current.generation === snapshot.generation)) {
+      return false;
+    }
+    const token = { scope, generation: snapshot.generation };
+    lock.current = token;
+    setSnapshot((old) => old.generation === token.generation ? { ...old, pending: true, error: "" } : old);
+    try {
+      const next = await operation(snapshot.personal, scope !== "guest");
+      if (scope === "guest") localStorage.setItem(GUEST_KEY, JSON.stringify(next));
+      setSnapshot((old) => old.generation === token.generation
+        ? { ...old, personal: next, pending: false }
+        : old);
+      return true;
+    } catch (error) {
+      setSnapshot((old) => old.generation === token.generation
+        ? { ...old, pending: false, error: error instanceof Error ? error.message : "Unable to save playlist." }
+        : old);
+      return false;
+    } finally {
+      if (lock.current === token) lock.current = null;
+    }
+  }, [scope, snapshot]);
+
+  const createPlaylist = useCallback((name: string) => {
+    const trimmed = name.trim();
+    if (!trimmed) return Promise.resolve(false);
+    return mutate(async (items, remote) => {
+      const entry: Playlist = {
+        id: crypto.randomUUID(),
         title: trimmed,
         description: "My MoonWave playlist",
-        cover: "/playlists/daily-mix.jpg",
-        creator: "Moon Gupta",
+        cover: "/covers/becalive-official.png",
+        creator: creatorName,
         followers: "0",
-        public: true,
-        theme: {
-          primary: "#7C3AED",
-          secondary: "#2563EB",
-          accent: "#FFFFFF",
-        },
+        public: false,
+        theme: { primary: "#7C3AED", secondary: "#2563EB", accent: "#FFFFFF" },
         songs: [],
       };
-
-      setPlaylists((old) => [...old, newPlaylist]);
-
-      void (async () => {
-        try {
-          const response = await fetch("/api/playlists/user", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-            body: JSON.stringify({
-              title: trimmed,
-              description: newPlaylist.description,
-              cover: newPlaylist.cover,
-              public: newPlaylist.public,
-              songs: [],
-            }),
-          });
-          if (!response.ok) return;
-          const payload = await response.json();
-          if (payload.success && payload.data?.id) {
-            const saved = payload.data as Playlist;
-            idAliasRef.current.set(tempId, saved.id);
-            setAuthenticated(true);
-            setPlaylists((old) =>
-              old.map((item) => {
-                if (item.id !== tempId) return item;
-                const mergedSongs = Array.from(
-                  new Set([...(saved.songs ?? []), ...item.songs])
-                );
-                return {
-                  ...saved,
-                  songs: mergedSongs,
-                };
-              })
-            );
-            const current = loadPlaylists().find((p) => p.id === tempId);
-            if (current && current.songs.length > 0) {
-              await fetch(
-                `/api/playlists/user/${encodeURIComponent(saved.id)}`,
-                {
-                  method: "PATCH",
-                  headers: { "Content-Type": "application/json" },
-                  credentials: "include",
-                  body: JSON.stringify({ songs: current.songs }),
-                }
-              );
-            }
-          }
-        } catch (error) {
-          console.error("Create playlist sync error:", error);
-        }
-      })();
-    },
-    []
-  );
-
-  const addSongToPlaylist = useCallback(
-    (playlistId: string, song: Song) => {
-      let nextSongsForApi: string[] | null = null;
-
-      setPlaylists((old) =>
-        old.map((playlist) => {
-          if (playlist.id !== playlistId) return playlist;
-          if (playlist.songs.includes(song.id)) return playlist;
-
-          const updatedSongs = [...playlist.songs, song.id];
-          nextSongsForApi = updatedSongs;
-
-          return {
-            ...playlist,
-            songs: updatedSongs,
-          };
-        })
-      );
-
-      if (!nextSongsForApi) return;
-
-      const isDefaultPlaylist = defaultPlaylists.some(
-        (playlist) => playlist.id === playlistId
-      );
-      if (isDefaultPlaylist) return;
-
-      const targetId = resolveServerId(playlistId);
-
-      void fetch(`/api/playlists/user/${encodeURIComponent(targetId)}`, {
-        method: "PATCH",
+      if (!remote) return [...items, entry];
+      const payload = await request("/api/playlists/user", {
+        method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ songs: nextSongsForApi }),
-      })
-        .then((res) => {
-          if (res.ok) setAuthenticated(true);
-        })
-        .catch((error) => {
-          console.error("Add song to playlist sync error:", error);
+        body: JSON.stringify({
+          title: entry.title, description: entry.description,
+          cover: entry.cover, public: entry.public, songs: [],
+        }),
+      });
+      if (!payload?.data?.id) throw new Error("Playlist creation was not confirmed.");
+      return [...items, payload.data as Playlist];
+    });
+  }, [mutate, creatorName]);
+
+  const edit = useCallback((
+    playlistId: string, getUpdates: (playlist: Playlist) => PlaylistUpdates
+  ) => {
+    if (isOfficialPlaylist(playlistId)) return Promise.resolve(false);
+    return mutate(async (items, remote) => {
+      const target = items.find((item) => item.id === playlistId);
+      if (!target) throw new Error("Playlist not found.");
+      const updates = getUpdates(target);
+      if (remote) {
+        await request(`/api/playlists/user/${encodeURIComponent(playlistId)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updates),
         });
-    },
-    [resolveServerId]
-  );
+      }
+      return items.map((item) => item.id === playlistId ? { ...item, ...updates } : item);
+    });
+  }, [mutate]);
 
-  const removeSongFromPlaylist = useCallback(
-    (playlistId: string, songId: string) => {
-      let nextSongsForApi: string[] | null = null;
+  const addSongToPlaylist = useCallback((playlistId: string, song: Song) =>
+    edit(playlistId, (playlist) => ({ songs: Array.from(new Set([...playlist.songs, song.id])) }))
+  , [edit]);
 
-      setPlaylists((old) =>
-        old.map((playlist) => {
-          if (playlist.id !== playlistId) return playlist;
-          const updatedSongs = playlist.songs.filter((id) => id !== songId);
-          nextSongsForApi = updatedSongs;
-          return {
-            ...playlist,
-            songs: updatedSongs,
-          };
-        })
-      );
+  const removeSongFromPlaylist = useCallback((playlistId: string, songId: string) =>
+    edit(playlistId, (playlist) => ({ songs: playlist.songs.filter((id) => id !== songId) }))
+  , [edit]);
 
-      if (!nextSongsForApi) return;
+  const updatePlaylist = useCallback((playlistId: string, updates: PlaylistUpdates) =>
+    edit(playlistId, () => updates)
+  , [edit]);
 
-      const isDefaultPlaylist = defaultPlaylists.some(
-        (playlist) => playlist.id === playlistId
-      );
-      if (isDefaultPlaylist) return;
-
-      const targetId = resolveServerId(playlistId);
-
-      void fetch(`/api/playlists/user/${encodeURIComponent(targetId)}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ songs: nextSongsForApi }),
-      })
-        .then((res) => {
-          if (res.ok) setAuthenticated(true);
-        })
-        .catch((error) => {
-          console.error("Remove song from playlist sync error:", error);
-        });
-    },
-    [resolveServerId]
-  );
-
-  const updatePlaylist = useCallback(
-    (
-      playlistId: string,
-      updates: Partial<Pick<Playlist, "title" | "description" | "songs" | "public">>
-    ) => {
-      setPlaylists((old) =>
-        old.map((playlist) =>
-          playlist.id === playlistId ? { ...playlist, ...updates } : playlist
-        )
-      );
-
-      const isDefaultPlaylist = defaultPlaylists.some(
-        (playlist) => playlist.id === playlistId
-      );
-      if (isDefaultPlaylist) return;
-
-      const targetId = resolveServerId(playlistId);
-
-      void fetch(`/api/playlists/user/${encodeURIComponent(targetId)}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(updates),
-      })
-        .then((res) => {
-          if (res.ok) setAuthenticated(true);
-        })
-        .catch((error) => {
-          console.error("Update playlist sync error:", error);
-        });
-    },
-    [resolveServerId]
-  );
-
-  const deletePlaylist = useCallback(
-    (playlistId: string) => {
-      const isDefaultPlaylist = defaultPlaylists.some(
-        (playlist) => playlist.id === playlistId
-      );
-      if (isDefaultPlaylist) return;
-
-      setPlaylists((old) =>
-        old.filter((playlist) => playlist.id !== playlistId)
-      );
-
-      const targetId = resolveServerId(playlistId);
-
-      void fetch(`/api/playlists/user/${encodeURIComponent(targetId)}`, {
-        method: "DELETE",
-        credentials: "include",
-      })
-        .then((res) => {
-          if (res.ok) setAuthenticated(true);
-        })
-        .catch((error) => {
-          console.error("Delete playlist sync error:", error);
-        });
-    },
-    [resolveServerId]
-  );
+  const deletePlaylist = useCallback((playlistId: string) => {
+    if (isOfficialPlaylist(playlistId)) return Promise.resolve(false);
+    return mutate(async (items, remote) => {
+      if (!items.some((item) => item.id === playlistId)) throw new Error("Playlist not found.");
+      if (remote) await request(`/api/playlists/user/${encodeURIComponent(playlistId)}`, { method: "DELETE" });
+      return items.filter((item) => item.id !== playlistId);
+    });
+  }, [mutate]);
 
   return (
-    <PlaylistContext.Provider
-      value={{
-        playlists,
-        hydrated,
-        authenticated,
-        refreshPlaylists,
-        createPlaylist,
-        addSongToPlaylist,
-        removeSongFromPlaylist,
-        updatePlaylist,
-        deletePlaylist,
-      }}
-    >
+    <PlaylistContext.Provider value={{
+      playlists,
+      hydrated: ready,
+      authenticated,
+      pending: snapshot.scope === scope && snapshot.pending,
+      error: snapshot.scope === scope ? snapshot.error : "",
+      refreshPlaylists,
+      createPlaylist,
+      addSongToPlaylist,
+      removeSongFromPlaylist,
+      updatePlaylist,
+      deletePlaylist,
+    }}>
       {children}
     </PlaylistContext.Provider>
   );
@@ -389,10 +236,6 @@ export function PlaylistProvider({
 
 export function usePlaylists() {
   const context = useContext(PlaylistContext);
-
-  if (!context) {
-    throw new Error("usePlaylists must be used inside PlaylistProvider.");
-  }
-
+  if (!context) throw new Error("usePlaylists must be used inside PlaylistProvider.");
   return context;
 }

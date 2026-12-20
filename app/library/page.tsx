@@ -22,6 +22,8 @@ import {
 import { useSearchContext } from "../components/search/SearchProvider";
 import { usePlayer } from "../context/AudioProvider";
 import { useLibrary } from "../context/LibraryProvider";
+import { usePlaylists, isOfficialPlaylist } from "../context/PlaylistProvider";
+import Link from "next/link";
 import type { BecalveExperienceId } from "../player/sonicEngine";
 
 interface LibraryModeCard {
@@ -150,7 +152,15 @@ import {
 type ModeFilter = "all" | "favorites" | "spatial" | "performance" | "instrumental" | "signature";
 
 export default function LibraryPage() {
-  const [savedExpanded, setSavedExpanded] = useState(false);
+  const [savedExpanded, setSavedExpanded] = useState(true);
+  const [targetPlaylist, setTargetPlaylist] = useState("");
+  const [showPlaylistPicker, setShowPlaylistPicker] = useState(false);
+  const [playlistMessage, setPlaylistMessage] = useState("");
+  const {
+    playlists, hydrated: playlistsReady, pending: playlistsPending,
+    error: playlistError, refreshPlaylists, addSongToPlaylist,
+  } = usePlaylists();
+  const personalPlaylists = playlists.filter((pl) => !isOfficialPlaylist(pl.id));
   const { openSearch } = useSearchContext();
   const {
     songs,
@@ -160,29 +170,24 @@ export default function LibraryPage() {
     togglePlay,
     becaliveExperience,
   } = usePlayer();
-  const { isFavorite, toggleFavorite } = useLibrary();
+  const {
+    isFavorite,
+    toggleFavorite,
+    favoriteExperienceIds: savedModes,
+    toggleExperienceFavorite: toggleSavedMode,
+    loading: libraryLoading,
+    error: libraryError,
+  } = useLibrary();
 
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [filter, setFilter] = useState<ModeFilter>("all");
-  const [savedModes, setSavedModes] = useState<BecalveExperienceId[]>([
-    "original",
-    "spatial-8d",
-    "moonwave-signature",
-  ]);
+
 
   const becaliveSong = useMemo(() => {
     return (
-      songs.find(
-        (s) =>
-          s.id === "becalive" ||
-          s.title?.toLowerCase().includes("becalive") ||
-          s.album?.toLowerCase().includes("becalive")
-      ) ??
-      currentSong ??
-      songs[0] ??
-      null
+      songs.find((s) => s.id === "becalive") ?? null
     );
-  }, [songs, currentSong]);
+  }, [songs]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -204,13 +209,7 @@ export default function LibraryPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [openSearch]);
 
-  const toggleSavedMode = (modeId: BecalveExperienceId) => {
-    setSavedModes((prev) =>
-      prev.includes(modeId)
-        ? prev.filter((id) => id !== modeId)
-        : [...prev, modeId]
-    );
-  };
+
 
   const visibleModes = useMemo(() => {
     if (filter === "favorites") {
@@ -240,8 +239,7 @@ export default function LibraryPage() {
   }, [filter, savedModes]);
 
   const savedTracks = useMemo(() => {
-    const liked = songs.filter((s) => isFavorite(s.id));
-    return liked.length > 0 ? liked : songs.slice(0, 6);
+    return songs.filter((s) => isFavorite(s.id));
   }, [songs, isFavorite]);
 
   const handlePlayMode = (modeId: BecalveExperienceId) => {
@@ -275,7 +273,8 @@ export default function LibraryPage() {
 
           {/* Header & Filter Controls */}
           <section className="mw-library-heading flex flex-col gap-4 pt-1">
-            <div>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="min-w-0">
               <div className="mb-1 inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.26em] text-cyan-300/90">
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>YOUR MUSIC LIBRARY</span>
@@ -286,6 +285,13 @@ export default function LibraryPage() {
               <p className="mt-1 text-xs text-violet-200/70 sm:text-[13.5px]">
                 Your saved experiences, favorite dimensions, and curated transmissions
               </p>
+              </div>
+              <Link
+                href="/playlists"
+                className="inline-flex shrink-0 items-center justify-center rounded-full border border-[#d5b57a]/40 bg-[#d5b57a]/10 px-4 py-2 text-xs font-semibold text-[#f2d29a] transition hover:bg-[#d5b57a]/20"
+              >
+                + Create Playlist
+              </Link>
             </div>
 
             <div className="mw-library-filters flex flex-wrap items-center gap-2">
@@ -347,6 +353,108 @@ export default function LibraryPage() {
             </div>
           </section>
 
+          {/* Original Master — one compact track row */}
+          <section className="relative z-10 rounded-2xl border border-[#d5b57a]/20 bg-[#100b20]/85 px-3 py-2.5 sm:px-4">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-white/10 sm:h-14 sm:w-14">
+                  <Image
+                    src="/covers/becalive-official.png"
+                    alt="BECALIVE official cover"
+                    fill
+                    sizes="56px"
+                    unoptimized
+                    className="object-cover"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <h2 className="truncate text-sm font-bold text-white sm:text-base">BECALIVE</h2>
+                  <p className="text-xs text-violet-200/75">Original Master</p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={!becaliveSong}
+                  onClick={() => {
+                    if (!becaliveSong) return;
+                    if (currentSong?.id === becaliveSong.id && becaliveExperience.id === "master") void togglePlay();
+                    else void playSong(becaliveSong);
+                  }}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-violet-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-40"
+                >
+                  {currentSong?.id === becaliveSong?.id && becaliveExperience.id === "master" && isPlaying
+                    ? <><Pause size={14} /> Pause</>
+                    : <><Play size={14} /> Play</>}
+                </button>
+                <button
+                  type="button"
+                  disabled={!becaliveSong || libraryLoading}
+                  aria-pressed={Boolean(becaliveSong && isFavorite(becaliveSong.id))}
+                  onClick={() => { if (becaliveSong) toggleFavorite(becaliveSong.id); }}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#d5b57a]/40 bg-[#d5b57a]/10 px-3 py-2 text-xs font-semibold text-[#f2d29a] hover:bg-[#d5b57a]/20 disabled:opacity-40"
+                >
+                  <Heart size={14} fill={becaliveSong && isFavorite(becaliveSong.id) ? "currentColor" : "none"} />
+                  {becaliveSong && isFavorite(becaliveSong.id) ? "Remove from Library" : "Add to Library"}
+                </button>
+                <button
+                  type="button"
+                  disabled={!becaliveSong}
+                  aria-expanded={showPlaylistPicker}
+                  aria-controls="mw-master-playlist-picker"
+                  onClick={() => { setShowPlaylistPicker((open) => !open); setPlaylistMessage(""); }}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-white/90 transition hover:border-cyan-300/50 disabled:opacity-40"
+                >
+                  + Add to Playlist
+                </button>
+              </div>
+            </div>
+            <div id="mw-master-playlist-picker" hidden={!showPlaylistPicker}>
+              {showPlaylistPicker && (
+                <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-white/10 pt-2">
+                  {personalPlaylists.length > 0 ? (
+                    <>
+                      <select
+                        aria-label="Choose a personal playlist"
+                        value={targetPlaylist}
+                        onChange={(event) => { setTargetPlaylist(event.target.value); setPlaylistMessage(""); }}
+                        className="min-w-0 max-w-full rounded-xl border border-white/15 bg-[#100b20] px-3 py-2 text-xs text-white"
+                      >
+                        <option value="">Choose playlist</option>
+                        {personalPlaylists.map((pl) => <option key={pl.id} value={pl.id}>{pl.title}</option>)}
+                      </select>
+                      <button
+                        type="button"
+                        disabled={!becaliveSong || !playlistsReady || playlistsPending || !personalPlaylists.some((pl) => pl.id === targetPlaylist) || personalPlaylists.some((pl) => pl.id === targetPlaylist && becaliveSong && pl.songs.includes(becaliveSong.id))}
+                        onClick={async () => {
+                          if (!becaliveSong || !targetPlaylist) return;
+                          setPlaylistMessage("");
+                          if (await addSongToPlaylist(targetPlaylist, becaliveSong)) setPlaylistMessage("Added to playlist.");
+                        }}
+                        className="rounded-full border border-[#d5b57a]/40 bg-[#d5b57a]/10 px-3 py-2 text-xs font-semibold text-[#f2d29a] disabled:opacity-40"
+                      >
+                        {personalPlaylists.some((pl) => pl.id === targetPlaylist && becaliveSong && pl.songs.includes(becaliveSong.id)) ? "Already added" : "Add"}
+                      </button>
+                    </>
+                  ) : playlistsReady ? (
+                    <p className="text-xs text-violet-200/75">
+                      No personal playlists yet. <Link href="/playlists" className="font-semibold text-[#f2d29a] underline">Create one</Link>.
+                    </p>
+                  ) : !playlistError ? (
+                    <span role="status" className="text-xs text-violet-200/70">Loading playlists...</span>
+                  ) : null}
+                  <p role="status" className="text-xs text-emerald-200">{playlistMessage}</p>
+                </div>
+              )}
+            </div>
+            {showPlaylistPicker && playlistError && (
+              <div role="alert" className="mt-2 flex flex-wrap items-center gap-2 text-xs text-rose-300">
+                {playlistError}
+                {!playlistsReady && <button type="button" onClick={() => void refreshPlaylists()} className="underline">Retry</button>}
+              </div>
+            )}
+          </section>
+
           {/* 8 BECALIVE Experience Cards (Grid or List, Borderless, Filled with mode-01..08.png) */}
           {visibleModes.length === 0 ? (
             <section className="rounded-[24px] bg-[#0a0720]/80 p-10 text-center shadow-[0_18px_50px_rgba(0,0,0,0.55)] backdrop-blur-2xl">
@@ -354,7 +462,7 @@ export default function LibraryPage() {
                 No favorite modes selected yet
               </p>
               <p className="mt-1 text-xs text-violet-200/65">
-                Tap the heart icon on any BECALIVE dimension to save it here.
+                Use Add to Library on any BECALIVE edition to save it here.
               </p>
               <button
                 type="button"
@@ -378,15 +486,6 @@ export default function LibraryPage() {
                 return (
                   <div
                     key={mode.id}
-                    onClick={() => handlePlayMode(mode.id)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
-                        e.preventDefault();
-                        handlePlayMode(mode.id);
-                      }
-                    }}
                     className={`mw-library-card group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[22px] bg-[#08051c] p-5 transition duration-300 ${
                       isSelected
                         ? "shadow-[0_20px_50px_rgba(34,211,238,0.32),0_0_36px_rgba(139,92,246,0.42)]"
@@ -409,34 +508,22 @@ export default function LibraryPage() {
                       }}
                     />
 
-                    <div className="relative z-10 flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      disabled={!becaliveSong}
+                      onClick={() => handlePlayMode(mode.id)}
+                      aria-label={`${isModePlaying ? "Pause" : "Play"} ${mode.title}`}
+                      className="relative z-10 flex min-h-0 w-full flex-1 flex-col justify-between gap-2 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2d29a] disabled:opacity-50"
+                      style={{ background: "transparent", border: 0, padding: 0, boxShadow: "none" }}
+                    >
+                    <span className="flex w-full items-center justify-between gap-2">
                       <span className="rounded-full bg-black/45 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-violet-100/90 backdrop-blur-md">
                         {isSelected ? "ACTIVE · " + mode.num : mode.num}
                       </span>
 
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleSavedMode(mode.id);
-                          }}
-                          aria-label={
-                            liked
-                              ? `Remove ${mode.title} from favorites`
-                              : `Save ${mode.title} to favorites`
-                          }
-                          className="flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-white/85 backdrop-blur-md transition hover:scale-105 hover:bg-black/70"
-                        >
-                          <Heart
-                            className="h-3.5 w-3.5"
-                            fill={liked ? "#f2d29a" : "none"}
-                            color={liked ? "#f2d29a" : "currentColor"}
-                          />
-                        </button>
-
+                      <span className="flex items-center gap-2">
                         <span
-                          className={`flex h-8 w-8 items-center justify-center rounded-full text-white backdrop-blur-md transition group-hover:scale-105 ${
+                          className={`flex h-9 w-9 items-center justify-center rounded-full text-white backdrop-blur-md transition group-hover:scale-105 ${
                             isSelected
                               ? "bg-gradient-to-r from-violet-500 to-cyan-400 shadow-[0_0_18px_rgba(34,211,238,0.55)]"
                               : "bg-black/50 group-hover:bg-violet-600"
@@ -448,16 +535,30 @@ export default function LibraryPage() {
                             <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
                           )}
                         </span>
-                      </div>
-                    </div>
+                      </span>
+                    </span>
 
-                    <div className="relative z-10">
-                      <h2 className="text-lg font-extrabold tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] sm:text-xl">
+                    <span className="block w-full text-left">
+                      <span className="block text-lg font-extrabold tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] sm:text-xl">
                         {mode.title}
-                      </h2>
-                      <p className="mt-0.5 text-xs italic text-violet-100/85 drop-shadow">
+                      </span>
+                      <span className="mt-0.5 block text-xs italic text-violet-100/85 drop-shadow">
                         {mode.subtitle}
-                      </p>
+                      </span>
+                    </span>
+                    </button>
+                    <div className="relative z-10">
+                      <button
+                        type="button"
+                        disabled={libraryLoading}
+                        aria-pressed={liked}
+                        aria-label={liked ? `Remove ${mode.title} from Library` : `Add ${mode.title} to Library`}
+                        onClick={() => toggleSavedMode(mode.id)}
+                        className={`mt-2 inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold backdrop-blur-md transition disabled:opacity-40 ${liked ? "border-[#f2d29a]/65 bg-black/80 text-[#f2d29a]" : "border-white/25 bg-black/75 text-white hover:border-[#f2d29a]"}`}
+                      >
+                        <Heart size={13} className="shrink-0" fill={liked ? "#f2d29a" : "none"} />
+                        {liked ? "− Remove" : "+ Add to Library"}
+                      </button>
                     </div>
                   </div>
                 );
@@ -471,23 +572,21 @@ export default function LibraryPage() {
                 return (
                   <div
                     key={mode.id}
-                    onClick={() => handlePlayMode(mode.id)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
-                        e.preventDefault();
-                        handlePlayMode(mode.id);
-                      }
-                    }}
-                    className={`group flex cursor-pointer items-center justify-between gap-4 rounded-2xl bg-[#0a0720]/80 p-3 backdrop-blur-xl transition hover:bg-[#130e36]/90 ${
+                    className={`group flex flex-wrap cursor-pointer items-center justify-between gap-3 rounded-2xl bg-[#0a0720]/80 p-3 backdrop-blur-xl transition hover:bg-[#130e36]/90 ${
                       isSelected
                         ? "shadow-[0_0_28px_rgba(34,211,238,0.28)]"
                         : "shadow-[0_10px_28px_rgba(0,0,0,0.45)]"
                     }`}
                   >
-                    <div className="flex min-w-0 items-center gap-3.5">
-                      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl">
+                    <button
+                      type="button"
+                      disabled={!becaliveSong}
+                      onClick={() => handlePlayMode(mode.id)}
+                      aria-label={`${isSelected && isPlaying && currentSong?.id === becaliveSong?.id ? "Pause" : "Play"} ${mode.title}`}
+                      className="flex min-w-0 flex-1 items-center gap-3.5 rounded-xl text-left disabled:opacity-40"
+                      style={{ background: "transparent", border: 0, padding: 0, boxShadow: "none" }}
+                    >
+                      <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl">
                         <Image
                           unoptimized
                           src={mode.image}
@@ -496,49 +595,45 @@ export default function LibraryPage() {
                           sizes="48px"
                           className="object-cover"
                         />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
+                      </span>
+                      <span className="min-w-0 flex-1 text-left">
+                        <span className="flex items-center gap-2">
                           <span className="text-[11px] font-bold text-cyan-300">
                             {mode.num}
                           </span>
-                          <p className="truncate text-sm font-extrabold text-white">
+                          <span className="truncate text-sm font-extrabold text-white">
                             {mode.title}
-                          </p>
-                        </div>
-                        <p className="truncate text-xs text-violet-200/70">
+                          </span>
+                        </span>
+                        <span className="block truncate text-xs text-violet-200/70">
                           {mode.subtitle}
-                        </p>
-                      </div>
-                    </div>
+                        </span>
+                      </span>
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-600/80 text-white transition group-hover:bg-violet-500">
+                        {isSelected && isPlaying && currentSong?.id === becaliveSong?.id ? (
+                          <Pause className="h-3.5 w-3.5 fill-current" />
+                        ) : (
+                          <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+                        )}
+                      </span>
+                    </button>
 
                     <div className="flex items-center gap-3">
-                      <span className="hidden text-xs text-violet-200/55 sm:inline">
-                        —
-                      </span>
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleSavedMode(mode.id);
-                        }}
-                        aria-label="Toggle favorite mode"
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.06] text-white/80 hover:bg-white/15"
+                        onClick={() => toggleSavedMode(mode.id)}
+                        disabled={libraryLoading}
+                        aria-pressed={liked}
+                        aria-label={liked ? `Remove ${mode.title} from Library` : `Add ${mode.title} to Library`}
+                        className="flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-2.5 text-xs font-semibold text-white/90 hover:bg-white/15 disabled:opacity-40"
                       >
                         <Heart
                           className="h-3.5 w-3.5"
                           fill={liked ? "#f2d29a" : "none"}
                           color={liked ? "#f2d29a" : "currentColor"}
                         />
+                        {liked ? "Remove" : "Add to Library"}
                       </button>
-                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-violet-600/80 text-white transition group-hover:bg-violet-500">
-                        {isSelected && isPlaying &&
-                          currentSong?.id === becaliveSong?.id ? (
-                          <Pause className="h-3.5 w-3.5 fill-current" />
-                        ) : (
-                          <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
-                        )}
-                      </span>
                     </div>
                   </div>
                 );
@@ -546,7 +641,30 @@ export default function LibraryPage() {
             </section>
           )}
 
+          {libraryError && (
+            <p role="alert" className="text-sm text-rose-300">
+              {libraryError}
+            </p>
+          )}
+
+          {libraryLoading && (
+            <p role="status" className="text-xs text-violet-200/65">
+              Loading your library...
+            </p>
+          )}
+
           {/* Saved Transmissions & Tracks (Frameless Rows) */}
+          {!libraryLoading && savedTracks.length === 0 && (
+            <section className="mw-library-saved space-y-3 pt-2">
+              <h2 className="text-base font-extrabold tracking-tight text-white sm:text-lg">
+                Saved Transmissions
+              </h2>
+              <p className="text-xs text-violet-200/65">
+                Save your favorite songs to build your personal library.
+              </p>
+            </section>
+          )}
+
           {savedTracks.length > 0 && (
             <section className="mw-library-saved space-y-3 pt-2">
               <div className="flex items-center justify-between">
@@ -602,7 +720,7 @@ export default function LibraryPage() {
                           else void playSong(song);
                         }
                       }}
-                      className={`group flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-[#09061d]/85 p-3 backdrop-blur-xl transition hover:bg-[#130e36] ${
+                      className={`group flex flex-wrap cursor-pointer items-center justify-between gap-3 rounded-2xl bg-[#09061d]/85 p-3 backdrop-blur-xl transition hover:bg-[#130e36] ${
                         active
                           ? "shadow-[0_0_26px_rgba(139,92,246,0.35)]"
                           : "shadow-[0_10px_24px_rgba(0,0,0,0.4)]"
@@ -636,14 +754,16 @@ export default function LibraryPage() {
                             e.stopPropagation();
                             toggleFavorite(song.id);
                           }}
-                          aria-label="Favorite track"
-                          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.05] text-white/80 transition hover:bg-white/15"
+                          disabled={libraryLoading}
+                          aria-label={`Remove ${song.title} from Library`}
+                          className="flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-2.5 text-xs font-semibold text-white/90 transition hover:bg-white/15 disabled:opacity-40"
                         >
                           <Heart
                             className="h-3.5 w-3.5"
                             fill={songLiked ? "#f2d29a" : "none"}
                             color={songLiked ? "#f2d29a" : "currentColor"}
                           />
+                          Remove
                         </button>
                         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition group-hover:bg-violet-500">
                           {active && isPlaying ? (
