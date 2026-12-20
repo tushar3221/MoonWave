@@ -1,0 +1,581 @@
+/* MoonWave Mobile Universe — additive, touch-first layer. Desktop is unchanged. */
+.mw-mobile-navigation, .mw-mobile-player, .mw-mobile-home-brand, .mw-universe-dialog:not([open]) { display: none; }
+
+@media (max-width: 1099px) {
+  :root {
+    --mw-mobile-nav-height: calc(66px + env(safe-area-inset-bottom, 0px));
+    --mw-player-clearance: calc(166px + env(safe-area-inset-bottom, 0px));
+  }
+  /* Replace the old hamburger/desktop rail, not its navigation logic. */
+  html body:has(.mw-mobile-navigation) button[aria-controls="moonwave-mobile-navigation"],
+  html body:has(.mw-mobile-navigation) #moonwave-mobile-navigation,
+  html body:has(.mw-mobile-navigation) div:has(> aside[aria-label="MoonWave Navigation"]) {
+    display: none !important;
+  }
+  .mw-mobile-navigation {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 91;
+    box-sizing: border-box;
+    height: var(--mw-mobile-nav-height);
+    padding: 3px max(8px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(8px, env(safe-area-inset-left, 0px));
+    border-top: 1px solid #a78bfa29;
+    background: linear-gradient(180deg,#100b24f5,#070511);
+    backdrop-filter: blur(24px);
+    color: #c1b9d1;
+  }
+  .mw-mobile-navigation > button {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; min-width: 0; height: 60px; padding: 2px; border-radius: 14px;
+    font-size: 10px; font-weight: 550; line-height: 1.15; letter-spacing: .01em; touch-action: manipulation;
+  }
+  .mw-mobile-navigation > button[aria-current="page"], .mw-mobile-universe-active { color: #fbe0b1; }
+  .mw-mobile-navigation > button[aria-current="page"]::after,
+  .mw-mobile-navigation > button.mw-mobile-universe-active::after {
+    content: ""; position: absolute; bottom: 3px; width: 18px; height: 2px; border-radius: 8px;
+    background: #ffd59d; box-shadow: 0 0 10px #ffd59d;
+  }
+  .mw-mobile-navigation .mw-mobile-search-orb { gap: 1px; color: #f8eaff; }
+  .mw-mobile-orb {
+    width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; flex-shrink: 0;
+    background: radial-gradient(circle at 33% 25%,#aa7cfb,#402074 67%,#130c2c);
+    border: 1px solid #e8ccff88; box-shadow: inset 0 0 10px #c398ff44,0 0 15px #935ef766;
+  }
+  .mw-mobile-navigation button:focus-visible, .mw-universe-dialog button:focus-visible,
+  .mw-mobile-player button:focus-visible { outline: 2px solid #ffd59d; outline-offset: 2px; }
+
+  /* Native modal: route launcher + original account controls, keyboard/focus safe. */
+  .mw-universe-dialog[open] {
+    display: block; position: fixed; inset: 0; margin: 0; width: 100%; max-width: none;
+    height: 100dvh; max-height: none; padding: 0; border: 0; overflow: auto;
+    color: #f5efff; background: #080512;
+  }
+  .mw-universe-dialog::backdrop { background: #050210d9; backdrop-filter: blur(10px); }
+  .mw-universe-surface {
+    box-sizing: border-box; min-height: 100%; max-width: 780px; margin: 0 auto;
+    padding: max(15px,env(safe-area-inset-top,0px)) 16px max(24px,env(safe-area-inset-bottom,0px));
+    background: radial-gradient(ellipse at 93% 8%,#4b1d7244,transparent 50%),linear-gradient(160deg,#140921,#080610 64%);
+  }
+  .mw-universe-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+  .mw-universe-brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .mw-universe-logo {
+    width: 56px; height: 38px; flex: 0 0 56px; background: url("/moonwave/assets/sidebar-premium/sidebar-mark-source.webp") 49% 14% / 185% auto no-repeat;
+    mix-blend-mode: screen; filter: grayscale(1) contrast(1.14) brightness(1.12);
+  }
+  .mw-universe-brand h2 { font-size: 21px; font-weight: 650; color: #ecf0f5; }
+  .mw-universe-brand p { font-size: 10px; color: #c5bdce; letter-spacing: .11em; text-transform: uppercase; }
+  .mw-universe-header > button { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border: 1px solid #c8a9ff33; background: #20132c; border-radius: 50%; }
+  .mw-universe-content { display: grid; gap: 16px; }
+  .mw-universe-hero {
+    width: 100%; min-height: 134px; padding: 18px; border: 1px solid #dfb28364; border-radius: 22px;
+    text-align: left; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+    background: linear-gradient(90deg,#080411e0,#13072236),url("/moonwave/assets/home-assets/hero-premium.webp") 65% center / cover;
+    box-shadow: inset 0 0 24px #9a65e520, 0 12px 24px #0004; color: #ffe0b2;
+  }
+  .mw-universe-hero strong { display: block; font-size: clamp(25px,7vw,34px); letter-spacing: .12em; font-weight: 650; color: #fff; }
+  .mw-universe-hero small { display: block; font-size: 12px; color: #f6e3cb; margin-top: 5px; }
+  .mw-universe-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+  .mw-universe-grid > button {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px;
+    min-width: 0; min-height: 85px; padding: 9px 4px; text-align: center;
+    background: linear-gradient(145deg,#231531ad,#100d20); border: 1px solid #b99ce329; border-radius: 17px;
+    font-size: 11px; color: #eee5fa; line-height: 1.25;
+  }
+  .mw-universe-grid > button svg { color: #ddc2fa; }
+  .mw-universe-grid > button[aria-current="page"] { background: linear-gradient(145deg,#6b3c8b80,#291534); border-color: #dab69b99; color: #ffe1b4; }
+  .mw-universe-grid > button[aria-current="page"] svg { color: #ffd596; }
+  .mw-universe-account { border-top: 1px solid #b99ce327; padding-top: 14px; min-width: 0; }
+
+  /* The always-mounted audio provider still owns all transport and version selection. */
+  html body:has(.mw-mobile-navigation) .mw-bottom-player-dock { bottom: var(--mw-mobile-nav-height) !important; padding: 0 8px 4px !important; }
+  html body:has(.mw-mobile-navigation) .mw-bottom-player-dock .group\/player { border: 1px solid #c0a1fb45 !important; border-radius: 20px !important; background: linear-gradient(120deg,#17102af7,#0c081bf9 60%,#1e1032f7) !important; }
+  html body .mw-bottom-player-dock .mw-desktop-player-grid { display: none !important; }
+  .mw-mobile-player { display: block; position: relative; padding: 8px 9px 1px; }
+  .mw-mobile-player-row { display: grid; grid-template-columns: minmax(0,1fr) 44px 38px 38px; gap: 4px; align-items: center; }
+  .mw-mobile-track { min-width: 0; width: 100%; display: flex; align-items: center; text-align: left; min-height: 48px; }
+  .mw-mobile-track > div { gap: 8px; }
+  .mw-mobile-track h3 { font-size: 13px; }
+  .mw-mobile-track p { font-size: 11px; }
+  .mw-mobile-track h3 + p + div { display: none; }
+  .mw-mobile-play, .mw-mobile-player-button { display: grid; place-items: center; border-radius: 50%; width: 100%; height: 44px; color: white; }
+  .mw-mobile-play { border: 1px solid #e5c3ffb0; background: radial-gradient(circle at 30% 25%,#674b9e,#22153b 75%); box-shadow: 0 0 15px #9d72ef60; }
+  .mw-mobile-player-button { background: #ffffff09; }
+  .mw-mobile-player-button[aria-expanded="true"] { color: #ffe4af; background: #6a42804a; }
+  .mw-mobile-progress { padding: 2px 0 0; }
+  .mw-mobile-progress > div { gap: 6px; }
+  .mw-mobile-progress input[type="range"] { touch-action: pan-y; }
+  .mw-mobile-progress .group { padding-block: 10px; }
+  .mw-mobile-player-tools {
+    position: absolute; right: 0; bottom: calc(100% + 9px); z-index: 40; padding: 8px;
+    background: #100a24f7; border: 1px solid #b99bef55; border-radius: 17px; box-shadow: 0 10px 35px #000c;
+    max-width: calc(100vw - 26px);
+  }
+  .mw-mobile-player-tools { width: min(315px,calc(100vw - 26px)); }
+  .mw-mobile-player-tools > div { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: stretch; gap: 6px; }
+  .mw-mobile-player-tools > div > button:not([class*="xl:flex"]) {
+    min-width: 0; width: 100%; min-height: 65px; height: auto; padding: 7px 4px; display: flex; flex-direction: column;
+    gap: 6px; justify-content: center; border: 1px solid #bb9ee329; border-radius: 12px; color: #eee4ff;
+  }
+  .mw-mobile-player-tools > div > button:not([class*="xl:flex"])::after {
+    content: attr(aria-label); font-size: 10px; line-height: 1.15; text-align: center; white-space: normal;
+  }
+  .mw-mobile-player-tools > div > button[aria-label="BECALIVE audio experiences"]::after { content: "Audio versions"; }
+  .mw-mobile-player-tools > div > button[aria-label="Open Sonic Matrix"]::after { content: "Sonic Matrix"; }
+  .mw-mobile-player-tools > div > button[aria-label="Open queue"]::after { content: "Queue"; }
+  .mw-mobile-player-tools > div > button[aria-label="Open expanded player"]::after { content: "Expand"; }
+  .mw-mobile-player-tools > div > div[class*="absolute"] {
+    max-height: max(80px,calc(100dvh - var(--mw-player-clearance) - 155px)); overflow-y: auto; max-width: calc(100vw - 32px);
+  }
+  .mw-sonic-popover { max-width: calc(100vw - 16px); max-height: calc(100dvh - var(--mw-player-clearance) - 10px); overflow-y: auto; }
+  /* Keep the queue, account and search reachable in a short viewport. */
+  html body [aria-label="Discover MoonWave"], html body [aria-labelledby="moonwave-auth-title"] {
+    max-height: calc(100dvh - 32px); overflow-y: auto; max-width: 100%; overscroll-behavior: contain;
+  }
+  html body :is([aria-label="Discover MoonWave"],[aria-labelledby="moonwave-auth-title"]) input { font-size: 16px; }
+  html body div[class*="z-[401]"]:has(button[aria-label="Close queue"]) { height: 100dvh; }
+  html body button[aria-label^="Remove "][aria-label$=" from queue"] { opacity: 1; }
+
+  /* Existing premium routes — mobile geometry only. */
+  html body :is(.mw-reference-home,.mw-becalive-premium,.mw-experiences-premium,.mw-explore-premium) {
+    min-width: 0; max-width: 100%; height: auto; min-height: 100%; padding-inline: clamp(12px,3vw,28px);
+  }
+  html body :is(.mw-reference-home,.mw-becalive-premium,.mw-experiences-premium,.mw-explore-premium) .mw-ref-header {
+    display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px; height: auto; min-height: 44px; padding: 0; margin-bottom: 14px;
+  }
+  html body :is(.mw-reference-home,.mw-becalive-premium,.mw-experiences-premium,.mw-explore-premium) .mw-ref-search {
+    position: static; transform: none; width: 100%; max-width: 100%; min-width: 0; min-height: 44px; margin: 0;
+  }
+  html body .mw-ref-search span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html body .mw-ref-tools { gap: 6px; }
+  html body .mw-ref-tools > :is(a,button) { width: 42px; height: 42px; flex-shrink: 0; }
+  html body .mw-ref-actions, html body .mw-bc-actions, html body .mw-about-actions,
+  html body .mw-message-actions, html body .mw-album-actions, html body .mw-artist-actions { flex-wrap: wrap; }
+  html body .mw-reference-home .mw-ref-hero { min-height: 300px; }
+  html body .mw-reference-home .mw-ref-hero h1 { font-size: clamp(42px,7vw,65px); }
+  html body .mw-reference-home .mw-ref-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  html body .mw-reference-home .mw-ref-card { min-height: 176px; height: 176px; }
+  html body .mw-reference-home .mw-ref-features { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  html body .mw-bc-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  html body .mw-bc-hero { grid-template-columns: 40% minmax(0,1fr); }
+  html body .mw-explore-grid, html body .mw-explore-comparison-grid,
+  html body .mw-exp-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  html body .mw-exp-card { height: auto; min-height: 245px; }
+  html body .mw-exp-card-actions { flex-wrap: wrap; }
+  html body :is(.mw-album-page,.mw-artist-page,.mw-about-page,.mw-message-page,.mw-library-premium,.mw-playlists-premium,.mw-journey-premium) {
+    min-width: 0; max-width: 100%; height: auto !important; min-height: 100% !important; max-height: none !important; overflow: visible !important;
+  }
+  html body :is(.mw-album-content,.mw-artist-content,.mw-about-content,.mw-message-content,.mw-library-main,.mw-playlists-main) {
+    min-width: 0; max-width: 100%; height: auto !important; max-height: none !important; overflow: visible !important; padding-bottom: 24px !important;
+  }
+  html body :is(.mw-album-dashboard,.mw-artist-dashboard) { grid-template-columns: minmax(0,1fr); }
+  html body :is(.mw-album-experience-grid,.mw-album-sonic-strip,.mw-artist-release-grid) { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  html body :is(.mw-album-tabs,.mw-artist-tabs,.mw-library-filters,.mw-playlists-filters) {
+    min-width: 0; max-width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+  }
+  html body :is(.mw-album-tabs,.mw-artist-tabs,.mw-library-filters,.mw-playlists-filters) > * { flex-shrink: 0; white-space: nowrap; min-height: 40px; }
+  html body .mw-album-facts { flex-wrap: wrap; }
+  html body .mw-library-grid, html body .mw-playlists-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+
+  /* Now Playing is a separate route: let the document scroll above the dock. */
+  html body:has(.mw-np-premium) { overflow-y: auto !important; }
+  html body .mw-np-premium {
+    height: auto; min-height: 100dvh; overflow: visible;
+    grid-template-rows: auto auto; padding: 12px 12px calc(var(--mw-player-clearance) + 16px);
+    background-size: auto min(76vw,580px); background-position: left top;
+  }
+  html body .mw-np-header { grid-template-columns: minmax(0,1fr) auto; gap: 10px; }
+  html body .mw-np-search { grid-row: 2; grid-column: 1/-1; min-height: 44px; }
+  html body .mw-np-header-tools { gap: 8px; }
+  html body .mw-np-spatial { min-width: 44px; min-height: 44px; padding: 0 10px; }
+  html body .mw-np-profile > svg { display: none; }
+  html body .mw-np-stage { grid-template-columns: minmax(0,1fr); padding: 0; }
+  html body .mw-np-art-space { min-height: clamp(180px,42vw,410px); }
+  html body .mw-np-panel { grid-template-rows: auto 48px minmax(270px,40dvh) auto; border-radius: 18px; background: linear-gradient(180deg,#090414b8,#090414f3); padding: 12px 8px; }
+  html body .mw-np-status { align-items: center; margin-bottom: 10px; }
+  html body .mw-np-song-tools { margin-top: 0; gap: 8px; }
+  html body .mw-np-circle { width: 44px; height: 44px; }
+  html body .mw-np-lyrics { padding-block: 125px; }
+  html body .mw-np-actions { flex-wrap: wrap; gap: 8px; }
+  html body .mw-np-actions a { min-height: 44px; }
+  html body .mw-np-actions > span { display: none; }
+
+  /* Expanded player: independent cinematic screen with a pinned transport. */
+  html body .mw-ep-premium {
+    display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden;
+    background-size: 100% auto; background-position: center top;
+    padding-bottom: calc(184px + env(safe-area-inset-bottom,0px));
+  }
+  html body .mw-ep-header { position: relative; flex-shrink: 0; min-height: 58px; height: auto; padding: 10px 12px; gap: 6px; }
+  html body .mw-ep-brand-group, html body .mw-ep-brand { gap: 7px; min-width: 0; }
+  html body .mw-ep-brand::before { width: 54px; height: 40px; }
+  html body .mw-ep-header-actions { gap: 3px; }
+  html body .mw-ep-header-actions > button, html body .mw-ep-menu-anchor > button, html body .mw-ep-back { width: 44px; height: 44px; flex-shrink: 0; justify-content: center; }
+  html body .mw-ep-track { position: relative; top: auto; left: auto; width: 100%; padding: clamp(130px,28vw,280px) 12px 24px; }
+  html body .mw-ep-track h1 { font-size: clamp(25px,6vw,40px); }
+  html body .mw-ep-panel { position: relative; width: 100%; top: auto; right: auto; height: 400px; flex-shrink: 0; padding: 12px 12px 20px; background: linear-gradient(180deg,#03151fb0,#03151ff8); }
+  html body .mw-ep-tabs { min-height: 48px; }
+  html body .mw-ep-lyrics { padding-block: 145px; }
+  html body .mw-ep-footer {
+    position: fixed; inset: auto 0 0; height: auto; display: grid; grid-template-columns: minmax(0,1fr) auto;
+    gap: 7px; padding: 8px 12px calc(9px + env(safe-area-inset-bottom,0px)); background: #03151ff8;
+    border-top: 1px solid #cba66c45; backdrop-filter: blur(20px);
+  }
+  html body .mw-ep-transport { grid-column: 1/-1; grid-row: 2; }
+  html body .mw-ep-transport-buttons { gap: clamp(5px,4vw,36px); }
+  html body .mw-ep-transport-buttons > button:not(.mw-ep-play) { width: 44px; height: 44px; }
+  html body .mw-ep-play { width: 56px; height: 56px; }
+  html body .mw-ep-progress { height: 28px; }
+  html body .mw-ep-sound { gap: 4px; }
+  html body .mw-ep-sound > button { min-width: 38px; min-height: 44px; }
+  html body .mw-ep-sonic { display: inline-flex !important; min-width: 38px; width: 38px; }
+  html body .mw-ep-sonic svg { width: 24px; }
+  html body .mw-ep-sound > button:last-child { display: none !important; } /* fullscreen stays in top bar */
+  html body .mw-ep-volume input { width: 50px; }
+  html body .mw-ep-modes { position: fixed; right: 10px; bottom: calc(170px + env(safe-area-inset-bottom,0px)); max-height: calc(100dvh - 190px); width: min(390px,calc(100vw - 20px)); }
+}
+
+@media (max-width: 600px) {
+  html body .mw-reference-home::before {
+    height: 430px;
+    background-image: linear-gradient(180deg,#07041144 5%,#07041124 30%,#080615d9 73%,#080615 100%),linear-gradient(90deg,#08061555,transparent),url('/moonwave/assets/home-assets/hero-premium.webp');
+    background-size: 100% 100%,100% 100%,auto 100%; background-position: center,center,63% top;
+  }
+  html body .mw-reference-home .mw-ref-hero { min-height: 300px; justify-content: flex-end; padding-bottom: 6px; gap: 10px; }
+  html body .mw-reference-home .mw-ref-hero h1 { font-size: clamp(34px,10vw,55px); letter-spacing: .09em; }
+  html body .mw-ref-eyebrow, html body .mw-ref-tag { white-space: normal; letter-spacing: .12em; }
+  html body .mw-reference-home .mw-ref-hero p { font-size: 15px; line-height: 1.5; }
+  html body .mw-reference-home .mw-ref-actions { gap: 8px; }
+  html body .mw-reference-home .mw-ref-actions > * { min-height: 44px; padding: 8px 12px; font-size: 12px; white-space: normal; }
+  html body .mw-ref-search kbd { display: none; }
+  html body .mw-ref-search { padding-inline: 10px; gap: 7px; }
+  html body .mw-ref-tools > :is(a,button) { width: 36px; height: 40px; }
+  html body .mw-ref-tools svg { width: 17px; }
+  html body .mw-reference-home .mw-ref-section-head { align-items: flex-start; gap: 6px; }
+  html body .mw-reference-home .mw-ref-section-head h2 { font-size: clamp(17px,4.6vw,22px); }
+  html body .mw-reference-home .mw-ref-section-head p { font-size: 11px; }
+  html body .mw-reference-home .mw-ref-section-head a { font-size: 12px; white-space: nowrap; flex-shrink: 0; }
+  html body .mw-reference-home .mw-ref-grid {
+    display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(142px,45vw); gap: 10px;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 3px 2px 8px;
+  }
+  html body .mw-reference-home .mw-ref-card { scroll-snap-align: start; height: 180px; min-height: 180px; aspect-ratio: auto; }
+  html body .mw-reference-home .mw-ref-card-copy { left: 10px; right: 10px; bottom: 10px; grid-template-rows: minmax(28px,auto) minmax(28px,auto); gap: 3px; }
+  html body .mw-reference-home .mw-ref-card-copy strong { font-size: 13px; line-height: 1.25; }
+  html body .mw-reference-home .mw-ref-card-copy small { font-size: 10px; line-height: 1.3; padding-right: 30px; }
+  html body .mw-reference-home .mw-ref-play { width: 33px; height: 33px; }
+  html body .mw-reference-home .mw-ref-features { grid-template-columns: minmax(0,1fr); }
+  html body .mw-reference-home .mw-ref-features article { min-height: 140px; }
+  html body .mw-reference-home .mw-ref-features h3 { font-size: 14px; }
+  html body .mw-reference-home .mw-ref-features a { min-height: 40px; }
+  html body .mw-bc-hero { grid-template-columns: minmax(0,1fr); }
+  html body .mw-bc-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  html body .mw-bc-hero h1 { font-size: clamp(30px,9vw,46px); letter-spacing: .13em; }
+  html body .mw-bc-actions > * { min-height: 44px; }
+  html body .mw-exp-grid { grid-template-columns: minmax(0,1fr); }
+  html body .mw-exp-card-actions > * { min-height: 44px; }
+  html body .mw-explore-grid, html body .mw-explore-comparison-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  html body .mw-explore-card { min-height: 180px; }
+  html body .mw-explore-play { width: 36px; height: 36px; }
+  html body :is(.mw-album-experience-grid,.mw-album-sonic-strip,.mw-artist-release-grid) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  html body .mw-album-hero, html body .mw-artist-hero { min-width: 0; }
+  html body .mw-album-hero h1, html body .mw-artist-hero h1 { font-size: clamp(30px,9vw,46px); overflow-wrap: anywhere; }
+  html body .mw-album-content, html body .mw-artist-content { padding-inline: 12px; }
+  html body .mw-library-grid, html body .mw-playlists-grid, html body .mw-message-grid,
+  html body .mw-about-principles, html body .mw-about-milestones { grid-template-columns: minmax(0,1fr); }
+  html body .mw-playlists-vibe-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  html body :is(.mw-about-toolbar,.mw-message-toolbar,.mw-artist-toolbar,.mw-album-topbar,.mw-library-header,.mw-playlists-header,.mw-journey-header) { flex-wrap: wrap; min-width: 0; gap: 8px; }
+  html body :is(.mw-about-search,.mw-message-search) { min-width: 0; max-width: 100%; }
+  html body .mw-np-brand img { width: 42px; height: 32px; }
+  html body .mw-np-home { padding: 0 11px; min-height: 44px; }
+  html body .mw-np-home kbd, html body .mw-np-brand small, html body .mw-np-spatial span, html body .mw-np-search kbd { display: none; }
+  html body .mw-np-brand strong { font-size: 14px; }
+  html body .mw-np-brand-group, html body .mw-np-brand { gap: 6px; }
+  html body .mw-np-profile img { width: 36px; height: 36px; }
+  html body .mw-np-tabs button, html body .mw-ep-tabs button { flex-direction: column; gap: 3px; min-height: 46px; font-size: 10px; }
+  html body .mw-np-tabs button svg, html body .mw-ep-tabs button svg { width: 17px; height: 17px; }
+  html body .mw-np-lyric-line[data-active="true"] button, html body .mw-ep-lyric-line[data-active="true"] button { font-size: clamp(22px,6vw,30px); overflow-wrap: anywhere; }
+  html body .mw-np-status h1 { letter-spacing: .14em; }
+  html body .mw-ep-brand strong { font-size: 18px; }
+  html body .mw-ep-brand small, html body .mw-ep-back span { display: none; }
+  html body .mw-ep-brand::before { width: 38px; height: 28px; }
+  html body .mw-ep-header { padding-inline: 8px; }
+  html body .mw-ep-header-actions > button, html body .mw-ep-menu-anchor > button, html body .mw-ep-back { width: 38px; }
+  html body .mw-ep-footer-track img { width: 40px; height: 40px; }
+  html body .mw-ep-footer-track { gap: 5px; }
+  html body .mw-ep-footer-track small { display: block; }
+  html body .mw-ep-footer-track button, html body .mw-ep-pure, html body .mw-ep-volume span { display: none; } /* Like remains in header. */
+  html body .mw-ep-track > p { white-space: normal; }
+}
+@media (max-width: 360px) {
+  .mw-mobile-player-row { grid-template-columns: minmax(0,1fr) 42px 34px 34px; gap: 2px; }
+  .mw-mobile-track > div { gap: 5px; }
+  .mw-mobile-track > div > div:first-child > div { width: 38px; height: 38px; }
+  html body .mw-np-header { grid-template-columns: minmax(0,1fr); }
+  html body .mw-np-search { grid-row: auto; grid-column: auto; }
+  html body .mw-np-header-tools { justify-content: flex-start; }
+  html body .mw-ep-brand::before { width: 31px; }
+  html body .mw-ep-brand strong { font-size: 16px; }
+  html body .mw-ep-header-actions { gap: 0; }
+  html body .mw-ep-sound > button { min-width: 34px; }
+  html body .mw-ep-sonic { min-width: 34px; width: 34px; }
+  html body .mw-ep-volume input { width: 38px; }
+}
+@media (max-width: 1099px) and (max-height: 450px) and (orientation: landscape) {
+  .mw-mobile-navigation { --mw-mobile-nav-height: calc(48px + env(safe-area-inset-bottom,0px)); }
+  :root { --mw-mobile-nav-height: calc(48px + env(safe-area-inset-bottom,0px)); }
+  .mw-mobile-navigation > button { height: 43px; flex-direction: row; gap: 4px; }
+  .mw-mobile-orb { width: 29px; height: 29px; }
+  .mw-mobile-navigation > button[aria-current="page"]::after, .mw-mobile-universe-active::after { bottom: 1px; }
+  html body .mw-ep-footer { grid-template-columns: minmax(0,1fr) minmax(0,1.6fr) auto; }
+  html body .mw-ep-transport { grid-column: 2; grid-row: 1; }
+  html body .mw-ep-transport-buttons { gap: 3px; }
+  html body .mw-ep-transport-buttons > button:not(.mw-ep-play) { width: 35px; }
+  html body .mw-ep-play { width: 44px; height: 44px; }
+  html body .mw-ep-sound { grid-column: 3; grid-row: 1; }
+  html body .mw-ep-premium { padding-bottom: calc(110px + env(safe-area-inset-bottom,0px)); }
+}
+
+/* Mobile home identity uses the original silver artwork; no desktop header changes. */
+@media (max-width: 1099px) {
+  html body .mw-reference-home .mw-ref-header { grid-template-columns: minmax(0,1fr) auto; }
+  .mw-mobile-home-brand { display: flex; align-items: center; gap: 8px; grid-row: 1; grid-column: 1; min-width: 0; }
+  .mw-mobile-home-brand > div { min-width: 0; }
+  .mw-mobile-home-brand strong { display: block; color: #e9edf4; font-size: 19px; font-weight: 700; line-height: 1.15; white-space: nowrap; }
+  .mw-mobile-home-brand small { display: block; color: #d2c7de; font-size: 8px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  html body .mw-reference-home .mw-ref-search { grid-row: 2; grid-column: 1/-1; }
+  html body .mw-reference-home .mw-ref-tools { grid-row: 1; grid-column: 2; }
+}
+@media (max-width: 600px) {
+  .mw-mobile-home-brand .mw-universe-logo { width: 43px; height: 31px; flex-basis: 43px; }
+  .mw-mobile-home-brand strong { font-size: 16px; }
+  .mw-mobile-home-brand small { font-size: 7px; }
+  html body .mw-reference-home .mw-ref-hero { min-height: 270px; }
+  html body .mw-reference-home .mw-ref-tools button[aria-label="Quick actions"] { display: none; } /* Search is visible in two dedicated places. */
+}
+@media (max-width: 1099px) {
+  html body .mw-album-sonic-strip h2 { grid-column: 1/-1; }
+  html body .mw-album-sonic-card { min-height: 70px; }
+  html body .mw-artist-modes { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  html body .mw-artist-modes { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
+
+/* MOONWAVE MOBILE PLAYER FINAL FIX */
+
+/* Mobile portrait */
+@media (max-width: 600px) and (orientation: portrait) {
+
+  html body .mw-np-premium {
+    min-height: 100dvh;
+    height: auto;
+    overflow: visible;
+  }
+
+  html body .mw-np-art-space {
+    min-height: clamp(140px, 38vw, 210px);
+  }
+
+  html body .mw-np-panel {
+    grid-template-rows: auto 46px minmax(180px, 29dvh) auto;
+    padding: 8px;
+    min-height: 0;
+  }
+
+  html body .mw-np-lyrics {
+    min-height: 0;
+    padding-block: 12dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  html body .mw-ep-premium {
+    height: 100dvh;
+    box-sizing: border-box;
+    padding-bottom: calc(164px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+  }
+
+  html body .mw-ep-track {
+    padding: clamp(110px, 30vw, 180px) 12px 12px;
+    flex-shrink: 0;
+  }
+
+  html body .mw-ep-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 220px;
+    height: auto;
+    min-height: 220px;
+    padding: 8px 12px;
+  }
+
+  html body .mw-ep-tabs {
+    flex-shrink: 0;
+  }
+
+  html body .mw-ep-lyrics {
+    flex: 1;
+    min-height: 0;
+    padding-block: 10dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  html body .mw-ep-footer {
+    padding-top: 6px;
+    gap: 4px;
+  }
+
+  html body .mw-ep-play {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+/* Mobile landscape */
+@media (max-width: 1099px) and (max-height: 450px)
+and (orientation: landscape) {
+
+  html body .mw-np-premium {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    grid-template-rows: 44px minmax(0, 1fr);
+    padding: 4px 12px calc(140px + env(safe-area-inset-bottom, 0px));
+    background-size: cover;
+    background-position: center;
+  }
+
+  html body .mw-np-header {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto;
+    gap: 8px;
+  }
+
+  html body .mw-np-search {
+    grid-row: 1;
+    grid-column: 2;
+    min-height: 36px;
+  }
+
+  html body .mw-np-brand small,
+  html body .mw-np-home kbd,
+  html body .mw-np-search kbd,
+  html body .mw-np-spatial span {
+    display: none;
+  }
+
+  html body .mw-np-stage {
+    grid-template-columns: 38% minmax(0, 1fr);
+    min-height: 0;
+    gap: 10px;
+  }
+
+  html body .mw-np-art-space {
+    min-height: 0;
+  }
+
+  html body .mw-np-panel {
+    grid-template-rows: auto 38px minmax(0, 1fr) auto;
+    min-height: 0;
+    padding: 4px 8px;
+    overflow: hidden;
+  }
+
+  html body .mw-np-status {
+    margin-bottom: 2px;
+  }
+
+  html body .mw-np-lyrics {
+    min-height: 0;
+    padding-block: 40px;
+    overflow-y: auto;
+  }
+
+  html body .mw-np-actions {
+    gap: 4px;
+  }
+
+  html body .mw-ep-premium {
+    display: grid;
+    grid-template-columns: 38% minmax(0, 1fr);
+    grid-template-rows: 48px minmax(0, 1fr);
+    height: 100dvh;
+    min-height: 0;
+    box-sizing: border-box;
+    padding: 0 12px calc(100px + env(safe-area-inset-bottom, 0px));
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+  }
+
+  html body .mw-ep-header {
+    grid-column: 1 / -1;
+    min-height: 0;
+    padding: 2px 8px;
+  }
+
+  html body .mw-ep-track {
+    grid-column: 1;
+    grid-row: 2;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow-y: auto;
+  }
+
+  html body .mw-ep-panel {
+    grid-column: 2;
+    grid-row: 2;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 4px 8px;
+    overflow: hidden;
+  }
+
+  html body .mw-ep-tabs {
+    min-height: 38px;
+    flex-shrink: 0;
+  }
+
+  html body .mw-ep-lyrics {
+    flex: 1;
+    min-height: 0;
+    padding-block: 40px;
+    overflow-y: auto;
+  }
+
+  html body .mw-ep-footer {
+    padding-top: 4px;
+    padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+    gap: 4px;
+  }
+
+  html body .mw-ep-track h1 {
+    font-size: clamp(20px, 3vw, 28px);
+  }
+
+  html body .mw-np-lyric-line[data-active="true"] button,
+  html body .mw-ep-lyric-line[data-active="true"] button {
+    font-size: 21px;
+  }
+
+  html body .mw-np-tab-content,
+  html body .mw-ep-tab-content {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
