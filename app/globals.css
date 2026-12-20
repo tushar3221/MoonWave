@@ -978,3 +978,320 @@ img[src="/moonwave/assets/sidebar-logo.png"] {
   border: none !important;
   box-shadow: none !important;
 }
+
+/* MOONWAVE PREMIUM PRODUCT FINISH */
+:root {
+  --mw-premium-gold: #d8ba87;
+  --mw-premium-ivory: #f4e8d5;
+  --mw-premium-muted: #beb5cc;
+  --mw-premium-border: rgba(216,186,135,.24);
+  --mw-premium-surface: #100c1c;
+  --mw-premium-ease: cubic-bezier(.22,1,.36,1);
+}
+
+/* Refined universal search */
+html body .mw-universal-header .mw-universal-search {
+  background: linear-gradient(
+    145deg, rgba(27,21,42,.88), rgba(9,7,18,.94)
+  );
+  border-color: var(--mw-premium-border);
+  color: var(--mw-premium-ivory);
+  box-shadow: inset 0 1px 0 #ffffff08,
+              0 6px 22px #00000020;
+  transition: background .25s,
+              border-color .25s,
+              box-shadow .25s;
+}
+
+html body .mw-universal-header .mw-universal-search:hover {
+  border-color: #d8ba8799;
+  box-shadow: 0 6px 24px #00000030;
+}
+
+.mw-universal-search kbd {
+  border: 1px solid #ffffff16;
+  border-radius: 6px;
+  padding: 3px 6px;
+  background: #ffffff06;
+}
+
+/* Signature control hub */
+html body .mw-universal-hub > .mw-universal-control {
+  background: linear-gradient(145deg,#21182f,#0b0816);
+  border-color: var(--mw-premium-border);
+  color: var(--mw-premium-ivory);
+  box-shadow: inset 0 1px 0 #ffffff0d,
+              0 5px 16px #00000030;
+  transition: transform .25s var(--mw-premium-ease),
+              border-color .25s,
+              box-shadow .25s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html body .mw-universal-hub > .mw-universal-control:hover {
+    transform: translateY(-1px);
+    border-color: #d8ba87b3;
+    box-shadow: 0 5px 18px #00000040,
+                0 0 12px #d8ba8715;
+  }
+}
+
+html body .mw-universal-hub > .mw-universal-control:active {
+  transform: scale(.95);
+}
+
+/* Premium modal surfaces */
+.mw-universal-dialog {
+  background: linear-gradient(145deg,#1b1329,#0b0815);
+  border-color: var(--mw-premium-border);
+  box-shadow: 0 24px 90px #00000080;
+}
+
+.mw-universal-panel-heading {
+  color: var(--mw-premium-gold);
+}
+
+.mw-universal-account h2 {
+  color: var(--mw-premium-ivory);
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.mw-universal-account > p {
+  color: var(--mw-premium-muted);
+  line-height: 1.65;
+}
+
+/* Consistent selection and keyboard accessibility */
+::selection {
+  background: #d8ba87;
+  color: #100b17;
+}
+
+html body :is(button,a,[role="button"]):focus-visible {
+  outline: 2px solid var(--mw-premium-gold);
+  outline-offset: 3px;
+}
+
+html body input[data-moonwave-search-input]:focus-visible {
+  outline: 2px solid var(--mw-premium-gold) !important;
+  outline-offset: 2px;
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html body .mw-universal-control,
+  html body .mw-universal-search {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* MOONWAVE SIGNATURE TYPOGRAPHY AND ACTIONS */
+/* Signature editorial headings */
+
+html body .mw-album-page .mw-album-hero h1 {
+  font-weight: 400;
+  background: linear-gradient(
+    115deg,#fff6e7,#e5cda6,#f4e8d5
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #f4e8d5;
+  text-shadow: none;
+}
+
+html body :is(
+  .mw-explore-hero,
+  .mw-exp-hero,
+  .mw-journey-heading,
+  .mw-about-intro,
+  .mw-message-intro
+) h1 {
+  font-weight: 550;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+html body :is(
+  .mw-album-section-heading,
+  .mw-album-text-panel,
+  .mw-exp-card-content,
+  .mw-journey-detail,
+  .mw-library-saved,
+  .mw-playlists-stage,
+  .mw-about-story-copy,
+  .mw-message-heading
+) h2 {
+  font-weight: 550;
+  letter-spacing: -.02em;
+}
+
+/* Consistent champagne-gold primary actions */
+
+html body :is(
+  .mw-album-primary,
+  .mw-about-primary,
+  .mw-message-actions .mw-message-primary
+) {
+  background: linear-gradient(
+    135deg,#f0d9b1,#d8ba87 52%,#b99a65
+  );
+  color: #17101c;
+  border: 1px solid #e7cda4;
+  border-radius: 999px;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 #ffffff40,
+              0 5px 18px #00000030 !important;
+  transition: background .2s,
+              border-color .2s,
+              box-shadow .2s;
+}
+
+html body :is(
+  .mw-album-primary,
+  .mw-about-primary,
+  .mw-message-actions .mw-message-primary
+) svg {
+  color: inherit;
+}
+
+/* Refined secondary actions */
+
+html body :is(
+  .mw-album-secondary,
+  .mw-about-secondary
+):not(.is-liked) {
+  background: linear-gradient(
+    145deg,#21192ed9,#100c1be8
+  );
+  border: 1px solid #d8ba8755;
+  color: #f4e8d5;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 #ffffff08;
+  backdrop-filter: blur(14px);
+}
+
+/* Restrained hover feedback */
+
+@media (hover: hover) and (pointer: fine) {
+  html body :is(
+    .mw-album-primary,
+    .mw-about-primary,
+    .mw-message-actions .mw-message-primary
+  ):not(:disabled):hover {
+    background: linear-gradient(
+      135deg,#f8e7c9,#e5c99a,#c9aa77
+    );
+    border-color: #f4dfbc;
+    box-shadow: 0 6px 22px #d8ba8725 !important;
+    transform: none;
+    filter: none;
+  }
+
+  html body :is(
+    .mw-album-secondary,
+    .mw-about-secondary
+  ):not(.is-liked):not(:disabled):hover {
+    background: #282034;
+    border-color: #d8ba87b3;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Preserve disabled feedback */
+
+html body :is(
+  .mw-album-primary,
+  .mw-album-secondary,
+  .mw-message-primary
+):disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body :is(
+    .mw-album-primary,
+    .mw-album-secondary,
+    .mw-about-primary,
+    .mw-about-secondary,
+    .mw-message-primary
+  ) {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* MOONWAVE UNIFIED SCROLLING FINISH */
+@media (min-width: 1100px) {
+
+  /* Standard route scrolling owner */
+  html body .mw-persistent-scroll {
+    height: 100%;
+    min-height: 0;
+    overflow-x: clip;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding-bottom: calc(
+      var(--mw-player-clearance, 118px) + 28px
+    ) !important;
+    scroll-padding-top: 84px;
+    scroll-padding-bottom: calc(
+      var(--mw-player-clearance, 118px) + 28px
+    );
+    scrollbar-width: thin;
+    scrollbar-color: #b99a6555 transparent;
+  }
+
+  /* Release nested collection viewports */
+  html body .mw-persistent-scroll :is(
+    .mw-library-premium,
+    .mw-playlists-premium
+  ) {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  html body .mw-persistent-scroll :is(
+    .mw-library-main,
+    .mw-playlists-main
+  ) {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding-bottom: 24px !important;
+  }
+
+  /* Avoid duplicated player clearance */
+  html body .mw-persistent-scroll :is(
+    .mw-page-scroll,
+    #moonwave-main-scroll,
+    .home-content,
+    .mw-artist-page
+  ) {
+    padding-bottom: 24px !important;
+  }
+
+  /* Refined scrollbar */
+  .mw-persistent-scroll::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .mw-persistent-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .mw-persistent-scroll::-webkit-scrollbar-thumb {
+    background: #b99a6555;
+    border-radius: 999px;
+  }
+
+  .mw-persistent-scroll::-webkit-scrollbar-thumb:hover {
+    background: #d8ba8799;
+  }
+}

@@ -497,3 +497,120 @@
   z-index: 1;
 }
 
+/* MOONWAVE SIGNATURE COLLECTION FINISH */
+
+/* Refined typography */
+.mw-playlists-premium .mw-playlists-heading h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -.025em;
+  color: #f4e8d5;
+  line-height: 1.18;
+}
+
+.mw-playlists-premium .mw-playlists-heading h1 span {
+  background: linear-gradient(110deg,#f4e8d5,#d8ba87);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.mw-playlists-premium .mw-playlists-heading p {
+  color: #c9c1d3;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* Elegant collection filters */
+.mw-playlists-premium .mw-playlists-filters > button {
+  min-height: 38px;
+  height: auto;
+  border-radius: 999px;
+  border-color: #d8ba872b;
+  background: #141020c9;
+  color: #ddd5e5;
+  transition: background .2s, border-color .2s;
+}
+
+.mw-playlists-premium .mw-playlists-filters > button[aria-pressed="true"] {
+  background: linear-gradient(135deg,#d9bd90,#b99a65);
+  border-color: #e6cda4;
+  color: #17101c;
+  box-shadow: none;
+}
+
+.mw-playlists-premium .mw-playlists-filters > button[aria-pressed="true"] svg {
+  color: #17101c;
+}
+
+/* Artwork-first cards */
+.mw-playlists-premium .mw-playlists-card {
+  border: 1px solid #d8ba8740;
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 #ffffff0a,
+              0 8px 24px #00000030;
+  transition: border-color .25s, box-shadow .25s;
+}
+
+.mw-playlists-premium .mw-playlists-card:hover {
+  border-color: #d8ba87b3;
+  box-shadow: 0 8px 26px #00000045;
+}
+
+.mw-playlists-premium .mw-playlists-card :is(h2,h3) {
+  font-weight: 550;
+  line-height: 1.25;
+  color: #fff5e7;
+  text-shadow: 0 2px 12px #0009;
+}
+
+.mw-playlists-premium .mw-playlists-card p {
+  color: #e1d9e9;
+  line-height: 1.45;
+  text-shadow: 0 1px 8px #0009;
+}
+
+@media (min-width: 1100px) {
+  .mw-playlists-premium .mw-playlists-stage {
+    gap: 24px;
+  }
+
+  .mw-playlists-premium .mw-playlists-grid {
+    gap: 18px;
+  }
+
+  .mw-playlists-premium .mw-playlists-card {
+    height: auto;
+    min-height: 200px;
+  }
+}
+
+@media (max-width: 600px) {
+  .mw-playlists-premium .mw-playlists-filters > button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mw-playlists-premium .mw-playlists-card,
+  .mw-playlists-premium .mw-playlists-filters > button {
+    transition: none;
+  }
+}
+
+.mw-playlists-vibe {
+  border-color: #d8ba8726;
+  background: linear-gradient(145deg,#1b1529,#0c1020);
+  box-shadow: none;
+}
+
+.mw-playlists-vibe:hover {
+  border-color: #d8ba8799;
+  box-shadow: none;
+}
+
+.mw-playlists-personal {
+  border-color: #d8ba872b;
+  background: linear-gradient(135deg,#191426,#0c1020);
+  padding: 18px;
+}

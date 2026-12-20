@@ -4,6 +4,7 @@ import "@/app/home-reference.css";
 
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
+import UniversalHeader from "@/app/components/layout/UniversalHeader";
 import Sidebar from "@/app/components/layout/Sidebar";
 import NavigationViewHost from "@/app/components/NavigationViewHost";
 import NavigationBoundary from "@/app/components/NavigationBoundary";
@@ -11,6 +12,12 @@ import { useMoonWaveNavigation } from "@/app/context/NavigationContext";
 
 export default function CosmicShell() {
   const { current } = useMoonWaveNavigation();
+
+  const hasUniversalHeader = [
+    "home", "explore", "becalive", "experiences",
+    "sonic-journey", "library", "playlists",
+    "album", "artist", "our-message", "about"
+  ].includes(current.view);
 
   if (current.view === "now-playing") {
     return (
@@ -24,8 +31,15 @@ export default function CosmicShell() {
     <NavigationBoundary>
       <div className="relative isolate flex h-dvh min-h-0 w-full overflow-hidden bg-[#04030f] text-[#f5f2ff]">
         <ResponsiveNavigation />
-        <div className="h-full min-h-0 min-w-0 flex-1 overflow-x-clip overflow-y-auto overscroll-y-contain pb-[calc(var(--mw-player-clearance)+24px)]">
-          <NavigationViewHost />
+        <div className="mw-persistent-main relative h-full min-h-0 min-w-0 flex-1">
+          {hasUniversalHeader && (
+            <div className="mw-persistent-header">
+              <UniversalHeader />
+            </div>
+          )}
+          <div className="mw-persistent-scroll h-full min-h-0 min-w-0 overflow-x-clip overflow-y-auto overscroll-y-contain pb-[calc(var(--mw-player-clearance)+24px)]">
+            <NavigationViewHost />
+          </div>
         </div>
       </div>
     </NavigationBoundary>

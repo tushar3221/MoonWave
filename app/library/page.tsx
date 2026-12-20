@@ -1,5 +1,10 @@
 "use client";
 
+
+import {
+  BECALIVE_AUDIO_EXPERIENCES,
+  BECALIVE_DURATIONS,
+} from "../player/becaliveAudioExperiences";
 import UniversalHeader from "@/app/components/layout/UniversalHeader";
 
 import Image from "next/image";
@@ -29,7 +34,7 @@ interface LibraryModeCard {
   duration: string;
 }
 
-const LIBRARY_MODE_CARDS: LibraryModeCard[] = [
+const LIBRARY_MODE_ART: LibraryModeCard[] = [
   {
     id: "original",
     num: "01",
@@ -103,6 +108,36 @@ const LIBRARY_MODE_CARDS: LibraryModeCard[] = [
     duration: "5:53",
   },
 ];
+
+const LIBRARY_MODE_CARDS: LibraryModeCard[] =
+  BECALIVE_AUDIO_EXPERIENCES.map((edition) => {
+    const existing = LIBRARY_MODE_ART.find(
+      (card) => card.id === edition.id
+    );
+
+    if (!existing) {
+      throw new Error(
+        `Missing Library artwork: ${edition.id}`
+      );
+    }
+
+    const seconds = Math.floor(
+      BECALIVE_DURATIONS[edition.id]
+    );
+
+    const duration =
+      `${Math.floor(seconds / 60)}:` +
+      String(seconds % 60).padStart(2, "0");
+
+    return {
+      ...existing,
+      num: String(edition.number).padStart(2, "0"),
+      title: edition.label,
+      subtitle: edition.focus,
+      duration,
+    };
+  });
+
 
 import {
   Layers as LibraryLayers,

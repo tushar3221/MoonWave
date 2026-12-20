@@ -103,3 +103,36 @@
     display: none;
   }
 }
+
+/* MOONWAVE PERSISTENT HEADER ALIGNMENT */
+.mw-persistent-header {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .mw-persistent-header {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 60;
+    padding-inline: clamp(20px, 2vw, 36px);
+    pointer-events: none;
+  }
+
+  .mw-persistent-header .mw-universal-header {
+    height: 76px;
+    padding: 0;
+  }
+
+  .mw-persistent-header .mw-universal-search,
+  .mw-persistent-header .mw-universal-controls {
+    pointer-events: auto;
+  }
+
+  /* Preserve the original route header's layout space. */
+  .mw-persistent-main:has(> .mw-persistent-header)
+  > .mw-persistent-scroll .mw-universal-header {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
