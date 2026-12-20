@@ -19,6 +19,7 @@ import { useLibrary } from "@/app/context/LibraryProvider";
 export default function PopularSongs() {
   const {
     currentSong,
+    becaliveExperience,
     isPlaying,
     playSong,
     togglePlay,
@@ -66,7 +67,7 @@ export default function PopularSongs() {
 
       <div className="space-y-2">
         {popularSongs.map((song, index) => {
-          const active = currentSong?.id === song.id;
+          const active = currentSong?.id === song.id && (song.id !== "becalive" || becaliveExperience.id === "master");
           const liked = likedSongs.includes(song.id);
           const downloaded = downloadedSongs.includes(song.id);
 

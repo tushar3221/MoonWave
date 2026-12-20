@@ -31,9 +31,11 @@ export default function SearchModal() {
   const {
     songs,
     currentSong,
+    becaliveExperience,
+    isPlaying,
+    togglePlay,
     playSong,
     becaliveExperiences,
-    selectBecalveExperience,
   } = usePlayer();
 
   const featuredTrack = useMemo(() => {
@@ -71,15 +73,15 @@ export default function SearchModal() {
   const selectExperience = async (experience: BecalveExperience) => {
     saveHistory(`BECALIVE · ${experience.label}`);
 
-    // Activate the actual Sonic Engine experience.
-    selectBecalveExperience(experience.id);
-
     setQuery("");
     closeSearch();
 
-    // Start BECALIVE if another track is currently selected.
-    if (featuredTrack && currentSong?.id !== featuredTrack.id) {
-      await playSong(featuredTrack);
+    if (featuredTrack) {
+      if (currentSong?.id === featuredTrack.id && becaliveExperience.id === experience.id) {
+        if (!isPlaying) void togglePlay();
+      } else {
+        await playSong(featuredTrack, experience.id);
+      }
     }
   };
 

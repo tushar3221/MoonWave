@@ -1,0 +1,503 @@
+/* MoonWave — Cosmic Glass global navigation.
+   Specific to the redesigned rail; no styling changes to any route. */
+body:has(aside[aria-label="MoonWave Navigation"])
+aside[aria-label="MoonWave Navigation"].mw-premium-rail {
+  --rail-row: clamp(29px, 4.15dvh, 40px);
+  --rail-text: #f2effb;
+  --rail-muted: #bfb4d1;
+  --rail-gold: #f1d79b;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  gap: 14px !important;
+  padding: 17px 12px calc(var(--mw-player-clearance, 118px) + 14px) !important;
+  overflow: visible;
+  background:
+    linear-gradient(90deg, #10081b22, transparent 55%),
+    url("/moonwave/assets/sidebar-premium/cosmic-glass-bg.webp") right center / 100% 100% no-repeat,
+    #12091f !important;
+  border: 0 !important;
+  border-right: 1px solid #9c59d448 !important;
+}
+
+.mw-premium-rail .mw-rail-main {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 15px;
+}
+
+body:has(aside[aria-label="MoonWave Navigation"])
+aside[aria-label="MoonWave Navigation"].mw-premium-rail .mw-rail-brand {
+  display: grid;
+  grid-template-columns: clamp(38px, 3vw, 50px) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px !important;
+  flex-shrink: 0;
+  min-height: 48px !important;
+  padding: 3px 1px !important;
+  margin: 0 !important;
+  text-decoration: none;
+}
+
+.mw-premium-rail .mw-rail-logo {
+  display: block;
+  width: 100%;
+  height: 42px;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  filter: grayscale(1) brightness(1.18) contrast(1.08);
+}
+
+.mw-premium-rail .mw-rail-brand-name {
+  color: #f0edf5;
+  font-size: clamp(14px, 1.11vw, 18px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -.035em;
+  white-space: nowrap;
+}
+
+.mw-premium-rail .mw-rail-tagline {
+  color: #aaa1b9;
+  font-size: clamp(6.5px, .5vw, 8px);
+  font-weight: 500;
+  letter-spacing: .09em;
+  line-height: 1.8;
+  white-space: nowrap;
+}
+
+body:has(aside[aria-label="MoonWave Navigation"])
+aside[aria-label="MoonWave Navigation"].mw-premium-rail .mw-rail-nav {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  gap: 15px !important;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #725098 transparent;
+  padding-right: 1px;
+  padding-bottom: 5px;
+}
+
+.mw-premium-rail .mw-rail-group {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  gap: 2px;
+}
+
+.mw-premium-rail .mw-rail-group-title {
+  color: var(--rail-gold);
+  margin: 0 0 3px;
+  padding: 0 8px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-transform: uppercase;
+  letter-spacing: .13em;
+}
+
+body:has(aside[aria-label="MoonWave Navigation"])
+aside[aria-label="MoonWave Navigation"].mw-premium-rail nav a.mw-rail-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  gap: 10px !important;
+  height: var(--rail-row) !important;
+  min-height: var(--rail-row) !important;
+  padding: 0 8px !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--rail-text) !important;
+  font-size: clamp(12px, .96vw, 14px) !important;
+  font-weight: 500;
+  text-decoration: none;
+  line-height: 1.2;
+  box-shadow: none !important;
+  transition: background-color .18s, color .18s, border-color .18s;
+}
+
+.mw-premium-rail .mw-rail-link svg {
+  flex: 0 0 17px;
+  height: 17px;
+  width: 17px;
+  stroke-width: 1.65;
+  color: #e0dbe9;
+}
+
+.mw-premium-rail .mw-rail-link-label {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body:has(aside[aria-label="MoonWave Navigation"])
+aside[aria-label="MoonWave Navigation"].mw-premium-rail nav a.mw-rail-link:hover {
+  background: #ffffff08 !important;
+  color: white !important;
+}
+
+body:has(aside[aria-label="MoonWave Navigation"])
+aside[aria-label="MoonWave Navigation"].mw-premium-rail nav a.mw-rail-link[aria-current="page"] {
+  color: #f7f3ff !important;
+  background: linear-gradient(120deg, #a07ad24d, #59427666 60%, #8a55bb55) !important;
+  border-color: #bb87f5a6 !important;
+  border-radius: 9px !important;
+  box-shadow: inset 0 0 14px #a066e346, 0 0 10px #ae74ea19 !important;
+  font-weight: 600;
+}
+
+.mw-premium-rail .mw-rail-link[aria-current="page"] svg {
+  color: #e9dff9;
+}
+
+/* The screenshot is a concept board; keep the live sidebar full-height
+   within the existing shell and above its playback deck. */
+/* Keep account UI fixed below the scrollable navigation. */
+.mw-premium-rail .mw-rail-footer {
+  position: relative;
+  flex: 0 0 auto;
+  margin-top: auto;
+  border-top: 1px solid #d9c8ec42;
+  padding-top: 9px;
+}
+
+.mw-premium-rail .mw-rail-account-details {
+  position: relative;
+}
+
+.mw-premium-rail .mw-rail-account-summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 4px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  list-style: none;
+  cursor: pointer;
+  color: #eeeaf5;
+  transition: border-color .18s, background-color .18s;
+}
+
+.mw-premium-rail .mw-rail-account-summary::-webkit-details-marker {
+  display: none;
+}
+
+.mw-premium-rail .mw-rail-account-summary::marker {
+  content: "";
+}
+
+.mw-premium-rail .mw-rail-account-summary:hover,
+.mw-premium-rail .mw-rail-account-details[open] .mw-rail-account-summary {
+  border-color: #ac8fd62a;
+  background: #ffffff06;
+}
+
+.mw-premium-rail .mw-rail-avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 50%;
+  border: 1px solid #ae91d443;
+  background: url("/moonwave/assets/home-clean/profile.png") center / cover no-repeat, radial-gradient(ellipse at 30% 15%, #7046aa, #171224);
+  color: #d8c6f3;
+}
+
+.mw-premium-rail .mw-rail-account-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.mw-premium-rail .mw-rail-account-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: #f1edf7;
+}
+
+.mw-premium-rail .mw-rail-account-chevron {
+  flex-shrink: 0;
+  color: #a197af;
+  transition: transform .18s;
+}
+
+.mw-premium-rail details[open] .mw-rail-account-chevron {
+  transform: rotate(180deg);
+}
+
+.mw-premium-rail .mw-rail-account-popover {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 7px);
+  left: 0;
+  right: 0;
+  padding: 11px;
+  border: 1px solid #b39bd637;
+  border-radius: 11px;
+  background: #171221;
+  box-shadow: 0 12px 35px #0008;
+}
+
+.mw-premium-rail .mw-rail-popover-name {
+  font-size: 12px;
+  color: #f5efff;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.mw-premium-rail .mw-rail-popover-email {
+  margin-top: 3px;
+  font-size: 10px;
+  color: #bcb1cc;
+  overflow-wrap: anywhere;
+}
+
+.mw-premium-rail .mw-rail-logout {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 7px;
+  margin-top: 9px;
+  padding: 8px 0 0;
+  border-top: 1px solid #ffffff14;
+  color: #e3dced;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.mw-premium-rail .mw-rail-logout:hover {
+  color: #f5b9c5;
+}
+
+.mw-premium-rail .mw-rail-logout:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.mw-premium-rail .mw-rail-footer > section > button {
+  font-size: 11px !important;
+  background: #ffffff06 !important;
+  border-color: #b39bd637 !important;
+  border-radius: 8px !important;
+  padding: 10px 6px !important;
+}
+
+.mw-premium-rail .mw-rail-brand:focus-visible,
+.mw-premium-rail .mw-rail-link:focus-visible,
+.mw-premium-rail .mw-rail-account-summary:focus-visible,
+.mw-premium-rail .mw-rail-logout:focus-visible {
+  outline: 2px solid #e4c391;
+  outline-offset: -2px;
+}
+
+@media (max-height: 850px) {
+  body:has(aside[aria-label="MoonWave Navigation"])
+  aside[aria-label="MoonWave Navigation"].mw-premium-rail {
+    gap: 10px !important;
+    padding-top: 12px !important;
+    padding-bottom: calc(var(--mw-player-clearance, 118px) + 9px) !important;
+  }
+  .mw-premium-rail .mw-rail-main {
+    gap: 11px;
+  }
+  body:has(aside[aria-label="MoonWave Navigation"])
+  aside[aria-label="MoonWave Navigation"].mw-premium-rail .mw-rail-nav {
+    gap: 8px !important;
+  }
+}
+
+@media (max-height: 630px) {
+  body:has(aside[aria-label="MoonWave Navigation"])
+  aside[aria-label="MoonWave Navigation"].mw-premium-rail {
+    --rail-row: 30px;
+  }
+}
+
+/* The existing mobile drawer starts below its menu button. */
+#moonwave-mobile-navigation aside.mw-premium-rail {
+  height: 100%;
+  min-height: 0;
+  width: min(220px, 85vw);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mw-premium-rail .mw-rail-link,
+  .mw-premium-rail .mw-rail-account-summary,
+  .mw-premium-rail .mw-rail-account-chevron {
+    transition: none;
+  }
+}
+
+/* ===== MOONWAVE COSMIC GLASS — LABEL & LOGO REFINEMENT ===== */
+body:has(aside[aria-label="MoonWave Navigation"])
+aside[aria-label="MoonWave Navigation"].mw-cosmic-glass {
+  /* Keep the existing responsive width; prevent an unusably narrow rail. */
+  min-width: 156px !important;
+  padding-inline: 10px !important;
+}
+
+body:has(aside[aria-label="MoonWave Navigation"])
+aside[aria-label="MoonWave Navigation"].mw-cosmic-glass .mw-rail-brand {
+  display: grid !important;
+  grid-template-columns: 46px minmax(0, 1fr) !important;
+  gap: 6px !important;
+  min-height: 48px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Show the silver crescent/wave from the original high-resolution artwork.
+   The crop is display-only; the source image stays intact. */
+.mw-cosmic-glass .mw-rail-logo {
+  display: block !important;
+  width: 46px !important;
+  height: 31px !important;
+  background: url("/moonwave/assets/sidebar-premium/sidebar-mark-source.webp") 49% 14% / 185% auto no-repeat;
+  mix-blend-mode: screen;
+  filter: grayscale(1) contrast(1.14) brightness(1.12);
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.mw-cosmic-glass .mw-rail-brand-name {
+  font-size: 14px !important;
+  line-height: 1.2 !important;
+  font-weight: 700 !important;
+  letter-spacing: -.025em;
+  color: #f8f5ff !important;
+  white-space: nowrap;
+}
+.mw-cosmic-glass .mw-rail-tagline {
+  font-size: 6.2px !important;
+  font-weight: 500 !important;
+  letter-spacing: .055em;
+  line-height: 1.6 !important;
+  color: #cec5e1 !important;
+  white-space: nowrap;
+}
+
+body:has(aside[aria-label="MoonWave Navigation"])
+aside[aria-label="MoonWave Navigation"].mw-cosmic-glass .mw-rail-nav {
+  min-width: 0;
+  width: 100%;
+  padding-inline: 0 !important;
+  overflow-x: hidden;
+}
+.mw-cosmic-glass .mw-rail-group {
+  width: 100%;
+  min-width: 0;
+}
+.mw-cosmic-glass .mw-rail-group-title {
+  padding-inline: 6px;
+  font-size: 9.5px;
+  letter-spacing: .12em;
+}
+
+/* A real two-column grid, not an oversized label competing with its icon. */
+body:has(aside[aria-label="MoonWave Navigation"])
+aside[aria-label="MoonWave Navigation"].mw-cosmic-glass nav a.mw-rail-link {
+  display: grid !important;
+  grid-template-columns: 15px minmax(0, 1fr) !important;
+  align-items: center !important;
+  justify-items: start;
+  gap: 7px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box;
+  padding: 4px 6px !important;
+  height: auto !important;
+  min-height: var(--rail-row) !important;
+  font-size: 12px !important;
+  line-height: 1.25 !important;
+  font-weight: 500;
+}
+
+body:has(aside[aria-label="MoonWave Navigation"])
+aside[aria-label="MoonWave Navigation"].mw-cosmic-glass nav a.mw-rail-link > svg {
+  display: block !important;
+  width: 15px !important;
+  height: 15px !important;
+  min-width: 15px !important;
+  color: #e4deef !important;
+  stroke-width: 1.7;
+}
+
+body:has(aside[aria-label="MoonWave Navigation"])
+aside[aria-label="MoonWave Navigation"].mw-cosmic-glass nav a.mw-rail-link > .mw-rail-link-label {
+  display: block !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+  letter-spacing: 0 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-overflow: clip !important;
+}
+body:has(aside[aria-label="MoonWave Navigation"])
+aside[aria-label="MoonWave Navigation"].mw-cosmic-glass nav a.mw-rail-link[aria-current="page"] {
+  font-weight: 600;
+}
+
+/* More readable labels on genuinely wider sidebars, not just bigger screens. */
+.mw-cosmic-glass .mw-rail-main {
+  container-type: inline-size;
+}
+@container (min-width: 172px) {
+  body:has(aside[aria-label="MoonWave Navigation"])
+  aside[aria-label="MoonWave Navigation"].mw-cosmic-glass nav a.mw-rail-link {
+    grid-template-columns: 17px minmax(0, 1fr) !important;
+    gap: 9px !important;
+    font-size: 13px !important;
+  }
+  body:has(aside[aria-label="MoonWave Navigation"])
+  aside[aria-label="MoonWave Navigation"].mw-cosmic-glass nav a.mw-rail-link > svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+  body:has(aside[aria-label="MoonWave Navigation"])
+  aside[aria-label="MoonWave Navigation"].mw-cosmic-glass .mw-rail-brand {
+    grid-template-columns: 52px minmax(0, 1fr) !important;
+    gap: 7px !important;
+  }
+  .mw-cosmic-glass .mw-rail-logo {
+    width: 52px !important;
+    height: 35px !important;
+  }
+  .mw-cosmic-glass .mw-rail-brand-name {
+    font-size: 15px !important;
+  }
+  .mw-cosmic-glass .mw-rail-tagline {
+    font-size: 6.8px !important;
+  }
+}
+/* ===== END LABEL & LOGO REFINEMENT ===== */

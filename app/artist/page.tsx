@@ -28,7 +28,7 @@ const MODES: {
   { id: "vocal", title: "Vocal Boost", image: "release-01.webp" },
   { id: "atmospheric", title: "Atmosphere", image: "discography-06.webp" },
   { id: "remix", title: "Slowed + Reverb", image: "release-02.webp" },
-  { id: "live", title: "Acoustic Piano Cover", image: "release-04.webp" },
+  { id: "live", title: "Piano-Led Instrumental", image: "release-04.webp" },
   { id: "moonwave-signature", title: "BECALIVE Signature", image: "playlist-02.webp" },
   { id: "original", title: "8D Instrumental", image: "release-03.webp" },
 ];
@@ -49,7 +49,7 @@ export default function ArtistPage() {
   const { openSearch } = useSearchContext();
   const {
     songs, currentSong, isPlaying, playSong,
-    togglePlay, becaliveExperience, selectBecalveExperience
+    togglePlay, becaliveExperience
   } = usePlayer();
 
   const { isFavorite, toggleFavorite } = useLibrary();
@@ -57,17 +57,18 @@ export default function ArtistPage() {
   const [tab, setTab] = useState("Overview");
 
   const song = songs.find(s => s.id === "becalive") ?? null;
-  const playing = Boolean(song && currentSong?.id === song.id && isPlaying);
+  const playing = Boolean(song && currentSong?.id === song.id && becaliveExperience.id === "master" && isPlaying);
 
   const play = () => {
     if (!song) return;
-    if (currentSong?.id === song.id) void togglePlay();
+    if (currentSong?.id === song.id && becaliveExperience.id === "master") void togglePlay();
     else void playSong(song);
   };
 
   const playMode = (id: BecalveExperienceId) => {
-    selectBecalveExperience(id);
-    if (song) void playSong(song);
+    if (!song) return;
+    if (currentSong?.id === song.id && becaliveExperience.id === id) void togglePlay();
+    else void playSong(song, id);
   };
 
   const navigate = (name: string) => {

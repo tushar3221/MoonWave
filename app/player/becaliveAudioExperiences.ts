@@ -1,4 +1,4 @@
-import type { BecalveExperienceId } from "./sonicEngine";
+import type { BecalveExperienceId, BecalvePlaybackId } from "./sonicEngine";
 
 export type AudioAssetStatus = "placeholder" | "ready";
 
@@ -14,7 +14,7 @@ export interface BecaliveAudioExperience {
   status: AudioAssetStatus;
 }
 
-const BECALIVE_REFERENCE = "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive.mp3";
+const BECALIVE_REFERENCE = "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-20261220-152146/becalive.mp3";
 
 export const BECALIVE_AUDIO_EXPERIENCES: BecaliveAudioExperience[] = [
   {
@@ -24,9 +24,9 @@ export const BECALIVE_AUDIO_EXPERIENCES: BecaliveAudioExperience[] = [
     shortLabel: "8D",
     tagline: "An immersive journey moving around the listener.",
     focus: "Immersive Spatial Sound",
-    assetPath: "/songs/becalive-8d.mp3",
+    assetPath: "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-20261220-152146/becalive-8d.mp3",
     fallbackPath: BECALIVE_REFERENCE,
-    status: "placeholder",
+    status: "ready",
   },
   {
     id: "instrumental",
@@ -35,9 +35,9 @@ export const BECALIVE_AUDIO_EXPERIENCES: BecaliveAudioExperience[] = [
     shortLabel: "Instrumental",
     tagline: "Experience the musical arrangement without vocals.",
     focus: "Pure Instrumental",
-    assetPath: "/songs/becalive-instrumental.mp3",
+    assetPath: "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-20261220-152146/becalive-instrumental.mp3",
     fallbackPath: BECALIVE_REFERENCE,
-    status: "placeholder",
+    status: "ready",
   },
   {
     id: "vocal",
@@ -46,9 +46,9 @@ export const BECALIVE_AUDIO_EXPERIENCES: BecaliveAudioExperience[] = [
     shortLabel: "Vocal",
     tagline: "Bring the vocal performance into focus.",
     focus: "Vocal Clarity",
-    assetPath: "/songs/becalive-vocal-boost.mp3",
+    assetPath: "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-20261220-152146/becalive-vocal-boost.mp3",
     fallbackPath: BECALIVE_REFERENCE,
-    status: "placeholder",
+    status: "ready",
   },
   {
     id: "atmospheric",
@@ -57,9 +57,9 @@ export const BECALIVE_AUDIO_EXPERIENCES: BecaliveAudioExperience[] = [
     shortLabel: "Atmosphere",
     tagline: "Explore the atmosphere and expressive effects.",
     focus: "FX Boost",
-    assetPath: "/songs/becalive-atmosphere-fx.mp3",
+    assetPath: "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-20261220-152146/becalive-atmosphere-fx.mp3",
     fallbackPath: BECALIVE_REFERENCE,
-    status: "placeholder",
+    status: "ready",
   },
   {
     id: "remix",
@@ -68,20 +68,20 @@ export const BECALIVE_AUDIO_EXPERIENCES: BecaliveAudioExperience[] = [
     shortLabel: "Slowed",
     tagline: "A slower, spacious and reverberant experience.",
     focus: "Slow Motion & Reverb",
-    assetPath: "/songs/becalive-slowed-reverb.mp3",
+    assetPath: "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-20261220-152146/becalive-slowed-reverb.mp3",
     fallbackPath: BECALIVE_REFERENCE,
-    status: "placeholder",
+    status: "ready",
   },
   {
     id: "live",
     number: 6,
-    label: "Acoustic Piano Cover",
+    label: "Piano-Led Instrumental",
     shortLabel: "Piano",
-    tagline: "BECALIVE reimagined through an acoustic piano arrangement.",
-    focus: "Acoustic Piano",
-    assetPath: "/songs/becalive-acoustic-piano.mp3",
+    tagline: "BECALIVE reimagined through a piano-led instrumental arrangement.",
+    focus: "Piano-Led Arrangement",
+    assetPath: "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-20261220-152146/becalive-acoustic-piano.mp3",
     fallbackPath: BECALIVE_REFERENCE,
-    status: "placeholder",
+    status: "ready",
   },
   {
     id: "moonwave-signature",
@@ -90,9 +90,9 @@ export const BECALIVE_AUDIO_EXPERIENCES: BecaliveAudioExperience[] = [
     shortLabel: "Signature",
     tagline: "An approximately eight-minute human-nature journey, beginning with a beautiful melodic instrumental introduction and unfolding through a calm, smooth musical atmosphere.",
     focus: "Human Nature · Signature Journey",
-    assetPath: "/songs/becalive-signature.mp3",
+    assetPath: "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-20261220-152146/becalive-signature.mp3",
     fallbackPath: BECALIVE_REFERENCE,
-    status: "placeholder",
+    status: "ready",
   },
   {
     id: "original",
@@ -101,9 +101,9 @@ export const BECALIVE_AUDIO_EXPERIENCES: BecaliveAudioExperience[] = [
     shortLabel: "8D Instrumental",
     tagline: "The instrumental experience in immersive spatial sound.",
     focus: "Spatial Instrumental",
-    assetPath: "/songs/becalive-8d-instrumental.mp3",
+    assetPath: "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-20261220-152146/becalive-8d-instrumental.mp3",
     fallbackPath: BECALIVE_REFERENCE,
-    status: "placeholder",
+    status: "ready",
   },
 ];
 
@@ -114,10 +114,36 @@ export function getBecaliveAudioExperience(id: BecalveExperienceId) {
   );
 }
 
-export function getBecaliveAudioSource(id: BecalveExperienceId): string {
+// The original master is not experience #8 (historically called "original").
+export function getBecaliveAudioSource(id: BecalvePlaybackId): string {
+  if (id === "master") return BECALIVE_REFERENCE;
   const experience = getBecaliveAudioExperience(id);
 
   return experience.status === "ready"
     ? experience.assetPath
     : experience.fallbackPath;
+}
+
+// Expected durations in seconds; the media element supplies the authoritative duration.
+export const BECALIVE_DURATIONS: Record<BecalvePlaybackId, number> = {
+  master: 366.367,
+  "spatial-8d": 366.401,
+  instrumental: 366.393,
+  vocal: 366.393,
+  atmospheric: 366.393,
+  remix: 423.393,
+  live: 366.393,
+  "moonwave-signature": 485.198,
+  original: 366.393,
+};
+
+// Only reuse the master lyric timeline for editions with matching timing.
+export function getBecaliveLyricsNotice(id: BecalvePlaybackId): string | null {
+  if (id === "instrumental" || id === "live" || id === "original") {
+    return "Instrumental experience · No vocals";
+  }
+  if (id === "remix" || id === "moonwave-signature") {
+    return "Synchronized lyrics are not available for this version yet.";
+  }
+  return null;
 }

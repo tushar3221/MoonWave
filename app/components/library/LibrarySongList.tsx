@@ -28,6 +28,7 @@ export default function LibrarySongList({
 }: LibrarySongListProps) {
   const {
     currentSong,
+    becaliveExperience,
     isPlaying,
     playSong,
     togglePlay,
@@ -73,7 +74,7 @@ export default function LibrarySongList({
 
       <div className="divide-y divide-white/[0.045]">
         {songs.map((song, index) => {
-          const active = currentSong.id === song.id;
+          const active = currentSong.id === song.id && (song.id !== "becalive" || becaliveExperience.id === "master");
           const playing = active && isPlaying;
           const liked = isFavorite(song.id);
           const downloaded = isDownloaded(song.id);

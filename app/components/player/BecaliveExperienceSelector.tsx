@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { Check, Headphones } from "lucide-react";
 import { usePlayer } from "@/app/context/AudioProvider";
+import type { BecalvePlaybackId } from "@/app/player/sonicEngine";
 import { BECALIVE_AUDIO_EXPERIENCES } from "@/app/player/becaliveAudioExperiences";
 
 interface Props {
@@ -25,16 +26,18 @@ export default function BecaliveExperienceSelector({ variant = "grid" }: Props) 
     songs,
     currentSong,
     becaliveExperience,
-    selectBecalveExperience,
     playSong,
+    isPlaying,
+    togglePlay,
   } = usePlayer();
 
-  const selectExperience = (id: (typeof BECALIVE_AUDIO_EXPERIENCES)[number]["id"]) => {
-    selectBecalveExperience(id);
-
-    if (currentSong?.id !== "becalive") {
-      const song = songs.find((item) => item.id === "becalive");
-      if (song) void playSong(song);
+  const selectExperience = (id: BecalvePlaybackId) => {
+    const song = songs.find((item) => item.id === "becalive");
+    if (!song) return;
+    if (currentSong?.id === song.id && becaliveExperience.id === id) {
+      if (!isPlaying) void togglePlay();
+    } else {
+      void playSong(song, id);
     }
   };
 
@@ -54,7 +57,7 @@ export default function BecaliveExperienceSelector({ variant = "grid" }: Props) 
         </div>
 
         <div className="flex flex-wrap gap-2">
-          {BECALIVE_AUDIO_EXPERIENCES.map((experience) => {
+          {[{ id: "master" as const, shortLabel: "Original", tagline: "The original BECALIVE master." }, ...BECALIVE_AUDIO_EXPERIENCES].map((experience) => {
             const active = becaliveExperience.id === experience.id;
 
             return (
@@ -78,7 +81,7 @@ export default function BecaliveExperienceSelector({ variant = "grid" }: Props) 
         </div>
 
         <p className="mt-3 text-[10px] text-violet-200/55">
-          Reference audio is currently used until the individual experience files are added.
+          Original master and eight dedicated audio versions.
         </p>
       </section>
     );

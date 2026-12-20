@@ -31,7 +31,6 @@ export default function ExperiencesStagePage() {
     togglePlay,
     playSong,
     becaliveExperience,
-    selectBecalveExperience,
   } = usePlayer();
 
   const [commandOpen, setCommandOpen] = useState(false);
@@ -91,25 +90,14 @@ export default function ExperiencesStagePage() {
   }, []);
 
   const launchWorld = (modeId: BecalveExperienceId) => {
-    selectBecalveExperience(modeId);
-
-    if (currentSong?.id === "becalive") {
-      if (isPlaying) {
-        const label =
-          BECALIVE_AUDIO_EXPERIENCES.find(
-            (experience) => experience.id === modeId
-          )?.label ?? "BECALIVE";
-
-        notify(`Planet Stage · ${label}`);
-      } else {
-        void togglePlay();
-      }
-
-      return;
-    }
-
     if (becaliveSong) {
-      void playSong(becaliveSong);
+      if (currentSong?.id === "becalive" && becaliveExperience.id === modeId) {
+        if (!isPlaying) void togglePlay();
+      } else {
+        void playSong(becaliveSong, modeId);
+      }
+      const label = BECALIVE_AUDIO_EXPERIENCES.find((item) => item.id === modeId)?.label ?? "BECALIVE";
+      notify(`Planet Stage · ${label}`);
       return;
     }
 

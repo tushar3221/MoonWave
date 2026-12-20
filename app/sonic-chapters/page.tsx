@@ -89,6 +89,7 @@ export default function SonicChaptersPage() {
   const {
     songs,
     currentSong,
+    becaliveExperience,
     currentTime,
     isPlaying,
     playSong,
@@ -111,11 +112,12 @@ export default function SonicChaptersPage() {
     );
   }, [songs]);
 
-  const activeSong = currentSong ?? becaliveSong;
+  const activeSong = becaliveSong;
+  const isMasterActive = currentSong?.id === activeSong?.id && becaliveExperience.id === "master";
   const activeStage = STAGES.find((s) => s.id === selectedId) ?? STAGES[2];
 
   useEffect(() => {
-    if (!isPlaying || currentTime <= 0) return;
+    if (!isMasterActive || !isPlaying || currentTime <= 0) return;
     let current = STAGES[0];
     for (const st of STAGES) {
       if (currentTime >= st.seconds) {
@@ -125,7 +127,7 @@ export default function SonicChaptersPage() {
     // Preserve playback-driven selection; this effect synchronizes UI with audio time.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelectedId(current.id);
-  }, [currentTime, isPlaying]);
+  }, [currentTime, isPlaying, isMasterActive]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -140,10 +142,11 @@ export default function SonicChaptersPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [openSearch]);
 
-  const handleJumpToSection = () => {
-    if (activeSong && currentSong?.id !== activeSong.id) {
-      void playSong(activeSong);
-    } else if (activeSong && !isPlaying) {
+  const handleJumpToSection = async () => {
+    if (!activeSong) return;
+    if (!isMasterActive) {
+      await playSong(activeSong);
+    } else if (!isPlaying) {
       void togglePlay();
     }
     seek(activeStage.seconds);

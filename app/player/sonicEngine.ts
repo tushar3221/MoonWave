@@ -15,6 +15,8 @@ export type BecalveExperienceId =
   | "atmospheric"
   | "moonwave-signature";
 
+export type BecalvePlaybackId = BecalveExperienceId | "master";
+
 export interface EqBands {
   bass: number;
   mid: number;
@@ -115,6 +117,26 @@ export const SONIC_MODE_ORDER: SonicMode[] = [
   "nightdrive",
 ];
 
+export type BecalvePlaybackExperience = Omit<BecalveExperience, "id"> & {
+  id: BecalvePlaybackId;
+};
+
+export const BECALIVE_MASTER_EXPERIENCE: BecalvePlaybackExperience = {
+  id: "master",
+  number: 0,
+  label: "Original Master",
+  shortLabel: "Original",
+  tagline: "The original BECALIVE recording.",
+  focus: "Original Master",
+  accent: "#f5d28c",
+  glow: "rgba(245, 210, 140, 0.55)",
+  eq: { bass: 0, mid: 0, air: 0 },
+  rate: 1,
+  spatialOrbit: false,
+  orbitSpeed: 0,
+  orbitDepth: 0,
+};
+
 export const BECALIVE_EXPERIENCES: BecalveExperience[] = [
   {
     id: "spatial-8d",
@@ -194,10 +216,10 @@ export const BECALIVE_EXPERIENCES: BecalveExperience[] = [
   {
     id: "live",
     number: 6,
-    label: "Acoustic Piano Cover",
+    label: "Piano-Led Instrumental",
     shortLabel: "Piano",
-    tagline: "BECALIVE reimagined through an acoustic piano arrangement.",
-    focus: "Acoustic Piano",
+    tagline: "BECALIVE reimagined through a piano-led instrumental arrangement.",
+    focus: "Piano-Led Arrangement",
     accent: "#c084fc",
     glow: "rgba(192, 132, 252, 0.55)",
     eq: { bass: 0, mid: 0, air: 0 },

@@ -16,6 +16,7 @@ import "./now-playing-premium.css";
 
 import { getActiveLyricIndex } from "@/lib/lyrics/sync";
 import { useSongLyrics } from "@/app/hooks/useSongLyrics";
+import { getBecaliveLyricsNotice } from "@/app/player/becaliveAudioExperiences";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -36,7 +37,8 @@ import { useMoonWaveNavigation } from "@/app/context/NavigationContext";
 import { useLibrary } from "@/app/context/LibraryProvider";
 import {
   BECALIVE_EXPERIENCES,
-  type BecalveExperience,
+  BECALIVE_MASTER_EXPERIENCE,
+  type BecalvePlaybackExperience,
 } from "@/app/player/sonicEngine";
 
 type PanelTab = "lyrics" | "queue" | "about";
@@ -49,10 +51,10 @@ export default function NowPlayingExact() {
     currentTime,
     isPlaying,
     playSong,
+    togglePlay,
     toggleLike,
     queue,
     becaliveExperience,
-    selectBecalveExperience,
   } = usePlayer();
   const { isFavorite } = useLibrary();
 
@@ -72,10 +74,8 @@ export default function NowPlayingExact() {
 
   const isLiked = activeSong ? isFavorite(activeSong.id) : false;
 
-  const songLyrics = useSongLyrics(
-    activeSong?.id,
-    activeSong?.lyrics ?? []
-  );
+  const lyricsNotice = activeSong?.id === "becalive" ? getBecaliveLyricsNotice(becaliveExperience.id) : null;
+  const songLyrics = useSongLyrics(lyricsNotice ? undefined : activeSong?.id, lyricsNotice ? [] : activeSong?.lyrics ?? []);
 
   // Press "H" to return to Home (/)
   useEffect(() => {
@@ -100,16 +100,13 @@ export default function NowPlayingExact() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [navigate]);
 
-  const handleSelectExp = (exp: BecalveExperience) => {
-    selectBecalveExperience(exp.id);
-    const becaliveTrack = songs.find((s) =>
-      s.title?.toLowerCase().includes("becalive")
-    );
-    if (
-      becaliveTrack &&
-      (!activeSong || !activeSong.title?.toLowerCase().includes("becalive"))
-    ) {
-      void playSong(becaliveTrack);
+  const handleSelectExp = (exp: BecalvePlaybackExperience) => {
+    const track = songs.find((item) => item.id === "becalive");
+    if (!track) return;
+    if (currentSong?.id === track.id && becaliveExperience.id === exp.id) {
+      if (!isPlaying) void togglePlay();
+    } else {
+      void playSong(track, exp.id);
     }
   };
 
@@ -204,7 +201,7 @@ export default function NowPlayingExact() {
             </button>
             {premiumModesOpen && (
               <div className="mw-np-popover" aria-label="Select sonic experience">
-                {BECALIVE_EXPERIENCES.slice(0, 8).map(exp => (
+                {[BECALIVE_MASTER_EXPERIENCE, ...BECALIVE_EXPERIENCES].map(exp => (
                   <button type="button" key={exp.id}
                     aria-pressed={exp.id === becaliveExperience.id}
                     data-hovered={exp.id === hoveredId}
@@ -269,7 +266,7 @@ export default function NowPlayingExact() {
                     ) : <p>{item.line}</p>}
                   </div>
                 );
-              }) : <p className="mw-np-empty">Lyrics are not available for this track yet.</p>}
+              }) : <p className="mw-np-empty">{lyricsNotice ?? "Lyrics are not available for this track yet."}</p>}
             </div>
           )}
 

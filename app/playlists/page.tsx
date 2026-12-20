@@ -110,7 +110,6 @@ export default function PlaylistsPage() {
     playSong,
     togglePlay,
     becaliveExperience,
-    selectBecalveExperience,
   } = usePlayer();
   const { playlists: userPlaylists } = usePlaylists();
 
@@ -158,14 +157,13 @@ export default function PlaylistsPage() {
 
   const handlePlayPlaylistCard = (card: LuxuryPlaylistCard) => {
     if (!becaliveSong) return;
-    selectBecalveExperience(card.mode);
     if (
       currentSong?.id === becaliveSong.id &&
       becaliveExperience.id === card.mode
     ) {
       void togglePlay();
     } else {
-      void playSong(becaliveSong);
+      void playSong(becaliveSong, card.mode);
     }
   };
 
@@ -210,8 +208,7 @@ export default function PlaylistsPage() {
               <button
                 type="button"
                 onClick={() => {
-                  selectBecalveExperience("spatial-8d");
-                  if (becaliveSong) void playSong(becaliveSong);
+                  if (becaliveSong) void playSong(becaliveSong, "spatial-8d");
                 }}
                 aria-label="Spatial 8D Mode"
                 className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0d0928]/85 text-violet-200/85 shadow-[0_6px_20px_rgba(0,0,0,0.4)] backdrop-blur-xl transition hover:bg-cyan-500/25 hover:text-cyan-200"

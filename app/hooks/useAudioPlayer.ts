@@ -12,15 +12,17 @@ import { songs } from "@/app/data/songs";
 import type { Song } from "@/app/types/song";
 import {
   BECALIVE_EXPERIENCES,
+  BECALIVE_MASTER_EXPERIENCE,
   SONIC_PRESETS,
-  type BecalveExperience,
-  type BecalveExperienceId,
+  type BecalvePlaybackExperience,
+  type BecalvePlaybackId,
   type EqBands,
   type SonicMode,
 } from "@/app/player/sonicEngine";
 
 import {
   getBecaliveAudioSource,
+  BECALIVE_DURATIONS,
 } from "@/app/player/becaliveAudioExperiences";
 
 export type RepeatMode =
@@ -63,9 +65,6 @@ export function useAudioPlayer() {
     useRef<StereoPannerNode | null>(null);
 
   const spatialAngleRef =
-    useRef<number>(0);
-
-  const sourceSwitchTokenRef =
     useRef<number>(0);
 
   const playRequestTokenRef =
@@ -135,23 +134,21 @@ export function useAudioPlayer() {
     useState<number>(1);
 
   const [becaliveExperienceId, setBecalveExperienceId] =
-    useState<BecalveExperienceId>("moonwave-signature");
+    useState<BecalvePlaybackId>("master");
+  const selectedExperienceRef = useRef<BecalvePlaybackId>("master");
+  const wantsPlaybackRef = useRef(false);
 
-  const becaliveExperience = useMemo<BecalveExperience>(
+  const becaliveExperience = useMemo<BecalvePlaybackExperience>(
     () =>
       BECALIVE_EXPERIENCES.find((exp) => exp.id === becaliveExperienceId) ??
-      BECALIVE_EXPERIENCES.find((exp) => exp.id === "moonwave-signature") ??
-      BECALIVE_EXPERIENCES[0],
+      BECALIVE_MASTER_EXPERIENCE,
     [becaliveExperienceId]
   );
 
-  // Experience selection changes only the BECALIVE audio version.
-  // Sonic Matrix EQ, spatial controls, and playback speed remain independent.
-  const selectBecalveExperience = useCallback((id: BecalveExperienceId) => {
-    const exp = BECALIVE_EXPERIENCES.find((item) => item.id === id);
-    setBecalveExperienceId(exp?.id ?? "moonwave-signature");
+  const selectBecalveExperience = useCallback((id: BecalvePlaybackId) => {
+    selectedExperienceRef.current = id;
+    setBecalveExperienceId(id);
   }, []);
-
 
   const eqBandsRef = useRef<EqBands>(eqBands);
   useEffect(() => {
@@ -445,14 +442,6 @@ export function useAudioPlayer() {
             context.createStereoPanner();
           panner.pan.value = 0;
 
-          const compressor =
-            context.createDynamicsCompressor();
-          compressor.threshold.value = -14;
-          compressor.knee.value = 18;
-          compressor.ratio.value = 3;
-          compressor.attack.value = 0.005;
-          compressor.release.value = 0.2;
-
           const source =
             context.createMediaElementSource(
               audio
@@ -462,8 +451,7 @@ export function useAudioPlayer() {
           bassFilter.connect(midFilter);
           midFilter.connect(airFilter);
           airFilter.connect(panner);
-          panner.connect(compressor);
-          compressor.connect(analyser);
+          panner.connect(analyser);
           analyser.connect(
             context.destination
           );
@@ -510,118 +498,58 @@ export function useAudioPlayer() {
   // BECALIVE EXPERIENCE SOURCE SWITCHING
   // =====================================================
 
+  // One shared playback path. Source changes cancel older play requests.
+  const startPlayback = useCallback(async (song: Song, id: BecalvePlaybackId, restart: boolean) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const token = ++playRequestTokenRef.current;
+    wantsPlaybackRef.current = true;
+    const source = song.id === "becalive" ? getBecaliveAudioSource(id) : song.audio;
+    const url = new URL(source, window.location.href).href;
+
+    if (restart || audio.src !== url) {
+      audio.pause();
+      audio.src = source;
+      audio.load();
+      audio.playbackRate = playbackRate;
+      setCurrentTime(0);
+      setDuration(song.id === "becalive" ? BECALIVE_DURATIONS[id] : song.duration ?? 0);
+    }
+
+    try {
+      await initializeAudioContext();
+      if (token !== playRequestTokenRef.current || !wantsPlaybackRef.current) return;
+      await audio.play();
+      if (token === playRequestTokenRef.current) setIsPlaying(true);
+    } catch (error) {
+      if (token !== playRequestTokenRef.current) return;
+      wantsPlaybackRef.current = false;
+      setIsPlaying(false);
+      console.error("[MoonWave] PLAY FAILED:", error);
+    }
+  }, [initializeAudioContext, playbackRate]);
+
+  // Support existing consumers which select a version without pressing Play.
+  // Merely navigating never starts audio; a playing version resumes at 0.
   useEffect(() => {
     const audio = audioRef.current;
+    if (!audio || currentSong.id !== "becalive" ||
+        selectedExperienceRef.current !== becaliveExperienceId) return;
 
-    if (!audio || currentSong.id !== "becalive") {
-      return;
+    const source = getBecaliveAudioSource(becaliveExperienceId);
+    if (audio.src === new URL(source, window.location.href).href) return;
+
+    if (wantsPlaybackRef.current) {
+      void startPlayback(currentSong, becaliveExperienceId, true);
+    } else {
+      ++playRequestTokenRef.current;
+      audio.pause();
+      audio.src = source;
+      audio.load();
+      audio.playbackRate = playbackRate;
     }
-
-    const nextSource =
-      getBecaliveAudioSource(becaliveExperienceId);
-
-    const nextUrl =
-      new URL(nextSource, window.location.href).href;
-
-    // Placeholder modes share the same source.
-    // Do not interrupt playback when the file has not changed.
-    if (audio.src === nextUrl) {
-      return;
-    }
-
-    const savedTime = audio.currentTime;
-    const wasPlaying = !audio.paused && !audio.ended;
-    const token = ++sourceSwitchTokenRef.current;
-
-    let settled = false;
-
-    const handleMetadata = () => {
-      if (settled || token !== sourceSwitchTokenRef.current) {
-        return;
-      }
-
-      settled = true;
-      audio.removeEventListener("error", handleError);
-
-      const safeDuration =
-        Number.isFinite(audio.duration)
-          ? audio.duration
-          : currentSong.duration ?? 0;
-
-      const maxSeek =
-        Number.isFinite(audio.duration)
-          ? Math.max(0, audio.duration - 0.05)
-          : savedTime;
-
-      audio.currentTime = Math.min(savedTime, maxSeek);
-
-      setCurrentTime(audio.currentTime);
-      setDuration(safeDuration);
-
-      if (wasPlaying) {
-        void (async () => {
-          try {
-            await initializeAudioContext();
-
-            if (token !== sourceSwitchTokenRef.current) {
-              return;
-            }
-
-            await audio.play();
-
-            if (token === sourceSwitchTokenRef.current) {
-              setIsPlaying(true);
-            }
-          } catch (error) {
-            console.error(
-              "[MoonWave] BECALIVE EXPERIENCE SWITCH FAILED:",
-              error
-            );
-
-            if (token === sourceSwitchTokenRef.current) {
-              setIsPlaying(false);
-            }
-          }
-        })();
-      }
-    };
-
-    const handleError = () => {
-      if (settled || token !== sourceSwitchTokenRef.current) {
-        return;
-      }
-
-      settled = true;
-
-      console.error(
-        "[MoonWave] Could not load BECALIVE experience:",
-        nextSource
-      );
-
-      setIsPlaying(false);
-    };
-
-    audio.addEventListener("loadedmetadata", handleMetadata);
-    audio.addEventListener("error", handleError);
-
-    audio.pause();
-    audio.src = nextSource;
-    audio.load();
-
-    return () => {
-      audio.removeEventListener("loadedmetadata", handleMetadata);
-      audio.removeEventListener("error", handleError);
-
-      if (token === sourceSwitchTokenRef.current) {
-        sourceSwitchTokenRef.current += 1;
-      }
-    };
-  }, [
-    becaliveExperienceId,
-    currentSong.id,
-    currentSong.duration,
-    initializeAudioContext,
-  ]);
+  }, [becaliveExperienceId, currentSong, startPlayback, playbackRate]);
 
   // =====================================================
   // LIVE DSP SYNC (EQ, PLAYBACK RATE, SPATIAL ORBIT)
@@ -723,230 +651,37 @@ export function useAudioPlayer() {
   // PLAY SONG
   // =====================================================
 
-  const playSong =
-    useCallback(
-      async (song: Song) => {
-        const audio =
-          audioRef.current;
+  const playSong = useCallback(async (song: Song, id: BecalvePlaybackId = "master") => {
+    if (!audioRef.current) return;
+    const index = queue.findIndex((item) => item.id === song.id);
+    if (index === -1) {
+      setQueue((old) => [...old, song]);
+      setCurrentIndex(queue.length);
+    } else {
+      setCurrentIndex(index);
+    }
+    selectBecalveExperience(song.id === "becalive" ? id : "master");
+    setCurrentSong(song);
+    await startPlayback(song, id, true);
+  }, [queue, selectBecalveExperience, startPlayback]);
 
-        if (!audio) {
-          console.error(
-            "[MoonWave] Audio element missing"
-          );
+  // Resume the same selected recording, including after navigating.
+  const play = useCallback(async () => {
+    await startPlayback(currentSong, selectedExperienceRef.current, false);
+  }, [currentSong, startPlayback]);
 
-          return;
-        }
+  const pause = useCallback(() => {
+    wantsPlaybackRef.current = false;
+    ++playRequestTokenRef.current;
+    audioRef.current?.pause();
+    setIsPlaying(false);
+  }, []);
 
-        const index =
-          queue.findIndex(
-            (item) =>
-              item.id === song.id
-          );
-
-        if (index === -1) {
-          console.error(
-            "[MoonWave] Song not found in queue:",
-            song.id
-          );
-
-          return;
-        }
-
-        const requestToken = ++playRequestTokenRef.current;
-
-        console.log(
-          "[MoonWave] CLICK:",
-          song.id,
-          song.title
-        );
-
-        console.log(
-          "[MoonWave] AUDIO:",
-          song.audio
-        );
-
-        // -------------------------------------------------
-        // UPDATE UI IMMEDIATELY
-        // -------------------------------------------------
-
-        setCurrentSong(
-          song
-        );
-
-        setCurrentIndex(
-          index
-        );
-
-        setCurrentTime(
-          0
-        );
-
-        setDuration(
-          song.duration ?? 0
-        );
-
-        // -------------------------------------------------
-        // LOAD NEW AUDIO
-        // -------------------------------------------------
-
-        audio.pause();
-
-        audio.currentTime =
-          0;
-
-        audio.src =
-          song.id === "becalive"
-            ? getBecaliveAudioSource(becaliveExperienceId)
-            : song.audio;
-
-        audio.load();
-
-        // -------------------------------------------------
-        // PLAY
-        // -------------------------------------------------
-
-        try {
-          await initializeAudioContext();
-
-          if (requestToken !== playRequestTokenRef.current) return;
-
-          await audio.play();
-
-          if (requestToken !== playRequestTokenRef.current) return;
-
-          console.log("PLAYING:", song.title);
-
-          setIsPlaying(
-            true
-          );
-
-          console.log(
-            "[MoonWave] PLAYING:",
-            song.title
-          );
-        } catch (error) {
-          if (requestToken !== playRequestTokenRef.current) return;
-
-          console.error(
-            "[MoonWave] PLAY FAILED:",
-            error
-          );
-
-          setIsPlaying(
-            false
-          );
-        }
-      },
-      [
-        queue,
-        initializeAudioContext,
-        becaliveExperienceId,
-      ]
-    );
-
-  // =====================================================
-  // PLAY CURRENT
-  // =====================================================
-
-  const play =
-    useCallback(
-      async () => {
-        const audio =
-          audioRef.current;
-
-        if (!audio) {
-          return;
-        }
-
-        try {
-          // If the audio element has no source yet,
-          // load the current song before playing.
-          if (
-            !audio.src ||
-            audio.src === window.location.href
-          ) {
-            audio.src =
-              currentSong.id === "becalive"
-                ? getBecaliveAudioSource(becaliveExperienceId)
-                : currentSong.audio;
-
-            audio.load();
-
-            setCurrentTime(0);
-            setDuration(
-              currentSong.duration ?? 0
-            );
-          }
-
-          await initializeAudioContext();
-
-          await audio.play();
-
-          setIsPlaying(true);
-        } catch (error) {
-          console.error(
-            "[MoonWave] PLAY ERROR:",
-            error
-          );
-
-          setIsPlaying(false);
-        }
-      },
-      [
-        currentSong,
-        initializeAudioContext,
-        becaliveExperienceId,
-      ]
-    );
-
-  // =====================================================
-  // PAUSE
-  // =====================================================
-
-  const pause =
-    useCallback(
-      () => {
-        const audio =
-          audioRef.current;
-
-        if (!audio) {
-          return;
-        }
-
-        audio.pause();
-
-        setIsPlaying(
-          false
-        );
-      },
-      []
-    );
-
-  // =====================================================
-  // TOGGLE PLAY
-  // =====================================================
-
-  const togglePlay =
-    useCallback(
-      () => {
-        const audio =
-          audioRef.current;
-
-        if (!audio) {
-          return;
-        }
-
-        if (audio.paused) {
-          void play();
-        } else {
-          pause();
-        }
-      },
-      [
-        play,
-        pause,
-      ]
-    );
+  const togglePlay = useCallback(() => {
+    if (!audioRef.current) return;
+    if (wantsPlaybackRef.current || !audioRef.current.paused) pause();
+    else void play();
+  }, [play, pause]);
 
   // =====================================================
   // SEEK
@@ -967,8 +702,9 @@ export function useAudioPlayer() {
             0,
             Math.min(
               time,
-              duration ||
-              time
+              Number.isFinite(audio.duration) && audio.duration > 0
+                ? audio.duration
+                : duration || time
             )
           );
 
@@ -1001,7 +737,7 @@ export function useAudioPlayer() {
           "one"
         ) {
           void playSong(
-            queue[currentIndex]
+            queue[currentIndex], selectedExperienceRef.current
           );
 
           return;
@@ -1059,7 +795,8 @@ export function useAudioPlayer() {
         );
 
         void playSong(
-          queue[nextIndex]
+          queue[nextIndex],
+          queue[nextIndex].id === currentSong.id ? selectedExperienceRef.current : "master"
         );
       },
       [
@@ -1067,6 +804,7 @@ export function useAudioPlayer() {
         currentIndex,
         repeatMode,
         shuffle,
+        currentSong.id,
         playSong,
         pause,
       ]
@@ -1142,6 +880,7 @@ export function useAudioPlayer() {
 
     const handleEnded =
       () => {
+        wantsPlaybackRef.current = false;
         void nextSong();
       };
 
@@ -1164,90 +903,16 @@ export function useAudioPlayer() {
   // PLAY PLAYLIST
   // =====================================================
 
-  const playPlaylist =
-    useCallback(
-      (
-        playlistSongs: Song[]
-      ) => {
-        if (
-          playlistSongs.length === 0
-        ) {
-          return;
-        }
-
-        const firstSong =
-          playlistSongs[0];
-
-        setQueue(
-          playlistSongs
-        );
-
-        setHistory([]);
-
-        setCurrentIndex(0);
-
-        setCurrentSong(
-          firstSong
-        );
-
-        setCurrentTime(0);
-
-        setDuration(
-          firstSong.duration ?? 0
-        );
-
-        // Start the selected playlist immediately.
-        // Do not depend on the asynchronous queue state update.
-        const audio =
-          audioRef.current;
-
-        if (!audio) {
-          return;
-        }
-
-        const requestToken = ++playRequestTokenRef.current;
-
-        audio.pause();
-
-        audio.currentTime = 0;
-
-        audio.src =
-          firstSong.id === "becalive"
-            ? getBecaliveAudioSource(becaliveExperienceId)
-            : firstSong.audio;
-
-        audio.load();
-
-        void (
-          async () => {
-            try {
-              await initializeAudioContext();
-
-              if (requestToken !== playRequestTokenRef.current) return;
-
-              await audio.play();
-
-              if (requestToken !== playRequestTokenRef.current) return;
-
-              setIsPlaying(true);
-            } catch (error) {
-              if (requestToken !== playRequestTokenRef.current) return;
-
-              console.error(
-                "[MoonWave] PLAYLIST PLAY FAILED:",
-                error
-              );
-
-              setIsPlaying(false);
-            }
-          }
-        )();
-      },
-      [
-        initializeAudioContext,
-        becaliveExperienceId,
-      ]
-    );
+  const playPlaylist = useCallback((playlistSongs: Song[]) => {
+    if (!playlistSongs.length) return;
+    const firstSong = playlistSongs[0];
+    setQueue(playlistSongs);
+    setHistory([]);
+    setCurrentIndex(0);
+    setCurrentSong(firstSong);
+    selectBecalveExperience("master");
+    void startPlayback(firstSong, "master", true);
+  }, [selectBecalveExperience, startPlayback]);
 
   // =====================================================
   // QUEUE

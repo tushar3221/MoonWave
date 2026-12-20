@@ -35,7 +35,6 @@ export default function ExplorePage() {
     playSong,
     togglePlay,
     becaliveExperience,
-    selectBecalveExperience,
   } = usePlayer();
 
   const [commandOpen, setCommandOpen] = useState(false);
@@ -79,8 +78,7 @@ export default function ExplorePage() {
       return;
     }
 
-    selectBecalveExperience(mode);
-    void playSong(becaliveSong);
+    void playSong(becaliveSong, mode);
   };
 
   return (

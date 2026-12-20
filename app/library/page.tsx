@@ -62,8 +62,8 @@ const LIBRARY_MODE_CARDS: LibraryModeCard[] = [
   {
     id: "live",
     num: "04",
-    title: "Acoustic Piano Cover",
-    subtitle: "Acoustic Piano",
+    title: "Piano-Led Instrumental",
+    subtitle: "Piano-Led Arrangement",
     category: "performance",
     image: "/moonwave/assets/library-premium/card-04.webp",
     duration: "6:12",
@@ -126,7 +126,6 @@ export default function LibraryPage() {
     playSong,
     togglePlay,
     becaliveExperience,
-    selectBecalveExperience,
   } = usePlayer();
   const { isFavorite, toggleFavorite } = useLibrary();
 
@@ -213,7 +212,6 @@ export default function LibraryPage() {
   }, [songs, isFavorite]);
 
   const handlePlayMode = (modeId: BecalveExperienceId) => {
-    selectBecalveExperience(modeId);
     if (!becaliveSong) {
       void togglePlay();
       return;
@@ -221,7 +219,7 @@ export default function LibraryPage() {
     if (currentSong?.id === becaliveSong.id && becaliveExperience.id === modeId) {
       void togglePlay();
     } else {
-      void playSong(becaliveSong);
+      void playSong(becaliveSong, modeId);
     }
   };
 
@@ -602,7 +600,7 @@ export default function LibraryPage() {
                 className={savedExpanded ? "grid grid-cols-1 gap-2.5 md:grid-cols-2" : "hidden"}
               >
                 {savedTracks.map((song) => {
-                  const active = currentSong?.id === song.id;
+                  const active = currentSong?.id === song.id && (song.id !== "becalive" || becaliveExperience.id === "master");
                   const songLiked = isFavorite(song.id);
                   return (
                     <div

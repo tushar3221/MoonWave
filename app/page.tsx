@@ -52,7 +52,6 @@ export default function HomePage() {
     playSong,
     togglePlay,
     becaliveExperience,
-    selectBecalveExperience,
   } = usePlayer();
 
   const becaliveSong = useMemo(() => {
@@ -90,9 +89,9 @@ export default function HomePage() {
   }, [openSearch]);
 
   const handleTriggerExperience = (mode: BecalveExperienceId) => {
-    selectBecalveExperience(mode);
     if (becaliveSong) {
-      void playSong(becaliveSong);
+      if (currentSong?.id === becaliveSong.id && becaliveExperience.id === mode) void togglePlay();
+      else void playSong(becaliveSong, mode);
     } else {
       void togglePlay();
     }
@@ -103,7 +102,7 @@ export default function HomePage() {
       void togglePlay();
       return;
     }
-    if (currentSong?.id === becaliveSong.id) {
+    if (currentSong?.id === becaliveSong.id && becaliveExperience.id === "master") {
       void togglePlay();
     } else {
       void playSong(becaliveSong);
@@ -111,7 +110,7 @@ export default function HomePage() {
   };
 
   const isHeroPlaying = Boolean(
-    isPlaying && becaliveSong && currentSong?.id === becaliveSong.id
+    isPlaying && becaliveSong && currentSong?.id === becaliveSong.id && becaliveExperience.id === "master"
   );
 
   return (

@@ -44,7 +44,6 @@ export default function AlbumPage() {
     playSong,
     togglePlay,
     becaliveExperience,
-    selectBecalveExperience,
   } = usePlayer();
 
   const { isFavorite, toggleFavorite } = useLibrary();
@@ -54,7 +53,8 @@ export default function AlbumPage() {
   const becaliveSong =
     songs.find((song) => song.id === "becalive") ?? null;
 
-  const isCurrent = currentSong?.id === "becalive";
+  const isBecaliveCurrent = currentSong?.id === "becalive";
+  const isCurrent = isBecaliveCurrent && becaliveExperience.id === "master";
   const isLiked = isFavorite("becalive");
 
   const playAlbum = () => {
@@ -70,12 +70,10 @@ export default function AlbumPage() {
   const playExperience = (id: BecalveExperienceId) => {
     if (!becaliveSong) return;
 
-    selectBecalveExperience(id);
-
-    if (isCurrent) {
-      if (!isPlaying) void togglePlay();
+    if (isBecaliveCurrent && becaliveExperience.id === id) {
+      void togglePlay();
     } else {
-      void playSong(becaliveSong);
+      void playSong(becaliveSong, id);
     }
   };
 
@@ -373,7 +371,7 @@ export default function AlbumPage() {
                 const selected =
                   becaliveExperience.id === experience.id;
 
-                const active = selected && isCurrent && isPlaying;
+                const active = selected && isBecaliveCurrent && isPlaying;
 
                 return (
                   <button

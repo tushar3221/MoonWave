@@ -101,6 +101,7 @@ export default function SonicJourneyPage() {
   const {
     songs,
     currentSong,
+    becaliveExperience,
     currentTime,
     isPlaying,
     playSong,
@@ -123,12 +124,13 @@ export default function SonicJourneyPage() {
     );
   }, [songs]);
 
-  const activeSong = currentSong ?? becaliveSong;
+  const activeSong = becaliveSong;
+  const isMasterActive = currentSong?.id === activeSong?.id && becaliveExperience.id === "master";
   const activeChapter =
     CHAPTERS.find((c) => c.id === selectedId) ?? CHAPTERS[2];
 
   useEffect(() => {
-    if (currentSong?.id !== activeSong?.id) return;
+    if (!isMasterActive) return;
     let current = CHAPTERS[0];
     for (const ch of CHAPTERS) {
       if (currentTime >= ch.seconds) {
@@ -138,7 +140,7 @@ export default function SonicJourneyPage() {
     // Preserve playback-driven selection; this effect synchronizes UI with audio time.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelectedId(current.id);
-  }, [currentTime, currentSong?.id, activeSong?.id]);
+  }, [currentTime, isMasterActive]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -160,7 +162,7 @@ export default function SonicJourneyPage() {
 
     setSelectedId(chapter.id);
 
-    if (currentSong?.id !== activeSong.id) {
+    if (!isMasterActive) {
       await playSong(activeSong);
       seek(chapter.seconds);
     } else {

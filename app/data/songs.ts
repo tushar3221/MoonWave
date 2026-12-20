@@ -8,7 +8,7 @@ export const songs: Song[] = [
     artist: "Moon Gupta",
     album: "BECALIVE",
     image: "/covers/becalive.jpg",
-    audio: "/songs/becalive.mp3",
+    audio: "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-20261220-152146/becalive.mp3",
     duration: 366.316,
     durationLabel: "6:06",
     year: 2026,

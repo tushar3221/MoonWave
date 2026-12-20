@@ -50,7 +50,7 @@ export default function OurMessagePage() {
   const {
     songs, currentSong, isPlaying,
     togglePlay, playSong,
-    selectBecalveExperience, becaliveExperience
+    becaliveExperience
   } = usePlayer();
 
   const song = songs.find(s => s.id === "becalive");
@@ -70,24 +70,20 @@ export default function OurMessagePage() {
       return;
     }
 
-    selectBecalveExperience("moonwave-signature");
-
-    if (currentSong?.id !== song.id) {
-      void playSong(song);
-    } else if (!isPlaying) {
-      void togglePlay();
+    if (currentSong?.id === song.id && becaliveExperience.id === "moonwave-signature") {
+      if (!isPlaying) void togglePlay();
+    } else {
+      void playSong(song, "moonwave-signature");
     }
   };
 
   const spatial = () => {
     if (!song) return;
 
-    selectBecalveExperience("spatial-8d");
-
-    if (currentSong?.id !== song.id) {
-      void playSong(song);
-    } else if (!isPlaying) {
-      void togglePlay();
+    if (currentSong?.id === song.id && becaliveExperience.id === "spatial-8d") {
+      if (!isPlaying) void togglePlay();
+    } else {
+      void playSong(song, "spatial-8d");
     }
   };
 

@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { LogIn, LogOut, UserRound, UserPlus, X, LoaderCircle } from "lucide-react";
+import { LogIn, LogOut, UserRound, UserPlus, X, LoaderCircle, ChevronDown } from "lucide-react";
 import { useAuth } from "@/app/context/AuthContext";
 
 type Mode = "login" | "register";
 
-export default function AccountAccess() {
+export default function AccountAccess({ compact = false }: { compact?: boolean } = {}) {
   const { user, loading, error, login, register, logout, clearError } = useAuth();
 
   const [open, setOpen] = useState(false);
@@ -67,6 +67,39 @@ export default function AccountAccess() {
           <LoaderCircle size={15} className="animate-spin" />
           Checking account…
         </div>
+      ) : user && compact ? (
+        <details
+          className="mw-rail-account-details"
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+              event.currentTarget.open = false;
+            }
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.currentTarget.open = false;
+              event.currentTarget.querySelector("summary")?.focus();
+            }
+          }}
+        >
+          <summary className="mw-rail-account-summary">
+            <span className="mw-rail-avatar" aria-hidden="true" />
+            <span className="mw-rail-account-text">
+              <span className="mw-rail-account-name" title={user.displayName}>
+                {user.displayName}
+              </span>
+            </span>
+            <ChevronDown size={14} className="mw-rail-account-chevron" aria-hidden="true" />
+          </summary>
+          <div className="mw-rail-account-popover">
+            <p className="mw-rail-popover-name">{user.displayName}</p>
+            <p className="mw-rail-popover-email">{user.email}</p>
+            <button type="button" onClick={handleLogout} disabled={pending} className="mw-rail-logout">
+              {pending ? <LoaderCircle size={14} className="animate-spin" /> : <LogOut size={14} />}
+              {pending ? "Signing out…" : "Log out"}
+            </button>
+          </div>
+        </details>
       ) : user ? (
         <div className="rounded-xl border border-cyan-300/20 bg-white/[0.035] p-3">
           <div className="flex min-w-0 items-center gap-2.5">

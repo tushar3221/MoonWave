@@ -35,7 +35,6 @@ export default function BecalveUniversePage() {
     togglePlay,
     playSong,
     becaliveExperience,
-    selectBecalveExperience,
   } = usePlayer();
 
   const becaliveSong = useMemo(
@@ -44,7 +43,7 @@ export default function BecalveUniversePage() {
   );
 
   const isBecalvePlaying =
-    isPlaying && currentSong?.id === "becalive";
+    isPlaying && currentSong?.id === "becalive" && becaliveExperience.id === "master";
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -75,7 +74,7 @@ export default function BecalveUniversePage() {
   const handlePlay = () => {
     if (!becaliveSong) return;
 
-    if (currentSong?.id === becaliveSong.id) {
+    if (currentSong?.id === becaliveSong.id && becaliveExperience.id === "master") {
       void togglePlay();
     } else {
       void playSong(becaliveSong);
@@ -93,8 +92,7 @@ export default function BecalveUniversePage() {
       return;
     }
 
-    selectBecalveExperience(mode);
-    void playSong(becaliveSong);
+    void playSong(becaliveSong, mode);
   };
 
   return (
@@ -250,7 +248,7 @@ export default function BecalveUniversePage() {
                   />
 
                   <span className="mw-bc-orb-play">
-                    {selected && isBecalvePlaying ? (
+                    {selected && isPlaying && currentSong?.id === "becalive" ? (
                       <Pause size={23} fill="currentColor" />
                     ) : (
                       <Play size={23} fill="currentColor" />

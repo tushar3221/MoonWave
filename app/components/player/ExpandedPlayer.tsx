@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useMoonWaveNavigation } from "@/app/context/NavigationContext";
 import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
@@ -13,6 +14,7 @@ import {
 import type { Song } from "@/app/types/song";
 import { getActiveLyricIndex } from "@/lib/lyrics/sync";
 import { useSongLyrics } from "@/app/hooks/useSongLyrics";
+import { getBecaliveLyricsNotice } from "@/app/player/becaliveAudioExperiences";
 import { usePlayer } from "@/app/context/AudioProvider";
 import { useLibrary } from "@/app/context/LibraryProvider";
 import { useSearchContext } from "@/app/components/search/SearchProvider";
@@ -61,9 +63,54 @@ export default function ExpandedPlayer({
   } = usePlayer();
   const { isFavorite, toggleFavorite, isDownloaded, toggleDownload } = useLibrary();
   const { openSearch } = useSearchContext();
+  const { navigate } = useMoonWaveNavigation();
+
+  const goHome = useCallback(() => {
+    setShowMoreNote(false);
+    setShowModes(false);
+
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
+    }
+
+    onClose();
+    navigate("/");
+  }, [navigate, onClose]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const handleHomeKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+      const target = event.target as HTMLElement | null;
+
+      if (
+        target &&
+        (
+          target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable
+        )
+      ) return;
+
+      if (event.key.toLowerCase() === "h") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        goHome();
+      }
+    };
+
+    window.addEventListener("keydown", handleHomeKey, true);
+
+    return () =>
+      window.removeEventListener("keydown", handleHomeKey, true);
+  }, [open, goHome]);
 
   const songId = song?.id || "becalive";
-  const songLyrics = useSongLyrics(song?.id, song?.lyrics ?? []);
+  const lyricsNotice = song?.id === "becalive" ? getBecaliveLyricsNotice(becaliveExperience.id) : null;
+  const songLyrics = useSongLyrics(lyricsNotice ? undefined : song?.id, lyricsNotice ? [] : song?.lyrics ?? []);
   const liked = isFavorite(songId);
   const downloaded = isDownloaded(songId);
   const safeDuration = duration > 0 ? duration : song?.duration || 288;
@@ -201,7 +248,7 @@ export default function ExpandedPlayer({
         >
           <header className="mw-ep-header">
             <div className="mw-ep-brand-group">
-              <button type="button" className="mw-ep-back" onClick={closePlayer} aria-label="Close expanded player">
+              <button type="button" className="mw-ep-back" onClick={goHome} aria-label="Return to Home">
                 <ArrowLeft size={22} />
                 <span>H</span>
               </button>
@@ -273,7 +320,7 @@ export default function ExpandedPlayer({
                       >{line.text}</button>
                     </div>
                   );
-                }) : <p className="mw-ep-empty">Lyrics are not available for this track yet.</p>}
+                }) : <p className="mw-ep-empty">{lyricsNotice ?? "Lyrics are not available for this track yet."}</p>}
               </div>
             )}
 

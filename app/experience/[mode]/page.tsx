@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import Link from "next/link";
 import { usePlayer } from "@/app/context/AudioProvider";
 import { BECALIVE_AUDIO_EXPERIENCES } from "@/app/player/becaliveAudioExperiences";
@@ -17,18 +16,11 @@ export default function MoonWaveSubPage({ mode }: Props) {
     togglePlay,
     playSong,
     becaliveExperience,
-    selectBecalveExperience,
   } = usePlayer();
 
   const experience = BECALIVE_AUDIO_EXPERIENCES.find(
     (item) => item.id === mode
   );
-
-  useEffect(() => {
-    if (experience) {
-      selectBecalveExperience(experience.id);
-    }
-  }, [experience, selectBecalveExperience]);
 
   if (!experience) {
     return (
@@ -56,7 +48,7 @@ export default function MoonWaveSubPage({ mode }: Props) {
   const isCurrentExperience = becaliveExperience.id === experience.id;
 
   const handlePlay = () => {
-    if (isBecaliveActive) {
+    if (isBecaliveActive && isCurrentExperience) {
       if (!isPlaying) togglePlay();
       return;
     }
@@ -64,7 +56,7 @@ export default function MoonWaveSubPage({ mode }: Props) {
     const song = songs.find((item) => item.id === "becalive");
 
     if (song) {
-      void playSong(song);
+      void playSong(song, experience.id);
     }
   };
 
@@ -154,9 +146,9 @@ export default function MoonWaveSubPage({ mode }: Props) {
                 disabled={!canPlay}
                 className="rounded-full bg-gradient-to-r from-violet-600 to-cyan-600 px-7 py-3.5 text-sm font-bold text-white shadow-[0_0_30px_rgba(139,92,246,0.25)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {isBecaliveActive && isPlaying
+                {isBecaliveActive && isCurrentExperience && isPlaying
                   ? "BECALIVE Playing"
-                  : isBecaliveActive
+                  : isBecaliveActive && isCurrentExperience
                     ? "Resume BECALIVE"
                     : "Play BECALIVE"}
               </button>

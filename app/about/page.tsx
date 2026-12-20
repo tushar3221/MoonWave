@@ -55,7 +55,7 @@ const milestones = [
 
 export default function AboutPage() {
   const { openSearch } = useSearchContext();
-  const { songs, playSong, selectBecalveExperience } = usePlayer();
+  const { songs, playSong } = usePlayer();
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -81,7 +81,6 @@ export default function AboutPage() {
   }, [openSearch]);
 
   const handleSpatialQuick = () => {
-    selectBecalveExperience("spatial-8d");
     const target =
       songs.find(
         (s) =>
@@ -89,7 +88,7 @@ export default function AboutPage() {
           s.title?.toLowerCase().includes("becalive")
       ) ?? songs[0];
 
-    if (target) void playSong(target);
+    if (target) void playSong(target, "spatial-8d");
   };
 
   return (

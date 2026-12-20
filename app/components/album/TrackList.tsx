@@ -18,6 +18,7 @@ import { useLibrary } from "@/app/context/LibraryProvider";
 export default function TrackList() {
   const {
     currentSong,
+    becaliveExperience,
     isPlaying,
     playSong,
     togglePlay,
@@ -57,7 +58,7 @@ export default function TrackList() {
 
       <div className="overflow-hidden rounded-[23px] border-violet-300/25 bg-[#0b0814]/90 p-2 shadow-[0_18px_55px_rgba(0,0,0,.28)] backdrop-blur-xl">
         {albumSongs.map((song, index) => {
-          const active = currentSong?.id === song.id;
+          const active = currentSong?.id === song.id && (song.id !== "becalive" || becaliveExperience.id === "master");
           const playing = active && isPlaying;
           const liked = likedSongs.includes(song.id);
           const downloaded = downloadedSongs.includes(song.id);
