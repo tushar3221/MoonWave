@@ -118,6 +118,8 @@ export default function PlaylistsPage() {
     currentSong,
     isPlaying,
     playSong,
+    playPlaylist,
+    queue,
     togglePlay,
     becaliveExperience,
   } = usePlayer();
@@ -400,9 +402,22 @@ export default function PlaylistsPage() {
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {userPlaylists.map((pl, idx) => (
+                {userPlaylists.map((pl, idx) => {
+                  const tracks = pl.songs.flatMap(id => {
+                    const track = songs.find(song => song.id === id);
+                    return track ? [track] : [];
+                  });
+
+                  const active =
+                    tracks.length > 0 &&
+                    queue.length === tracks.length &&
+                    queue.every((song, i) => song.id === tracks[i].id) &&
+                    tracks.some(song => song.id === currentSong?.id) &&
+                    becaliveExperience.id === "master";
+
+                  return (
+                    <div key={pl.id} className="relative min-w-0">
                   <Link
-                    key={pl.id}
                     href={`/playlists/${encodeURIComponent(pl.id)}`}
                     prefetch
                     className="group relative flex h-[132px] flex-col justify-between overflow-hidden rounded-2xl bg-[#09061d] p-4 shadow-[0_14px_36px_rgba(0,0,0,0.5)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_46px_rgba(124,58,237,0.34)]"
@@ -437,7 +452,26 @@ export default function PlaylistsPage() {
                       </p>
                     </div>
                   </Link>
-                ))}
+
+                  <button
+                    type="button"
+                    disabled={!tracks.length}
+                    aria-label={`${active && isPlaying ? "Pause" : "Play"} ${pl.title}`}
+                    onClick={() => {
+                      if (active) void togglePlay();
+                      else playPlaylist(tracks);
+                    }}
+                    className="absolute bottom-3 right-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-violet-500 to-cyan-400 text-white shadow-lg transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    {active && isPlaying ? (
+                      <Pause size={17} fill="currentColor" />
+                    ) : (
+                      <Play size={17} fill="currentColor" />
+                    )}
+                  </button>
+                    </div>
+                  );
+                })}
               </div>
             </section>
           )}

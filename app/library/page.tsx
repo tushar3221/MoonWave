@@ -245,10 +245,7 @@ export default function LibraryPage() {
   }, [songs, isFavorite]);
 
   const handlePlayMode = (modeId: BecalveExperienceId) => {
-    if (!becaliveSong) {
-      void togglePlay();
-      return;
-    }
+    if (!becaliveSong) return;
     if (currentSong?.id === becaliveSong.id && becaliveExperience.id === modeId) {
       void togglePlay();
     } else {
@@ -535,7 +532,12 @@ export default function LibraryPage() {
                         />
                       </button>
                       <span className="flex h-9 w-9 items-center justify-center rounded-full bg-violet-600/80 text-white transition group-hover:bg-violet-500">
-                        <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+                        {isSelected && isPlaying &&
+                          currentSong?.id === becaliveSong?.id ? (
+                          <Pause className="h-3.5 w-3.5 fill-current" />
+                        ) : (
+                          <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+                        )}
                       </span>
                     </div>
                   </div>
@@ -587,13 +589,17 @@ export default function LibraryPage() {
                   return (
                     <div
                       key={song.id}
-                      onClick={() => void playSong(song)}
+                      onClick={() => {
+                        if (active) void togglePlay();
+                        else void playSong(song);
+                      }}
                       role="button"
                       tabIndex={0}
                       onKeyDown={(e) => {
                         if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
                           e.preventDefault();
-                          void playSong(song);
+                          if (active) void togglePlay();
+                          else void playSong(song);
                         }
                       }}
                       className={`group flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-[#09061d]/85 p-3 backdrop-blur-xl transition hover:bg-[#130e36] ${

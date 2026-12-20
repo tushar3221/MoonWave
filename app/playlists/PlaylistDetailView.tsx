@@ -6,6 +6,7 @@ import {
   Heart,
   ListPlus,
   Play,
+  Pause,
   Shuffle,
   Sparkles,
 } from "lucide-react";
@@ -46,7 +47,8 @@ export default function PlaylistDetailView({ id }: Props) {
   const {
     currentSong,
     isPlaying,
-    playSong,
+    queue,
+    becaliveExperience,
     playPlaylist,
     togglePlay,
   } = usePlayer();
@@ -95,15 +97,17 @@ export default function PlaylistDetailView({ id }: Props) {
     );
   }
 
+  const playlistActive =
+    playlistSongs.length > 0 &&
+    queue.length === playlistSongs.length &&
+    queue.every((song, i) => song.id === playlistSongs[i].id) &&
+    playlistSongs.some(song => song.id === currentSong?.id) &&
+    becaliveExperience.id === "master";
+
   const handlePlay = () => {
     if (!playlistSongs.length) return;
 
-    if (
-      currentSong &&
-      playlistSongs.some(
-        (song) => song.id === currentSong.id
-      )
-    ) {
+    if (playlistActive) {
       togglePlay();
       return;
     }
@@ -209,19 +213,14 @@ export default function PlaylistDetailView({ id }: Props) {
                           className="group inline-flex items-center gap-3 rounded-full bg-violet-500 px-6 py-3.5 text-sm font-bold text-white shadow-[0_0_35px_rgba(139,92,246,0.3)] transition hover:-translate-y-0.5 hover:bg-violet-400 hover:shadow-[0_0_45px_rgba(139,92,246,0.45)] disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15">
-                            <Play
-                              size={15}
-                              fill="currentColor"
-                              className="ml-0.5"
-                            />
+                            {playlistActive && isPlaying ? (
+                              <Pause size={15} fill="currentColor" />
+                            ) : (
+                              <Play size={15} fill="currentColor" />
+                            )}
                           </span>
 
-                          {isPlaying &&
-                          currentSong &&
-                          playlistSongs.some(
-                            (song) =>
-                              song.id === currentSong.id
-                          )
+                          {playlistActive && isPlaying
                             ? "Pause"
                             : "Play"}
                         </button>
@@ -343,9 +342,16 @@ export default function PlaylistDetailView({ id }: Props) {
                               <button
                                 key={song.id}
                                 type="button"
-                                onClick={() =>
-                                  playSong(song)
-                                }
+                                onClick={() => {
+                                  if (playlistActive && active) {
+                                    togglePlay();
+                                  } else {
+                                    playPlaylist([
+                                      ...playlistSongs.slice(index),
+                                      ...playlistSongs.slice(0, index),
+                                    ]);
+                                  }
+                                }}
                                 className={`group relative grid w-full items-center gap-4 border-b border-white/[0.055] px-4 py-4 text-left transition last:border-b-0 md:grid-cols-[50px_minmax(280px,1.7fr)_minmax(180px,1fr)_90px] md:px-5 ${
                                   active
                                     ? "bg-violet-500/[0.09]"
@@ -381,11 +387,12 @@ export default function PlaylistDetailView({ id }: Props) {
                                       className="object-cover"
                                     />
 
-                                    <span className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition group-hover:opacity-100">
-                                      <Play
-                                        size={17}
-                                        fill="currentColor"
-                                      />
+                                    <span className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-100 transition">
+                                      {playlistActive && active && isPlaying ? (
+                                        <Pause size={17} fill="currentColor" />
+                                      ) : (
+                                        <Play size={17} fill="currentColor" />
+                                      )}
                                     </span>
                                   </span>
 
