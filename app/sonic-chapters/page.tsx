@@ -319,7 +319,7 @@ export default function SonicChaptersPage() {
             <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border-violet-300/35">
               <Image
                 unoptimized
-                src={activeSong?.image || "/covers/becalive.jpg"}
+                src={activeSong?.image || "/covers/becalive-official.png"}
                 alt={activeStage.label}
                 fill
                 sizes="56px"

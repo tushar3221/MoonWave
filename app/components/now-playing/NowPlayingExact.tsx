@@ -215,7 +215,7 @@ export default function NowPlayingExact() {
             )}
           </div>
           <Link href="/becalive" className="mw-np-profile" aria-label="BECALIVE universe">
-            <Image src={activeSong.image || "/covers/becalive.jpg"} alt="" width={42} height={42} unoptimized />
+            <Image src={activeSong.id === "becalive" ? "/covers/becalive-official.png" : activeSong.image || "/covers/becalive-official.png"} alt="" width={42} height={42} unoptimized />
             <PremiumChevronIcon size={16} />
           </Link>
         </div>
@@ -277,7 +277,7 @@ export default function NowPlayingExact() {
               {upNextList.map((song, idx) => (
                 <button key={song.id} type="button" className="mw-np-queue-row" onClick={() => void playSong(song)}>
                   <span>{String(idx + 1).padStart(2, "0")}</span>
-                  <Image src={song.image || "/covers/becalive.jpg"} alt="" width={46} height={46} unoptimized />
+                  <Image src={song.id === "becalive" ? "/covers/becalive-official.png" : song.image || "/covers/becalive-official.png"} alt="" width={46} height={46} unoptimized />
                   <span><strong>{song.title}</strong><small>{song.artist}</small></span><Play size={16} fill="currentColor" />
                 </button>
               ))}

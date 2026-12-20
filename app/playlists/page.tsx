@@ -1,19 +1,31 @@
 "use client";
 
+import UniversalHeader from "@/app/components/layout/UniversalHeader";
+
 import Image from "next/image";
 import "./playlists-reference.css";
 import { getBecaliveAudioExperience } from "../player/becaliveAudioExperiences";
 import {
-  LayoutGrid, Heart, Footprints, Layers, Headphones,
-  Moon, Target, Zap, Flower2, Dumbbell, Plane,
-  PartyPopper, BedDouble, BookOpen
+  LayoutGrid,
+  Heart,
+  Footprints,
+  Layers,
+  Headphones,
+  Moon,
+  Target,
+  Zap,
+  Flower2,
+  Dumbbell,
+  Plane,
+  PartyPopper,
+  BedDouble,
+  BookOpen,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   Activity,
   ArrowRight,
-  Bell,
   ListMusic,
   Pause,
   Play,
@@ -187,59 +199,7 @@ export default function PlaylistsPage() {
 
         <div className="mw-playlists-stage w-full max-w-full px-4 sm:px-6 lg:px-8">
           {/* Top Search & Utility Bar */}
-          <header className="mw-playlists-header flex items-center justify-between gap-4">
-            <div className="hidden w-12 sm:block" />
-
-            <button
-              type="button"
-              onClick={openSearch}
-              className="flex h-10 w-full max-w-[460px] items-center justify-between rounded-full bg-[#0b0822]/80 px-4 text-left text-[12.5px] text-violet-200/75 shadow-[0_8px_28px_rgba(0,0,0,0.45)] backdrop-blur-2xl transition hover:bg-[#130e38]/90 hover:text-white"
-            >
-              <span className="flex items-center gap-2.5 truncate">
-                <Search className="h-3.5 w-3.5 shrink-0 text-violet-300" />
-                <span className="truncate">Search playlists, moods, journeys...</span>
-              </span>
-              <kbd className="ml-2 shrink-0 rounded-full bg-white/[0.08] px-2.5 py-0.5 text-[10px] font-semibold text-violet-200/85">
-                ⌘ K
-              </kbd>
-            </button>
-
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  if (becaliveSong) void playSong(becaliveSong, "spatial-8d");
-                }}
-                aria-label="Spatial 8D Mode"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0d0928]/85 text-violet-200/85 shadow-[0_6px_20px_rgba(0,0,0,0.4)] backdrop-blur-xl transition hover:bg-cyan-500/25 hover:text-cyan-200"
-              >
-                <Activity className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={openSearch}
-                aria-label="Quick Search"
-                className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#0d0928]/85 text-violet-200/85 shadow-[0_6px_20px_rgba(0,0,0,0.4)] backdrop-blur-xl transition hover:bg-violet-500/25 hover:text-white"
-              >
-                <Bell className="h-4 w-4" />
-                <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-cyan-300" />
-              </button>
-              <Link
-                href="/becalive"
-                aria-label="BECALIVE Hub"
-                className="relative h-9 w-9 overflow-hidden rounded-full shadow-[0_0_20px_rgba(139,92,246,0.55)] transition hover:scale-105"
-              >
-                <Image
-                  unoptimized
-                  src="/moonwave/assets/cover.png"
-                  alt="BECALIVE"
-                  fill
-                  sizes="36px"
-                  className="object-cover"
-                />
-              </Link>
-            </div>
-          </header>
+          <UniversalHeader />
 
           {/* Luxury Header & Filter Pills */}
           <section className="mw-playlists-heading space-y-4 pt-1">

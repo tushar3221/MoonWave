@@ -1,5 +1,8 @@
 "use client";
 
+import { getBecalivePlayerIdentity } from "@/app/player/becalivePlayerIdentity";
+
+
 import { Sliders, Headphones } from "lucide-react";
 import { motion } from "framer-motion";
 import { useState } from "react";
@@ -27,10 +30,14 @@ export default function PlayerRight({
   sonicOpen = false,
   onToggleSonic,
 }: Props) {
-  const { isPlaying, sonicMode, spatialOrbit, currentSong } = usePlayer();
+  const { isPlaying, sonicMode, spatialOrbit, currentSong, becaliveExperience } = usePlayer();
   const [experienceOpen, setExperienceOpen] = useState(false);
   const preset = SONIC_PRESETS[sonicMode];
-  const indicatorColor = spatialOrbit ? "#06B6D4" : "#8B5CF6";
+  const identity = getBecalivePlayerIdentity(becaliveExperience.id);
+  const isBecalive = currentSong?.id === "becalive";
+  const indicatorColor = isBecalive
+    ? identity.accent
+    : spatialOrbit ? "#06B6D4" : "#8B5CF6";
 
   return (
     <div className="relative flex shrink-0 items-center gap-1.5 lg:gap-2">
@@ -107,7 +114,7 @@ export default function PlayerRight({
           <span
             className="text-[7px] font-black uppercase tracking-[0.16em] text-cyan-200"
           >
-            {spatialOrbit ? "360°" : preset.shortLabel}
+            {isBecalive ? identity.shortLabel : spatialOrbit ? "360°" : preset.shortLabel}
           </span>
         </div>
 

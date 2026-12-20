@@ -40,7 +40,7 @@ export default function Header() {
           <IconButton label="Notifications" icon={<Bell size={17} />} />
 
           <div className="flex shrink-0 items-center gap-1">
-            <Avatar src="/covers/becalive.jpg" />
+            <Avatar src="/covers/becalive-official.png" />
             <Link
               href="/about"
               prefetch

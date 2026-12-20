@@ -1,13 +1,12 @@
 "use client";
 
+import UniversalHeader from "@/app/components/layout/UniversalHeader";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
 import {
-  Activity,
   ArrowRight,
-  Bell,
-  Search,
   Play,
   Infinity as InfinityIcon,
   Layers,
@@ -96,42 +95,7 @@ export default function AboutPage() {
       <section className="mw-about-hero">
         <div className="mw-about-backdrop" />
 
-        <header className="mw-about-toolbar">
-          <button
-            className="mw-about-search"
-            onClick={openSearch}
-          >
-            <Search size={17} />
-            <span>Search songs, artists, albums...</span>
-            <kbd>⌘ K</kbd>
-          </button>
-
-          <div className="mw-about-utilities">
-            <button
-              onClick={handleSpatialQuick}
-              aria-label="Spatial 8D Mode"
-            >
-              <Activity size={18} />
-            </button>
-
-            <button
-              onClick={openSearch}
-              aria-label="Quick Search"
-            >
-              <Bell size={18} />
-            </button>
-
-            <Link href="/becalive" aria-label="BECALIVE">
-              <Image
-                src="/moonwave/assets/cover.png"
-                alt="BECALIVE"
-                width={40}
-                height={40}
-                unoptimized
-              />
-            </Link>
-          </div>
-        </header>
+        <UniversalHeader />
 
         <div className="mw-about-hero-content">
           <div className="mw-about-intro">

@@ -37,7 +37,7 @@ export default function TopBar() {
         <Bell className="text-white" />
 
         <img
-          src="/covers/becalive.jpg"
+          src="/covers/becalive-official.png"
           alt="Profile"
           className="h-12 w-12 rounded-full border-red-500 object-cover"
         />

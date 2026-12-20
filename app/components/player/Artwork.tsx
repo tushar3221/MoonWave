@@ -1,13 +1,20 @@
 "use client";
 
+import { getBecalivePlayerIdentity } from "@/app/player/becalivePlayerIdentity";
+
+
 import Image from "next/image";
 import { motion } from "framer-motion";
 
 import { usePlayer } from "@/app/context/AudioProvider";
 
 export default function Artwork() {
-  const { currentSong, isPlaying, spatialOrbit } = usePlayer();
-  const accent = spatialOrbit ? "#22d3ee" : currentSong.theme.primary;
+  const { currentSong, isPlaying, spatialOrbit, becaliveExperience } = usePlayer();
+  const identity = getBecalivePlayerIdentity(becaliveExperience.id);
+  const isBecalive = currentSong.id === "becalive";
+  const accent = isBecalive
+    ? identity.accent
+    : spatialOrbit ? "#22d3ee" : currentSong.theme.primary;
 
   return (
     <motion.div
@@ -65,11 +72,14 @@ export default function Artwork() {
         className="relative h-full w-full overflow-hidden rounded-[15px] border-white/[0.16] bg-white/5"
       >
         <Image
-          src={currentSong.image}
-          alt={currentSong.title}
+          src={isBecalive ? identity.image : currentSong.image}
+          alt={isBecalive ? `BECALIVE — ${identity.label}` : currentSong.title}
           fill
           sizes="56px"
-          className="object-cover"
+          className="object-contain transition-all duration-500"
+          style={{
+            filter: isBecalive ? identity.filter : "none",
+          }}
           priority
         />
 

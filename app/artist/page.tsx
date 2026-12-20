@@ -1,12 +1,26 @@
 "use client";
 
+import UniversalHeader from "@/app/components/layout/UniversalHeader";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import {
-  Activity, ArrowRight, Check, Heart, Play, Pause,
-  Plus, Search, Sparkles, Layers, Headphones,
-  Music2, Globe2, Info, AudioLines, Crown
+  Activity,
+  ArrowRight,
+  Check,
+  Heart,
+  Play,
+  Pause,
+  Plus,
+  Sparkles,
+  Layers,
+  Headphones,
+  Music2,
+  Globe2,
+  Info,
+  AudioLines,
+  Crown,
 } from "lucide-react";
 
 import { useSearchContext } from "../components/search/SearchProvider";
@@ -16,7 +30,7 @@ import type { BecalveExperienceId } from "../player/sonicEngine";
 import "./artist-reference.css";
 
 const ASSETS = "/moonwave/assets/artist-premium";
-const COVER = "/covers/becalive.jpg";
+const COVER = "/covers/becalive-official.png";
 
 const MODES: {
   id: BecalveExperienceId;
@@ -90,15 +104,7 @@ export default function ArtistPage() {
         />
         <div className="mw-artist-shade" />
 
-        <header className="mw-artist-toolbar">
-          <button onClick={openSearch} aria-label="Search">
-            <Search size={17} /> <span>Search music, artists, experiences...</span>
-            <kbd>⌘ K</kbd>
-          </button>
-          <button onClick={() => playMode("spatial-8d")} aria-label="Spatial audio">
-            <Activity size={17} /> SPATIAL
-          </button>
-        </header>
+        <UniversalHeader />
 
         <div className="mw-artist-identity">
           <div className="mw-artist-intro">

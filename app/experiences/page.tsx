@@ -1,17 +1,16 @@
 "use client";
 
+import UniversalHeader from "@/app/components/layout/UniversalHeader";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Activity,
   ArrowRight,
   AudioWaveform,
-  Command,
   Orbit,
   Pause,
   Play,
-  Search,
 } from "lucide-react";
 
 import CommandPalette from "../components/command/CommandPalette";
@@ -107,41 +106,7 @@ export default function ExperiencesStagePage() {
   return (
     <main className="mw-experiences-premium">
 
-      <header className="mw-ref-header">
-        <button
-          type="button"
-          className="mw-ref-search"
-          onClick={() => setCommandOpen(true)}
-        >
-          <Search size={19} />
-          <span>Search the BECALIVE universe...</span>
-          <kbd>⌘ K</kbd>
-        </button>
-
-        <div className="mw-ref-tools">
-          <Link href="/now-playing" aria-label="Now Playing">
-            <Activity size={19} />
-          </Link>
-
-          <button
-            type="button"
-            aria-label="Quick actions"
-            onClick={() => setCommandOpen(true)}
-          >
-            <Command size={18} />
-          </button>
-
-          <Link href="/about" aria-label="Moon Gupta">
-            <Image
-              unoptimized
-              width={44}
-              height={44}
-              src="/moonwave/assets/home-clean/profile.png"
-              alt=""
-            />
-          </Link>
-        </div>
-      </header>
+      <UniversalHeader />
 
       <section className="mw-exp-hero">
 

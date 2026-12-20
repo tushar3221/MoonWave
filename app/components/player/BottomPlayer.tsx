@@ -1,5 +1,8 @@
 "use client";
 
+import { getBecalivePlayerIdentity } from "@/app/player/becalivePlayerIdentity";
+
+
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { SkipForward, MoreHorizontal, Pause, Play } from "lucide-react";
@@ -27,6 +30,7 @@ export default function BottomPlayer() {
     duration,
     seek,
     spatialOrbit,
+    becaliveExperience,
   } = usePlayer();
 
   const [queueOpen, setQueueOpen] = useState(false);
@@ -86,7 +90,10 @@ export default function BottomPlayer() {
 
   if (!currentSong) return null;
 
-  const haloEdge = spatialOrbit ? "#06B6D4" : "#8B5CF6";
+  const identity = getBecalivePlayerIdentity(becaliveExperience.id);
+  const haloEdge = currentSong.id === "becalive"
+    ? identity.accent
+    : spatialOrbit ? "#06B6D4" : "#8B5CF6";
 
   return (
     <>
@@ -112,9 +119,7 @@ export default function BottomPlayer() {
           <div
             className="group/player relative isolate overflow-visible rounded-[26px] bg-[#060514]/95 opacity-100 backdrop-blur-3xl transition-all duration-300"
             style={{
-              borderColor: spatialOrbit
-                ? "rgba(6,182,212,0.58)"
-                : "rgba(139,92,246,0.45)",
+              borderColor: `${haloEdge}75`,
               boxShadow: `0 0 32px ${haloEdge}30, 0 0 80px rgba(6,182,212,0.16), 0 24px 90px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.15)`,
             }}
           >
@@ -125,7 +130,7 @@ export default function BottomPlayer() {
               className="pointer-events-none absolute inset-x-[6%] top-0 h-[1.5px]"
               style={{
                 background:
-                  "linear-gradient(90deg,transparent,#8B5CF6,#06B6D4,transparent)",
+                  `linear-gradient(90deg,transparent,${haloEdge},${haloEdge}88,transparent)`,
                 boxShadow: `0 0 14px ${haloEdge}aa`,
               }}
             />

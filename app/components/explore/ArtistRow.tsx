@@ -18,7 +18,7 @@ import type { Song } from "@/app/types/song";
 const artists = [
   {
     name: "Moon Gupta",
-    fallback: "/covers/becalive.jpg",
+    fallback: "/covers/becalive-official.png",
     followers: "2.4M Followers",
   },
   {
@@ -43,7 +43,7 @@ const artists = [
   },
   {
     name: "ODESZA",
-    fallback: "/covers/becalive.jpg",
+    fallback: "/covers/becalive-official.png",
     followers: "6M Followers",
   },
 ];

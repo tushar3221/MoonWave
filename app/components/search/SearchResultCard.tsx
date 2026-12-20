@@ -34,7 +34,7 @@ export default function SearchResultCard({ song }: Props) {
       <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
         <Image
           unoptimized
-          src={song.image || "/covers/becalive.jpg"}
+          src={song.image || "/covers/becalive-official.png"}
           alt={song.title}
           fill
           sizes="56px"

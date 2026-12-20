@@ -1,8 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+import { ArrowLeft, ArrowUpRight, Play, Pause, Headphones } from "lucide-react";
 import { usePlayer } from "@/app/context/AudioProvider";
 import { BECALIVE_AUDIO_EXPERIENCES } from "@/app/player/becaliveAudioExperiences";
+
+const artwork: Record<string, string> = {
+  "spatial-8d": "spatial-8d.png",
+  instrumental: "instrumental.png",
+  vocal: "vocal.png",
+  atmospheric: "atmosphere.png",
+  remix: "remix.png",
+  live: "live.png",
+  "moonwave-signature": "signature.png",
+  original: "orignal.png",
+};
 
 interface Props {
   mode?: string;
@@ -24,19 +37,12 @@ export default function MoonWaveSubPage({ mode }: Props) {
 
   if (!experience) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#05040c] px-6 text-white">
-        <div className="max-w-md text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-violet-300">
-            MOONWAVE
-          </p>
-          <h1 className="mt-4 text-3xl font-bold">Experience not found</h1>
-          <p className="mt-3 text-sm text-violet-200/65">
-            This experience does not exist or its address is invalid.
-          </p>
-          <Link
-            href="/experiences"
-            className="mt-7 inline-flex rounded-full border border-violet-300/30 bg-violet-500/15 px-6 py-3 text-sm font-semibold text-white hover:bg-violet-500/30"
-          >
+      <main className="flex min-h-dvh items-center justify-center bg-[#080611] p-8 text-white">
+        <div className="text-center">
+          <h1 className="font-serif text-3xl text-[#e8d2a1]">
+            Experience not found
+          </h1>
+          <Link href="/experiences" className="mt-6 inline-block text-white/70">
             Return to Planet Stage
           </Link>
         </div>
@@ -44,156 +50,148 @@ export default function MoonWaveSubPage({ mode }: Props) {
     );
   }
 
-  const isBecaliveActive = currentSong?.id === "becalive";
-  const isCurrentExperience = becaliveExperience.id === experience.id;
+  const song = songs.find((item) => item.id === "becalive");
+  const active =
+    currentSong?.id === "becalive" &&
+    becaliveExperience.id === experience.id;
+
+  const playing = active && isPlaying;
+  const cover = `/moonwave/experiences/${artwork[experience.id]}`;
 
   const handlePlay = () => {
-    if (isBecaliveActive && isCurrentExperience) {
-      if (!isPlaying) togglePlay();
+    if (active) {
+      togglePlay();
       return;
     }
-
-    const song = songs.find((item) => item.id === "becalive");
-
-    if (song) {
-      void playSong(song, experience.id);
-    }
+    if (song) void playSong(song, experience.id);
   };
 
-  const canPlay = isBecaliveActive || songs.some(
-    (song) => song.id === "becalive"
-  );
-
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#05040c] px-5 pb-40 pt-10 text-[#f6f4ff] sm:px-8">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-24 h-80 w-80 -translate-x-1/2 rounded-full bg-violet-600/15 blur-[120px]"
-      />
+    <main className="relative isolate min-h-dvh overflow-hidden bg-[#080611] px-5 pb-48 pt-7 text-white sm:px-10 lg:px-14">
 
-      <div className="relative mx-auto max-w-5xl">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-violet-300/15 pb-6">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-cyan-300/75">
-              MOONWAVE · MUSIC BEYOND MUSIC
-            </p>
-            <p className="mt-2 text-sm text-violet-200/60">
-              BECALIVE · Planet Stage
-            </p>
-          </div>
-
-          <Link
-            href="/experiences"
-            className="rounded-full border border-violet-300/25 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-violet-100 transition hover:border-cyan-300/50 hover:bg-violet-500/15"
-          >
-            ← All Experiences
-          </Link>
-        </header>
-
-        <section className="relative mt-12 overflow-hidden rounded-[32px] border border-violet-300/20 bg-gradient-to-br from-[#17102e]/95 via-[#0b0920]/95 to-[#05040c] p-7 shadow-[0_25px_100px_rgba(0,0,0,0.45)] sm:p-12">
-          <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full border border-cyan-300/10" />
-          <div className="absolute -right-10 -top-10 h-44 w-44 rounded-full border border-violet-300/15" />
-
-          <div className="relative">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="rounded-full border border-cyan-300/25 bg-cyan-300/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-200">
-                World {String(experience.number).padStart(2, "0")}
-              </span>
-
-              <span className="rounded-full border border-violet-300/20 bg-white/[0.04] px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-violet-200/70">
-                {experience.status === "ready" ? "Audio ready" : "Audio placeholder"}
-              </span>
-            </div>
-
-            <p className="mt-9 text-xs font-bold uppercase tracking-[0.35em] text-violet-300/70">
-              BECALIVE EXPERIENCE
-            </p>
-
-            <h1 className="mt-3 max-w-3xl text-4xl font-black tracking-tight text-white sm:text-6xl">
-              {experience.label}
-            </h1>
-
-            <p className="mt-5 max-w-2xl text-base leading-7 text-violet-100/75 sm:text-lg">
-              {experience.tagline}
-            </p>
-
-            <div className="mt-9 grid gap-4 border-t border-white/10 pt-6 sm:grid-cols-2">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-violet-300/60">
-                  Audio focus
-                </p>
-                <p className="mt-2 text-sm font-semibold text-white">
-                  {experience.focus}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-violet-300/60">
-                  Experience status
-                </p>
-                <p className="mt-2 text-sm font-semibold text-white">
-                  {experience.status === "ready"
-                    ? "Dedicated audio available"
-                    : "Using the BECALIVE reference recording"}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-9 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={handlePlay}
-                disabled={!canPlay}
-                className="rounded-full bg-gradient-to-r from-violet-600 to-cyan-600 px-7 py-3.5 text-sm font-bold text-white shadow-[0_0_30px_rgba(139,92,246,0.25)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {isBecaliveActive && isCurrentExperience && isPlaying
-                  ? "BECALIVE Playing"
-                  : isBecaliveActive && isCurrentExperience
-                    ? "Resume BECALIVE"
-                    : "Play BECALIVE"}
-              </button>
-
-              <Link
-                href="/now-playing"
-                className="rounded-full border border-white/15 bg-white/[0.04] px-6 py-3.5 text-sm font-semibold text-violet-100 transition hover:bg-white/[0.09]"
-              >
-                Open Now Playing
-              </Link>
-            </div>
-
-            {!canPlay && (
-              <p className="mt-4 text-xs text-amber-200/75">
-                BECALIVE is not currently available in the catalogue.
-              </p>
-            )}
-
-            {experience.status !== "ready" && (
-              <p className="mt-7 max-w-2xl text-xs leading-6 text-violet-200/50">
-                This experience is not yet backed by its own audio file.
-                The current BECALIVE reference recording will play until
-                the dedicated version is added. Selecting this experience
-                does not independently change Sonic Engine processing.
-              </p>
-            )}
-
-            {isCurrentExperience && (
-              <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-cyan-300/65">
-                Selected experience
-              </p>
-            )}
-          </div>
-        </section>
-
-        <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 text-xs text-violet-200/45">
-          <span>One song. Different ways to experience it.</span>
-          <Link
-            href="/becalive"
-            className="transition hover:text-cyan-200"
-          >
-            Explore the BECALIVE Universe →
-          </Link>
-        </footer>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <Image
+          src={cover}
+          alt=""
+          fill
+          sizes="100vw"
+          className="scale-110 object-cover opacity-30 blur-[65px]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#080611] via-[#080611]/70 to-[#080611]/25" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#080611] via-transparent to-[#080611]/50" />
       </div>
+
+      <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5">
+        <div>
+          <p className="text-[10px] uppercase tracking-[0.35em] text-[#d6bb80]">
+            MoonWave
+          </p>
+          <p className="mt-2 text-sm tracking-widest text-white/50">
+            Planet Stage
+          </p>
+        </div>
+
+        <Link
+          href="/experiences"
+          className="inline-flex items-center gap-2 rounded-full border border-[#d6bb80]/25 bg-black/20 px-5 py-3 text-xs text-[#ead6ae] transition hover:bg-white/10"
+        >
+          <ArrowLeft size={15} />
+          All Experiences
+        </Link>
+      </header>
+
+      <section className="mx-auto grid max-w-7xl items-center gap-12 py-12 lg:grid-cols-[1fr_0.85fr] lg:gap-16 lg:py-16">
+
+        <div className="order-2 lg:order-1">
+          <p className="text-xs uppercase tracking-[0.3em] text-[#d6bb80]">
+            Dimension {String(experience.number).padStart(2, "0")} / 08
+          </p>
+
+          <p className="mt-7 text-xs uppercase tracking-[0.35em] text-white/50">
+            BECALIVE
+          </p>
+
+          <h1 className="mt-3 font-serif text-4xl font-normal leading-tight text-[#f0d9a8] sm:text-5xl xl:text-6xl">
+            {experience.label}
+          </h1>
+
+          <p className="mt-4 text-sm italic tracking-wide text-[#e2c996]/75">
+            A Creation for Humanity
+          </p>
+
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-white/65">
+            {experience.tagline}
+          </p>
+
+          <div className="mt-8 flex items-center gap-4">
+            <Headphones size={24} className="text-[#d6bb80]" />
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-white/40">
+                Listening dimension
+              </p>
+              <p className="mt-1 text-sm text-[#ead6ae]">
+                {experience.focus}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-9 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={handlePlay}
+              disabled={!active && !song}
+              className="inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-[#a8894d] via-[#ead5a2] to-[#c4a36a] px-7 py-4 text-sm font-semibold text-[#17101c] shadow-[0_0_35px_rgba(212,175,100,0.2)] transition hover:brightness-110 disabled:opacity-40"
+            >
+              {playing ? <Pause size={18} /> : <Play size={18} fill="currentColor" />}
+              {playing ? "Pause Experience" : active ? "Resume Experience" : "Play Experience"}
+            </button>
+
+            <Link
+              href="/now-playing"
+              className="inline-flex items-center gap-2 rounded-full border border-[#d6bb80]/25 bg-white/[0.04] px-6 py-4 text-sm text-[#ead6ae] transition hover:bg-white/10"
+            >
+              Now Playing
+              <ArrowUpRight size={15} />
+            </Link>
+          </div>
+
+          <p role="status" className="mt-5 text-xs tracking-wide text-white/45">
+            {!active && !song
+              ? "BECALIVE is currently unavailable."
+              : playing
+                ? "Currently playing"
+                : experience.status === "ready"
+                  ? "Dedicated audio edition"
+                  : "Reference recording"}
+          </p>
+        </div>
+
+        <div className="order-1 flex justify-center lg:order-2">
+          <div className="relative aspect-square w-full max-w-[410px] rounded-full border border-[#d6bb80]/35 p-3 shadow-[0_0_80px_rgba(190,145,85,0.15)]">
+            <div className="absolute -inset-3 rounded-full border border-[#d6bb80]/10" />
+            <div className="relative h-full w-full overflow-hidden rounded-full">
+              <Image
+                src={cover}
+                alt={experience.label}
+                fill
+                priority
+                sizes="(max-width: 768px) 80vw, 410px"
+                className="object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 border-t border-[#d6bb80]/15 pt-6">
+        <p className="font-serif text-sm italic text-[#d6bb80]/70">
+          One creation. Eight dimensions.
+        </p>
+
+        <Link href="/becalive" className="text-xs tracking-wide text-[#ead6ae]/75 hover:text-white">
+          Discover BECALIVE →
+        </Link>
+      </footer>
     </main>
   );
 }

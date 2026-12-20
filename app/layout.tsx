@@ -19,8 +19,9 @@ import ThemeGlow from "./components/effects/ThemeGlow";
 
 
 export const metadata: Metadata = {
-  title: "MoonWave",
-  description: "MoonWave — Beyond Sound.",
+  metadataBase: new URL("https://moonwave-delta.vercel.app"),
+  title: "MoonWave — Music Beyond Music",
+  description: "MoonWave — Music Beyond Music. Discover BECALIVE, a creation for humanity.",
 };
 
 export default function RootLayout(

@@ -4,7 +4,7 @@ export const artists: Artist[] = [
   {
     id: "moon-gupta",
     name: "Moon Gupta",
-    image: "/covers/becalive.jpg",
+    image: "/covers/becalive-official.png",
     cover: "/images/moonwave-cosmic-background.png",
     verified: true,
     biography:

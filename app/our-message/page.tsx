@@ -1,10 +1,19 @@
 "use client";
 
+import UniversalHeader from "@/app/components/layout/UniversalHeader";
+
 import Link from "next/link";
 import {
-  Activity, ArrowRight, BookOpen, Heart,
-  Users, Flower2, Infinity as InfinityIcon,
-  Play, Pause, Search, AudioLines, Crosshair
+  ArrowRight,
+  BookOpen,
+  Heart,
+  Users,
+  Flower2,
+  Infinity as InfinityIcon,
+  Play,
+  Pause,
+  AudioLines,
+  Crosshair,
 } from "lucide-react";
 
 import { useSearchContext } from "../components/search/SearchProvider";
@@ -90,17 +99,7 @@ export default function OurMessagePage() {
   return (
     <main className="mw-message-page">
 
-      <header className="mw-message-toolbar">
-        <button onClick={openSearch} className="mw-message-search">
-          <Search size={17} />
-          <span>Search songs, artists, albums, or moods...</span>
-          <kbd>⌘ K</kbd>
-        </button>
-
-        <button onClick={spatial} className="mw-message-spatial">
-          <Activity size={18} /> SPATIAL
-        </button>
-      </header>
+      <UniversalHeader />
 
       <section className="mw-message-hero">
 

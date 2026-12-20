@@ -556,3 +556,12 @@
 
 /* ===== END ABOUT SILVER GALAXY LOGO ===== */
 
+/* OFFICIAL MOONWAVE RELEASE BRAND */
+
+.mw-about-brand img {
+  object-fit: contain !important;
+  filter: none !important;
+  mask: none !important;
+  -webkit-mask: none !important;
+  mix-blend-mode: normal !important;
+}

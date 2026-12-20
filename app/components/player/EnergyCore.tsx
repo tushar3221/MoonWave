@@ -1,5 +1,8 @@
 "use client";
 
+import { getBecalivePlayerIdentity } from "@/app/player/becalivePlayerIdentity";
+
+
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Pause, Play } from "lucide-react";
@@ -12,6 +15,8 @@ export default function EnergyCore() {
     isPlaying,
     togglePlay,
     spatialOrbit,
+    currentSong,
+    becaliveExperience,
     analyserRef,
     dataArrayRef,
   } = usePlayer();
@@ -53,7 +58,10 @@ export default function EnergyCore() {
   }, [isPlaying, analyserRef, dataArrayRef]);
 
   const pulse = isPlaying ? Math.min(energy, 1.16) : 1;
-  const accent = spatialOrbit ? "#22d3ee" : theme.primary;
+  const identity = getBecalivePlayerIdentity(becaliveExperience.id);
+  const accent = currentSong?.id === "becalive"
+    ? identity.accent
+    : spatialOrbit ? "#22d3ee" : theme.primary;
 
   return (
     <div className="relative flex h-[78px] w-[78px] shrink-0 items-center justify-center">
@@ -70,7 +78,7 @@ export default function EnergyCore() {
         }}
         className="absolute h-[76px] w-[76px] rounded-full blur-2xl"
         style={{
-          background: `linear-gradient(135deg,${accent},#ec4899,${theme.secondary})`,
+          background: `linear-gradient(135deg,${accent},${accent}88,${theme.secondary})`,
         }}
       />
 
@@ -92,7 +100,7 @@ export default function EnergyCore() {
         }}
         className="absolute h-[74px] w-[74px] rounded-full p-[2px]"
         style={{
-          background: `conic-gradient(from 0deg,transparent 0deg,#22d3ee 75deg,${theme.primary} 170deg,transparent 230deg,#f0abfc 300deg,transparent 360deg)`,
+          background: `conic-gradient(from 0deg,transparent 0deg,${accent} 75deg,${accent}88 170deg,transparent 230deg,#f0abfc 300deg,transparent 360deg)`,
           boxShadow: `0 0 22px ${accent}75, 0 0 40px ${theme.secondary}38`,
         }}
       >

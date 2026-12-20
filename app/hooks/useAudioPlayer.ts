@@ -23,6 +23,7 @@ import {
 import {
   getBecaliveAudioSource,
   BECALIVE_DURATIONS,
+  BECALIVE_AUDIO_EXPERIENCES,
 } from "@/app/player/becaliveAudioExperiences";
 
 export type RepeatMode =
@@ -722,7 +723,7 @@ export function useAudioPlayer() {
   // NEXT SONG
   // =====================================================
 
-  const nextSong =
+  const nextQueueSong =
     useCallback(
       () => {
         if (
@@ -814,7 +815,7 @@ export function useAudioPlayer() {
   // PREVIOUS SONG
   // =====================================================
 
-  const previousSong =
+  const previousQueueSong =
     useCallback(
       () => {
         if (
@@ -867,6 +868,29 @@ export function useAudioPlayer() {
     );
 
   // =====================================================
+
+  const switchEdition = useCallback((direction: number) => {
+    const ids: BecalvePlaybackId[] = [
+      "master",
+      ...BECALIVE_AUDIO_EXPERIENCES
+        .filter(e => e.status === "ready")
+        .map(e => e.id),
+    ];
+    const index = Math.max(0, ids.indexOf(selectedExperienceRef.current));
+    const target = (index + direction + ids.length) % ids.length;
+    void playSong(currentSong, ids[target]);
+  }, [currentSong, playSong]);
+
+  const nextSong = useCallback(() => {
+    if (currentSong.id === "becalive") switchEdition(1);
+    else nextQueueSong();
+  }, [currentSong.id, switchEdition, nextQueueSong]);
+
+  const previousSong = useCallback(() => {
+    if (currentSong.id === "becalive") switchEdition(-1);
+    else previousQueueSong();
+  }, [currentSong.id, switchEdition, previousQueueSong]);
+
   // AUTO NEXT
   // =====================================================
 
@@ -881,7 +905,7 @@ export function useAudioPlayer() {
     const handleEnded =
       () => {
         wantsPlaybackRef.current = false;
-        void nextSong();
+        void nextQueueSong();
       };
 
     audio.addEventListener(
@@ -896,7 +920,7 @@ export function useAudioPlayer() {
       );
     };
   }, [
-    nextSong,
+    nextQueueSong,
   ]);
 
   // =====================================================
@@ -1208,10 +1232,8 @@ export function useAudioPlayer() {
     isDownloaded,
 
     // Status
-    hasNext:
-      queue.length > 1,
-    hasPrevious:
-      queue.length > 1 ||
+    hasNext: currentSong.id === "becalive" || queue.length > 1,
+    hasPrevious: currentSong.id === "becalive" || queue.length > 1 ||
       history.length > 0,
 
     // Playback

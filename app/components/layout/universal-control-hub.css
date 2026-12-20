@@ -1,0 +1,142 @@
+
+/* MoonWave Universal Control Hub */
+
+.mw-universal-hub {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+html body .mw-universal-hub > .mw-universal-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border: 1px solid rgba(219, 190, 137, .32);
+  border-radius: 50%;
+  color: #ead8b6;
+  background: radial-gradient(
+    circle at 30% 20%,
+    rgba(112, 73, 169, .22),
+    rgba(8, 6, 20, .94) 75%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.08),
+    0 5px 20px rgba(0,0,0,.35);
+  cursor: pointer;
+  transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+
+html body .mw-universal-hub > .mw-universal-control:hover {
+  transform: translateY(-2px);
+  border-color: rgba(234, 210, 166, .85);
+  box-shadow: 0 0 22px rgba(157, 90, 255, .35);
+}
+
+.mw-universal-control:focus-visible {
+  outline: 2px solid #e8d2a1;
+  outline-offset: 4px;
+}
+
+.mw-universal-orb {
+  overflow: hidden;
+}
+
+.mw-universal-orb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.mw-universal-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(440px, calc(100vw - 28px));
+  max-height: 90dvh;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid rgba(219,190,137,.3);
+  border-radius: 26px;
+  color: #f4e8d5;
+  background: #0c0919;
+  box-shadow: 0 0 80px rgba(108,56,200,.24);
+}
+
+.mw-universal-dialog::backdrop {
+  background: rgba(3,2,12,.72);
+  backdrop-filter: blur(9px);
+}
+
+.mw-universal-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(219,190,137,.12);
+  font-size: 10px;
+  letter-spacing: .24em;
+  color: #d8bf8b;
+}
+
+.mw-universal-panel-heading button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.05);
+}
+
+.mw-universal-account {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+}
+
+.mw-universal-account h2 {
+  font-family: Georgia, serif;
+  font-size: 28px;
+  color: #ead6ae;
+}
+
+.mw-universal-account > p {
+  font-size: 13px;
+  color: rgba(255,255,255,.55);
+}
+
+.mw-universal-account > a {
+  padding: 12px 15px;
+  border: 1px solid rgba(219,190,137,.15);
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.mw-universal-account > a:hover {
+  background: rgba(139,92,246,.12);
+}
+
+@media (max-width: 600px) {
+  .mw-universal-hub {
+    gap: 6px;
+  }
+
+  html body .mw-universal-hub > .mw-universal-control {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mw-universal-control {
+    transition: none !important;
+  }
+}

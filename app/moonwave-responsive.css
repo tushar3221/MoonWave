@@ -579,3 +579,15 @@ and (orientation: landscape) {
     overflow-y: auto;
   }
 }
+
+/* OFFICIAL MOONWAVE RELEASE BRAND */
+
+.mw-universe-logo {
+  background: url('/moonwave/assets/sidebar-logo.png')
+    center / contain no-repeat !important;
+  mask: none !important;
+  -webkit-mask: none !important;
+  filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}

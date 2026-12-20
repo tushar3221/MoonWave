@@ -5,7 +5,7 @@ export const albums: Album[] = [
     id: "becalive",
     title: "BECALIVE",
     artist: "Moon Gupta",
-    cover: "/covers/becalive.jpg",
+    cover: "/covers/becalive-official.png",
     year: 2026,
     genre: "Cinematic Electronic Pop",
     description:

@@ -1,5 +1,8 @@
 "use client";
 
+import { getBecalivePlayerIdentity } from "@/app/player/becalivePlayerIdentity";
+
+
 import { useState, type MouseEvent } from "react";
 import { usePlayer } from "@/app/context/AudioProvider";
 import { formatTime } from "@/app/utils/formatTime";
@@ -12,13 +15,18 @@ export default function Progress() {
     seek,
     currentSong,
     spatialOrbit,
+    becaliveExperience,
   } = usePlayer();
 
   const [hoverRatio, setHoverRatio] = useState<number | null>(null);
 
-  const primary = currentSong?.theme?.primary ?? "#a855f7";
+  const identity = getBecalivePlayerIdentity(becaliveExperience.id);
+  const isBecalive = currentSong?.id === "becalive";
+  const primary = isBecalive
+    ? identity.accent
+    : currentSong?.theme?.primary ?? "#a855f7";
   const secondary = currentSong?.theme?.secondary ?? "#ec4899";
-  const beamMid = spatialOrbit ? "#22d3ee" : "#d946ef";
+  const beamMid = isBecalive ? identity.accent : spatialOrbit ? "#22d3ee" : "#d946ef";
   const safeProgress = Math.min(100, Math.max(0, progress || 0));
 
   const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {

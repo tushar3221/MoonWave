@@ -55,7 +55,7 @@ export default function HeroSection() {
           className="relative h-52 w-52 overflow-hidden rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,0.55)] sm:h-60 sm:w-60"
         >
           <Image
-            src="/covers/becalive.jpg"
+            src="/covers/becalive-official.png"
             alt="BECALIVE"
             fill
             priority
@@ -199,7 +199,7 @@ export default function HeroSection() {
             className="relative h-full w-full overflow-hidden rounded-4xl bg-black/20 shadow-[0_40px_100px_rgba(0,0,0,0.6)]"
           >
             <Image
-              src="/covers/becalive.jpg"
+              src="/covers/becalive-official.png"
               alt="BECALIVE"
               fill
               priority

@@ -501,3 +501,15 @@ aside[aria-label="MoonWave Navigation"].mw-cosmic-glass nav a.mw-rail-link[aria-
   }
 }
 /* ===== END LABEL & LOGO REFINEMENT ===== */
+
+/* OFFICIAL MOONWAVE RELEASE BRAND */
+
+.mw-premium-rail .mw-rail-logo {
+  background: url('/moonwave/assets/sidebar-logo.png')
+    center / contain no-repeat !important;
+  mask: none !important;
+  -webkit-mask: none !important;
+  filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}

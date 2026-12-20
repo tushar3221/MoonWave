@@ -302,7 +302,7 @@ export default function SearchModal() {
                     <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
                       <Image
                         unoptimized
-                        src={featuredTrack.image || "/moonwave/assets/cover.png"}
+                        src={featuredTrack.image || "/covers/becalive-official.png"}
                         alt={featuredTrack.title}
                         fill
                         sizes="48px"

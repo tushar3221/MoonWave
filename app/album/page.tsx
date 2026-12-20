@@ -1,5 +1,7 @@
 "use client";
 
+import UniversalHeader from "@/app/components/layout/UniversalHeader";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -14,7 +16,6 @@ import {
   Music2,
   Pause,
   Play,
-  Search,
   Shuffle,
   Sparkles,
   Waves,
@@ -23,14 +24,28 @@ import {
 import { useSearchContext } from "../components/search/SearchProvider";
 import { usePlayer } from "../context/AudioProvider";
 import { useLibrary } from "../context/LibraryProvider";
-import { BECALIVE_AUDIO_EXPERIENCES } from "../player/becaliveAudioExperiences";
+import { BECALIVE_AUDIO_EXPERIENCES, BECALIVE_DURATIONS } from "../player/becaliveAudioExperiences";
 import type { BecalveExperienceId } from "../player/sonicEngine";
 
 import "./album-reference.css";
 
 const HERO = "/moonwave/assets/album-premium/hero.webp";
-const COVER = "/covers/becalive.jpg";
-const ASSETS = "/moonwave/assets/album-premium";
+const COVER = "/covers/becalive-official.png";
+const EXPERIENCE_ART: Record<BecalveExperienceId, string> = {
+  "spatial-8d": "spatial-8d.png",
+  instrumental: "instrumental.png",
+  vocal: "vocal.png",
+  atmospheric: "atmosphere.png",
+  remix: "remix.png",
+  live: "live.png",
+  "moonwave-signature": "signature.png",
+  original: "orignal.png",
+};
+
+function formatDuration(seconds: number) {
+  const total = Math.floor(seconds);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
 
 type AlbumTab = "tracks" | "experiences" | "about" | "credits";
 
@@ -75,6 +90,19 @@ export default function AlbumPage() {
     } else {
       void playSong(becaliveSong, id);
     }
+  };
+
+  const shuffleAlbum = () => {
+    if (!becaliveSong) return;
+    const editions = BECALIVE_AUDIO_EXPERIENCES.filter(
+      (edition) => !isBecaliveCurrent || edition.id !== becaliveExperience.id
+    );
+    if (!editions.length) return;
+
+    const random = new Uint32Array(1);
+    window.crypto.getRandomValues(random);
+    const next = editions[random[0] % editions.length];
+    if (next) void playSong(becaliveSong, next.id);
   };
 
   useEffect(() => {
@@ -127,30 +155,7 @@ export default function AlbumPage() {
       <div className="mw-album-content">
 
         {/* Top navigation */}
-        <header className="mw-album-topbar">
-          <div className="mw-album-breadcrumb">
-            <Disc3 size={17} />
-            <span>MOONWAVE</span>
-            <span className="mw-album-separator">/</span>
-            <span>ALBUM</span>
-          </div>
-
-          <div className="mw-album-tools">
-            <button
-              type="button"
-              onClick={openSearch}
-              aria-label="Search"
-              className="mw-album-tool"
-            >
-              <Search size={18} />
-              <kbd>⌘ K</kbd>
-            </button>
-
-            <Link href="/now-playing" className="mw-album-tool" aria-label="Now Playing">
-              <Activity size={18} />
-            </Link>
-          </div>
-        </header>
+        <UniversalHeader />
 
         {/* Album hero */}
         <section className="mw-album-hero">
@@ -217,8 +222,9 @@ export default function AlbumPage() {
 
               <button
                 type="button"
-                onClick={playAlbum}
+                onClick={shuffleAlbum}
                 disabled={!becaliveSong}
+                title="Play a random sonic edition"
                 className="mw-album-secondary"
               >
                 <Shuffle size={17} />
@@ -369,7 +375,7 @@ export default function AlbumPage() {
             <div className="mw-album-experience-grid">
               {BECALIVE_AUDIO_EXPERIENCES.map((experience) => {
                 const selected =
-                  becaliveExperience.id === experience.id;
+                  isBecaliveCurrent && becaliveExperience.id === experience.id;
 
                 const active = selected && isBecaliveCurrent && isPlaying;
 
@@ -378,11 +384,12 @@ export default function AlbumPage() {
                     type="button"
                     key={experience.id}
                     onClick={() => playExperience(experience.id)}
+                    disabled={!becaliveSong}
                     className={`mw-album-experience ${selected ? "selected" : ""}`}
                   >
                     <div className="mw-album-experience-art">
                       <Image
-                        src={`${ASSETS}/card-${String(experience.number).padStart(2, "0")}.webp`}
+                        src={`/moonwave/experiences/${EXPERIENCE_ART[experience.id]}`}
                         alt=""
                         fill
                         unoptimized
@@ -401,6 +408,9 @@ export default function AlbumPage() {
                       </small>
                     </div>
 
+                    <span className="mw-album-edition-duration">
+                      {formatDuration(BECALIVE_DURATIONS[experience.id])}
+                    </span>
                     <span className="mw-album-experience-play">
                       {active ? (
                         <Pause size={16} fill="currentColor" />
@@ -493,7 +503,7 @@ export default function AlbumPage() {
         </div>
 
         <section className="mw-album-sonic-strip">
-          <h2>Eight Sonic<br />Dimensions</h2>
+          <h2>Eight Sonic Dimensions</h2>
 
           {BECALIVE_AUDIO_EXPERIENCES.map((experience) => (
             <button
@@ -505,13 +515,13 @@ export default function AlbumPage() {
               className="mw-album-sonic-card"
             >
               <Image
-                src={`${ASSETS}/card-${String(experience.number).padStart(2, "0")}.webp`}
+                src={`/moonwave/experiences/${EXPERIENCE_ART[experience.id]}`}
                 alt=""
                 fill
                 unoptimized
                 sizes="140px"
               />
-              <span>{experience.shortLabel}</span>
+              <span>{experience.label}</span>
             </button>
           ))}
         </section>

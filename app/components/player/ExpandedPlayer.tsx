@@ -11,6 +11,8 @@ import {
   Pause, Play, Repeat, Repeat1, Search, Share2, Shuffle, SkipBack,
   SkipForward, Volume2, VolumeX, Waves, X,
 } from "lucide-react";
+import type { CSSProperties } from "react";
+import { getBecalivePlayerIdentity } from "@/app/player/becalivePlayerIdentity";
 import type { Song } from "@/app/types/song";
 import { getActiveLyricIndex } from "@/lib/lyrics/sync";
 import { useSongLyrics } from "@/app/hooks/useSongLyrics";
@@ -109,6 +111,14 @@ export default function ExpandedPlayer({
   }, [open, goHome]);
 
   const songId = song?.id || "becalive";
+  const isBecalive = songId === "becalive";
+  const identity = getBecalivePlayerIdentity(becaliveExperience.id);
+  const accent = isBecalive ? identity.accent : "#e6c38a";
+
+  const identityStyle = {
+    "--ep-accent": accent,
+    "--ep-cover-filter": isBecalive ? identity.filter : "none",
+  } as CSSProperties;
   const lyricsNotice = song?.id === "becalive" ? getBecaliveLyricsNotice(becaliveExperience.id) : null;
   const songLyrics = useSongLyrics(lyricsNotice ? undefined : song?.id, lyricsNotice ? [] : song?.lyrics ?? []);
   const liked = isFavorite(songId);
@@ -222,7 +232,7 @@ export default function ExpandedPlayer({
     }
   };
 
-  const cover = song?.id === "becalive" ? "/moonwave/assets/becalive-cover-hd.png" : song?.image || "/covers/becalive.jpg";
+  const cover = song?.id === "becalive" ? "/covers/becalive-official.png" : song?.image || "/covers/becalive-official.png";
 
   const closePlayer = () => {
     setShowMoreNote(false);
@@ -244,6 +254,8 @@ export default function ExpandedPlayer({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
           className="mw-ep-premium"
+
+          data-edition={isBecalive ? becaliveExperience.id : "master"}
           data-playing={isPlaying}
         >
           <header className="mw-ep-header">
@@ -253,7 +265,7 @@ export default function ExpandedPlayer({
                 <span>H</span>
               </button>
               <Link href="/" onClick={closePlayer} className="mw-ep-brand" aria-label="MoonWave home">
-                
+
 <Image
   src="/moonwave/assets/sidebar-logo.png"
   alt=""
@@ -264,7 +276,7 @@ export default function ExpandedPlayer({
 />
 
                 <span><strong>MoonWave</strong><small>MUSIC BEYOND MUSIC</small></span>
-                
+
               </Link>
             </div>
             <div className="mw-ep-header-actions">
@@ -288,6 +300,7 @@ export default function ExpandedPlayer({
           <div className="mw-ep-track">
             <h1>{song?.title || "BECALIVE"}</h1>
             <p>A CREATION FOR HUMANITY</p>
+
             <div className="mw-ep-track-divider" aria-hidden="true" />
             <div className="mw-ep-track-links">
               <Link href="/experiences" onClick={closePlayer}><Compass size={37} strokeWidth={1.5} /><span>Explore<br />Experiences</span></Link>
@@ -330,7 +343,7 @@ export default function ExpandedPlayer({
                 {upNext.length === 0 && <p className="mw-ep-empty">Your queue is empty.</p>}
                 {upNext.map((item, index) => (
                   <button type="button" key={`${item.id}-${index}`} className="mw-ep-queue-item" onClick={() => void playSong(item)}>
-                    <Image src={item.image || "/covers/becalive.jpg"} alt="" width={43} height={43} unoptimized />
+                    <Image src={item.id === "becalive" ? "/covers/becalive-official.png" : item.image || "/covers/becalive-official.png"} alt="" width={43} height={43} unoptimized />
                     <span><strong>{item.title}</strong><small>{item.artist}</small></span><Play size={16} fill="currentColor" />
                   </button>
                 ))}
@@ -340,7 +353,8 @@ export default function ExpandedPlayer({
             {activeTab === "about" && (
               <div className="mw-ep-tab-content mw-ep-about">
                 <h2>{song?.title || "BECALIVE"}</h2>
-                <p>{song?.artist || "Moon Gupta"} · {becaliveExperience.label}</p>
+                <p>{song?.artist || "Moon Gupta"} · {identity.label}</p>
+                {isBecalive && <p>{identity.description}</p>}
                 <p>A musical message about humanity, kindness and connection.</p>
                 <Link href="/our-message" onClick={closePlayer}>Our Message</Link>
               </div>
@@ -353,7 +367,7 @@ export default function ExpandedPlayer({
                     <span key={i} style={{ height: `${20 + 78 * Math.abs(Math.sin(i * .35))}%`, animationDelay: `${-i * .06}s` }} />
                   ))}
                 </div>
-                <p>{spatialOrbit ? "Spatial 3D Orbit Active" : "Harmonic Field Ready"}</p>
+                <p>{isBecalive ? identity.description : spatialOrbit ? "Spatial 3D Orbit Active" : "Harmonic Field Ready"}</p>
                 <button type="button" onClick={toggleSpatialOrbit} aria-pressed={spatialOrbit}>{spatialOrbit ? "Disable Spatial 3D" : "Enable Spatial 3D"}</button>
               </div>
             )}
@@ -366,11 +380,23 @@ export default function ExpandedPlayer({
             </section>
           )}
 
-          <footer className="mw-ep-footer">
+          <footer className="mw-ep-footer" style={identityStyle}>
             <div className="mw-ep-footer-track">
-              <Image src={cover} alt={song?.title || "BECALIVE"} width={78} height={78} unoptimized />
-              <div><strong>{song?.title || "BECALIVE"}</strong><small>{becaliveExperience.shortLabel}</small></div>
-              <span className="mw-ep-pure">PURE</span>
+              <Image
+                src={cover}
+                alt={song?.title || "BECALIVE"}
+                width={78}
+                height={78}
+                unoptimized
+                style={{ filter: isBecalive ? identity.filter : "none" }}
+              />
+              <div><strong>{song?.title || "BECALIVE"}</strong><small>{isBecalive ? identity.label : song?.artist}</small>
+                {isBecalive && (
+                  <span className="mw-ep-footer-description">
+                    {identity.description}
+                  </span>
+                )}</div>
+
               <button type="button" onClick={() => toggleFavorite(songId)} aria-label={liked ? "Unlike" : "Like"} aria-pressed={liked}><Heart size={25} fill={liked ? "currentColor" : "none"} /></button>
             </div>
 

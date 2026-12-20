@@ -1,5 +1,7 @@
 "use client";
 
+import UniversalHeader from "@/app/components/layout/UniversalHeader";
+
 import Image from "next/image";
 import "./journey-reference.css";
 
@@ -12,10 +14,7 @@ import {
   Orbit,
   Crown,
   Waves,
-  Bell,
-  Maximize2,
   Search,
-  Settings,
   Sparkles,
 } from "lucide-react";
 import CommandPalette from "@/app/components/command/CommandPalette";
@@ -195,48 +194,7 @@ export default function SonicJourneyPage() {
       </div>
 
       {/* Top Search & Utility Bar */}
-      <header className="mw-journey-header relative z-10 mx-auto flex w-full max-w-[1400px] items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={openSearch}
-          className="mx-auto flex h-10 w-full max-w-[440px] items-center justify-between rounded-full bg-[#0c0921]/90 px-4 text-left text-xs text-violet-200/65 backdrop-blur-xl transition hover:border-cyan-300/40 hover:text-white"
-        >
-          <span className="flex items-center gap-2 truncate">
-            <Search className="h-3.5 w-3.5 text-violet-300/75" />
-            <span>Search the BECALIVE universe...</span>
-          </span>
-          <kbd className="ml-2 rounded-md bg-white/[0.06] px-2 py-0.5 text-[10px] text-violet-200/80">
-            ⌘ K
-          </kbd>
-        </button>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setCommandOpen(true)}
-            aria-label="Notifications"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#100b29]/90 text-violet-200/80 transition hover:text-white"
-          >
-            <Bell className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate("/now-playing")}
-            aria-label="Open Now Playing Stage"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#100b29]/90 text-violet-200/80 transition hover:text-white"
-          >
-            <Maximize2 className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate("/about")}
-            aria-label="Settings & About"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#100b29]/90 text-violet-200/80 transition hover:text-white"
-          >
-            <Settings className="h-4 w-4" />
-          </button>
-        </div>
-      </header>
+      <UniversalHeader />
 
       {/* Sonic Journey Main Stage */}
       <div className="mw-journey-stage relative z-10 mx-auto flex w-full max-w-[1400px] flex-col">
@@ -388,7 +346,7 @@ export default function SonicJourneyPage() {
             <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-white/10">
               <Image
                 unoptimized
-                src="/moonwave/assets/becalive-cover-hd.png"
+                src="/covers/becalive-official.png"
                 alt={activeChapter.label}
                 fill
                 sizes="56px"

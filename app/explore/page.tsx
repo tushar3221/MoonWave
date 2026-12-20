@@ -1,14 +1,13 @@
 "use client";
 
+import UniversalHeader from "@/app/components/layout/UniversalHeader";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
-  Activity,
-  Command,
   Play,
   Pause,
-  Search,
   Sparkles,
   X,
 } from "lucide-react";
@@ -83,45 +82,7 @@ export default function ExplorePage() {
 
   return (
     <main className="mw-explore-premium">
-      <header className="mw-ref-header">
-        <button
-          type="button"
-          className="mw-ref-search"
-          onClick={openSearch}
-        >
-          <Search size={19} />
-          <span>Search the BECALIVE universe...</span>
-          <kbd>⌘ K</kbd>
-        </button>
-
-        <div className="mw-ref-tools">
-          <button
-            type="button"
-            aria-label="Spatial 8D"
-            onClick={() => handleSelectMode("spatial-8d")}
-          >
-            <Activity size={19} />
-          </button>
-
-          <button
-            type="button"
-            aria-label="Quick actions"
-            onClick={() => setCommandOpen(true)}
-          >
-            <Command size={18} />
-          </button>
-
-          <Link href="/becalive" aria-label="BECALIVE hub">
-            <Image
-              unoptimized
-              width={44}
-              height={44}
-              src="/moonwave/assets/home-clean/profile.png"
-              alt=""
-            />
-          </Link>
-        </div>
-      </header>
+      <UniversalHeader />
 
       <section className="mw-explore-hero">
         <div className="mw-explore-hero-copy">

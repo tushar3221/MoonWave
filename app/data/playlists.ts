@@ -6,7 +6,7 @@ export const playlists: Playlist[] = [
     title: "BECALIVE — Complete Universe",
     description:
       "The flagship MoonWave experience—built to explore BECALIVE across all eight listening dimensions.",
-    cover: "/covers/becalive.jpg",
+    cover: "/covers/becalive-official.png",
     creator: "MoonWave",
     followers: "2.4M",
     songs: ["becalive"],

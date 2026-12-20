@@ -943,3 +943,38 @@ input[data-moonwave-search-input]:focus-visible {
   box-shadow: none !important;
   border: none;
 }
+
+/* MOONWAVE OFFICIAL LOGO BLENDING */
+
+.mw-rail-logo,
+.mw-universe-logo,
+.mw-ep-brand::before,
+.mw-np-brand img,
+img[src="/moonwave/assets/sidebar-logo.png"] {
+  mix-blend-mode: screen !important;
+  filter: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* Full cinematic About logo */
+.mw-about-brand img {
+  mix-blend-mode: screen !important;
+  object-fit: contain !important;
+  filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+
+  mask-image: radial-gradient(
+    ellipse at center,
+    black 55%,
+    transparent 100%
+  ) !important;
+}
+
+.mw-about-brand {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}

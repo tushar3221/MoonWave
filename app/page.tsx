@@ -1,16 +1,15 @@
 "use client";
 
-import Image from "next/image";
+import UniversalHeader from "@/app/components/layout/UniversalHeader";
+
+
 import "./home-reference.css";
 import Link from "next/link";
 import { useEffect, useMemo } from "react";
 import {
-  Activity,
   ArrowRight,
-  Command,
   Pause,
   Play,
-  Search,
   Sparkles,
 } from "lucide-react";
 
@@ -115,18 +114,7 @@ export default function HomePage() {
 
   return (
     <div className="mw-reference-home">
-      <header className="mw-ref-header">
-        <div className="mw-mobile-home-brand" aria-label="MoonWave — Music beyond music">
-          <span className="mw-universe-logo" aria-hidden="true" />
-          <div><strong>MoonWave</strong><small>Music beyond music</small></div>
-        </div>
-        <button className="mw-ref-search" onClick={openSearch}><Search size={19}/><span>Search the BECALIVE universe...</span><kbd>⌘ K</kbd></button>
-        <div className="mw-ref-tools">
-          <button aria-label="Spatial 8D" onClick={() => handleTriggerExperience("spatial-8d")}><Activity size={19}/></button>
-          <button aria-label="Quick actions" onClick={openSearch}><Command size={18}/></button>
-          <Link href="/becalive" aria-label="BECALIVE hub"><Image unoptimized width={44} height={44} src="/moonwave/assets/home-clean/profile.png" alt=""/></Link>
-        </div>
-      </header>
+      <UniversalHeader />
       <section className="mw-ref-hero">
         <div className="mw-ref-eyebrow">THE BECALIVE UNIVERSE</div>
         <h1>BECALIVE</h1>

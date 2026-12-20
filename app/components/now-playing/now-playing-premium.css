@@ -148,3 +148,72 @@ body:has(.mw-np-premium) .mw-bottom-player-dock input[type="range"] { accent-col
 @media(prefers-reduced-motion:reduce) {
   .mw-np-premium *, .mw-np-premium *::before,.mw-np-premium *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
 }
+
+
+/* OFFICIAL PLAYER COVER OVERLAY */
+
+.mw-np-premium {
+  background-image:
+    url('/covers/becalive-official.png'),
+    url('/moonwave/assets/now-playing-premium/hero.webp') !important;
+  background-size: 22% 45%, 100% 100% !important;
+  background-position: 16.795% 35.455%, center !important;
+  background-repeat: no-repeat !important;
+}
+
+
+/* PREMIUM OFFICIAL COVER */
+
+.mw-np-premium {
+    background-image:
+        url('/moonwave/assets/now-playing-premium/hero.webp') !important;
+    background-size: 100% 100% !important;
+    background-position: center !important;
+    isolation: isolate;
+}
+
+.mw-np-premium::before {
+    content: "";
+    position: absolute;
+    left: 13.1%;
+    top: 19.5%;
+    width: 22%;
+    aspect-ratio: 1 / 1;
+    background: #100a18
+        url('/covers/becalive-official.png')
+        center / contain no-repeat;
+    border: 1.5px solid #d7a1ff;
+    border-radius: 12px;
+    box-shadow:
+        0 0 8px #d7a1ff88,
+        0 0 26px #d7a1ff55,
+        0 18px 45px #0009;
+    pointer-events: none;
+    z-index: -1;
+}
+
+@media (max-width: 767px) {
+    .mw-np-premium::before {
+        border-radius: 8px;
+        box-shadow: 0 0 14px #d7a1ff66;
+    }
+}
+
+
+/* FINAL COVER ALIGNMENT */
+
+@media (min-width: 1024px) {
+  .mw-np-premium::before {
+    left: 24%;
+    top: 41.9%;
+    width: max(22.5%, 45.5vh);
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%);
+    border-radius: 18px;
+    border: 1.5px solid #ffdbac;
+    box-shadow:
+      0 0 8px #ffdbac88,
+      0 0 24px #d19aff55,
+      0 16px 40px #0008;
+  }
+}

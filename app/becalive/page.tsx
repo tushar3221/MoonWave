@@ -1,17 +1,16 @@
 "use client";
 
+import UniversalHeader from "@/app/components/layout/UniversalHeader";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo } from "react";
 import {
-  Activity,
   ArrowRight,
   AudioLines,
-  Command,
   Crown,
   Pause,
   Play,
-  Search,
 } from "lucide-react";
 
 import { useSearchContext } from "../components/search/SearchProvider";
@@ -98,45 +97,7 @@ export default function BecalveUniversePage() {
   return (
     <main className="mw-becalive-premium">
 
-      <header className="mw-ref-header">
-        <button
-          type="button"
-          className="mw-ref-search"
-          onClick={openSearch}
-        >
-          <Search size={19} />
-          <span>Search the BECALIVE universe...</span>
-          <kbd>⌘ K</kbd>
-        </button>
-
-        <div className="mw-ref-tools">
-          <button
-            type="button"
-            aria-label="Spatial 8D"
-            onClick={() => handleMode("spatial-8d")}
-          >
-            <Activity size={19} />
-          </button>
-
-          <button
-            type="button"
-            aria-label="Quick actions"
-            onClick={openSearch}
-          >
-            <Command size={18} />
-          </button>
-
-          <Link href="/now-playing" aria-label="Now Playing">
-            <Image
-              unoptimized
-              width={44}
-              height={44}
-              src="/moonwave/assets/home-clean/profile.png"
-              alt=""
-            />
-          </Link>
-        </div>
-      </header>
+      <UniversalHeader />
 
       <section className="mw-bc-hero">
 
@@ -147,7 +108,7 @@ export default function BecalveUniversePage() {
 
           <div className="mw-bc-cover">
             <Image
-              src="/moonwave/assets/becalive-cover-hd.png"
+              src="/covers/becalive-official.png"
               alt="BECALIVE — A Creation for Humanity"
               fill
               priority
