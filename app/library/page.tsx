@@ -4,7 +4,6 @@ import UniversalHeader from "@/app/components/layout/UniversalHeader";
 
 import Image from "next/image";
 import "./library-reference.css";
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   Heart,
@@ -12,7 +11,6 @@ import {
   List,
   Pause,
   Play,
-  Search,
   Sparkles,
 } from "lucide-react";
 

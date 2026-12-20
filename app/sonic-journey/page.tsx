@@ -14,13 +14,11 @@ import {
   Orbit,
   Crown,
   Waves,
-  Search,
   Sparkles,
 } from "lucide-react";
 import CommandPalette from "@/app/components/command/CommandPalette";
 import { useSearchContext } from "@/app/components/search/SearchProvider";
 import { usePlayer } from "@/app/context/AudioProvider";
-import { useMoonWaveNavigation } from "@/app/context/NavigationContext";
 
 interface JourneyChapter {
   id: string;
@@ -95,7 +93,6 @@ const JOURNEY_ICONS = [
 ];
 
 export default function SonicJourneyPage() {
-  const { navigate } = useMoonWaveNavigation();
   const { openSearch } = useSearchContext();
   const {
     songs,

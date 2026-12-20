@@ -16,7 +16,6 @@ import {
   Crosshair,
 } from "lucide-react";
 
-import { useSearchContext } from "../components/search/SearchProvider";
 import { usePlayer } from "../context/AudioProvider";
 import "./message-reference.css";
 
@@ -54,7 +53,6 @@ const PHILOSOPHY = [
 ];
 
 export default function OurMessagePage() {
-  const { openSearch } = useSearchContext();
 
   const {
     songs, currentSong, isPlaying,
@@ -86,15 +84,6 @@ export default function OurMessagePage() {
     }
   };
 
-  const spatial = () => {
-    if (!song) return;
-
-    if (currentSong?.id === song.id && becaliveExperience.id === "spatial-8d") {
-      if (!isPlaying) void togglePlay();
-    } else {
-      void playSong(song, "spatial-8d");
-    }
-  };
 
   return (
     <main className="mw-message-page">

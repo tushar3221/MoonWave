@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 
 import { useSearchContext } from "../components/search/SearchProvider";
-import { usePlayer } from "../context/AudioProvider";
 import "./about-reference.css";
 
 const ASSETS = "/moonwave/assets/about-premium";
@@ -54,7 +53,6 @@ const milestones = [
 
 export default function AboutPage() {
   const { openSearch } = useSearchContext();
-  const { songs, playSong } = usePlayer();
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -79,16 +77,6 @@ export default function AboutPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [openSearch]);
 
-  const handleSpatialQuick = () => {
-    const target =
-      songs.find(
-        (s) =>
-          s.id === "becalive" ||
-          s.title?.toLowerCase().includes("becalive")
-      ) ?? songs[0];
-
-    if (target) void playSong(target, "spatial-8d");
-  };
 
   return (
     <main className="mw-about-page">

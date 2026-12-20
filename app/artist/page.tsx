@@ -23,7 +23,6 @@ import {
   Crown,
 } from "lucide-react";
 
-import { useSearchContext } from "../components/search/SearchProvider";
 import { usePlayer } from "../context/AudioProvider";
 import { useLibrary } from "../context/LibraryProvider";
 import type { BecalveExperienceId } from "../player/sonicEngine";
@@ -60,7 +59,6 @@ const ARTIST_ARTWORK: Record<string, string> = {
 };
 
 export default function ArtistPage() {
-  const { openSearch } = useSearchContext();
   const {
     songs, currentSong, isPlaying, playSong,
     togglePlay, becaliveExperience

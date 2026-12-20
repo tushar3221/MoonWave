@@ -24,12 +24,10 @@ import {
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
-  Activity,
   ArrowRight,
   ListMusic,
   Pause,
   Play,
-  Search,
   Sparkles,
 } from "lucide-react";
 
