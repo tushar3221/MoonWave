@@ -1,5 +1,7 @@
 import CosmicShell from '../components/CosmicShell';
 import "./globals.css";
+import "./moonwave-responsive.css";
+import MobileNavigation from "./components/layout/MobileNavigation";
 import type { Metadata } from "next";
 import { AudioProvider } from "./context/AudioProvider";
 import { AuthProvider } from "./context/AuthContext";
@@ -42,6 +44,7 @@ export default function RootLayout(
                 <PlaylistProvider>
                   <SearchProvider>
                     <CosmicShell />
+                    <MobileNavigation />
                     <SearchModal />
                     <BottomPlayer />
                   </SearchProvider>

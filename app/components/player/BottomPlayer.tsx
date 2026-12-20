@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { SkipForward, MoreHorizontal, Pause, Play } from "lucide-react";
 
 import Controls from "./Controls";
 import Progress from "./Progress";
@@ -31,6 +31,7 @@ export default function BottomPlayer() {
 
   const [queueOpen, setQueueOpen] = useState(false);
   const [sonicOpen, setSonicOpen] = useState(false);
+  const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
 
   const dockRef = useRef<HTMLDivElement>(null);
   const hasSong = Boolean(currentSong);
@@ -39,32 +40,49 @@ export default function BottomPlayer() {
     const root = document.documentElement;
     const dock = dockRef.current;
 
-    if (!hasSong || !dock) {
-      root.style.setProperty("--mw-player-clearance", "0px");
-      return;
-    }
-
     const updateClearance = () => {
-      const height = Math.ceil(
-        dock.getBoundingClientRect().height
-      );
+      const navigation = document.querySelector<HTMLElement>(".mw-mobile-navigation");
+      const navigationHeight = navigation?.getBoundingClientRect().height ?? 0;
+      const dockHeight = hasSong && dock ? dock.getBoundingClientRect().height : 0;
 
       root.style.setProperty(
         "--mw-player-clearance",
-        `${height}px`
+        `${Math.ceil(navigationHeight + dockHeight)}px`
       );
     };
 
     updateClearance();
 
     const observer = new ResizeObserver(updateClearance);
-    observer.observe(dock);
+    const navigation = document.querySelector<HTMLElement>(".mw-mobile-navigation");
+    if (dock) observer.observe(dock);
+    if (navigation) observer.observe(navigation);
+    window.addEventListener("resize", updateClearance);
 
     return () => {
       observer.disconnect();
+      window.removeEventListener("resize", updateClearance);
       root.style.removeProperty("--mw-player-clearance");
     };
   }, [hasSong]);
+
+  useEffect(() => {
+    if (!mobileToolsOpen) return;
+    const dismiss = (event: PointerEvent) => {
+      if (event.target instanceof Node && !dockRef.current?.contains(event.target)) {
+        setMobileToolsOpen(false);
+      }
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileToolsOpen(false);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [mobileToolsOpen]);
 
   if (!currentSong) return null;
 
@@ -81,7 +99,7 @@ export default function BottomPlayer() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.97 }}
                 transition={{ duration: 0.2 }}
-                className="absolute bottom-[calc(100%+12px)] right-0 z-50"
+                className="mw-sonic-popover absolute bottom-[calc(100%+12px)] right-0 z-50"
               >
                 <SonicMatrixHUD
                   variant="popover"
@@ -112,7 +130,7 @@ export default function BottomPlayer() {
               }}
             />
 
-            <div className="relative grid min-h-[82px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3.5 py-2 sm:px-5 md:min-h-[92px] md:grid-cols-[minmax(200px,0.78fr)_minmax(320px,1.42fr)_auto] md:gap-4 lg:px-6">
+            <div className="mw-desktop-player-grid relative grid min-h-[82px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3.5 py-2 sm:px-5 md:min-h-[92px] md:grid-cols-[minmax(200px,0.78fr)_minmax(320px,1.42fr)_auto] md:gap-4 lg:px-6">
               <PlayerLeft />
 
               <div className="hidden min-w-0 flex-col items-center justify-center md:flex">
@@ -135,45 +153,61 @@ export default function BottomPlayer() {
                 onToggleSonic={() => setSonicOpen((prev) => !prev)}
               />
 
-              <div className="col-span-2 flex items-center justify-center gap-4 pt-0.5 md:hidden">
-                <button
-                  type="button"
-                  onClick={previousSong}
-                  aria-label="Previous song"
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.06] text-white/80 transition hover:border-cyan-300/45 hover:text-white"
-                >
-                  <ChevronLeft size={19} />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={togglePlay}
-                  aria-label={isPlaying ? "Pause" : "Play"}
-                  className="flex h-11 w-11 items-center justify-center rounded-full border-cyan-300/50 bg-gradient-to-r from-[#8B5CF6] to-[#06B6D4] text-white shadow-[0_0_22px_rgba(139,92,246,0.5)]"
-                >
-                  {isPlaying ? (
-                    <span className="flex gap-1">
-                      <span className="h-3.5 w-[3px] rounded-full bg-white" />
-                      <span className="h-3.5 w-[3px] rounded-full bg-white" />
-                    </span>
-                  ) : (
-                    <span className="ml-0.5" />
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={nextSong}
-                  aria-label="Next song"
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.06] text-white/80 transition hover:border-cyan-300/45 hover:text-white"
-                >
-                  <ChevronRight size={19} />
-                </button>
-              </div>
             </div>
 
-            <div className="px-4 pb-2.5 md:hidden">
-              <Progress />
+            <div className="mw-mobile-player">
+              {mobileToolsOpen && (
+                <div className="mw-mobile-player-tools" role="group" aria-label="Player utilities">
+                  <PlayerRight
+                    onQueue={() => {
+                      setMobileToolsOpen(false);
+                      setSonicOpen(false);
+                      setQueueOpen(true);
+                    }}
+                    onExpand={() => {
+                      setMobileToolsOpen(false);
+                      toggleExpanded();
+                    }}
+                    sonicOpen={sonicOpen}
+                    onToggleSonic={() => {
+                      setMobileToolsOpen(false);
+                      setSonicOpen((prev) => !prev);
+                    }}
+                  />
+                </div>
+              )}
+              <div className="mw-mobile-player-row">
+                <button
+                  type="button"
+                  className="mw-mobile-track"
+                  aria-label="Open expanded player"
+                  onClick={() => {
+                    setMobileToolsOpen(false);
+                    toggleExpanded();
+                  }}
+                >
+                  <PlayerLeft />
+                </button>
+                <button className="mw-mobile-play" type="button" onClick={togglePlay} aria-label={isPlaying ? "Pause" : "Play"}>
+                  {isPlaying ? <Pause size={22} fill="currentColor" /> : <Play size={22} fill="currentColor" />}
+                </button>
+                <button className="mw-mobile-player-button" type="button" onClick={nextSong} aria-label="Next song">
+                  <SkipForward size={20} fill="currentColor" />
+                </button>
+                <button
+                  className="mw-mobile-player-button"
+                  type="button"
+                  aria-label="Player utilities"
+                  aria-expanded={mobileToolsOpen}
+                  onClick={() => {
+                    setSonicOpen(false);
+                    setMobileToolsOpen((prev) => !prev);
+                  }}
+                >
+                  <MoreHorizontal size={22} />
+                </button>
+              </div>
+              <div className="mw-mobile-progress"><Progress /></div>
             </div>
           </div>
         </div>

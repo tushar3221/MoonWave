@@ -116,6 +116,10 @@ export default function HomePage() {
   return (
     <div className="mw-reference-home">
       <header className="mw-ref-header">
+        <div className="mw-mobile-home-brand" aria-label="MoonWave — Music beyond music">
+          <span className="mw-universe-logo" aria-hidden="true" />
+          <div><strong>MoonWave</strong><small>Music beyond music</small></div>
+        </div>
         <button className="mw-ref-search" onClick={openSearch}><Search size={19}/><span>Search the BECALIVE universe...</span><kbd>⌘ K</kbd></button>
         <div className="mw-ref-tools">
           <button aria-label="Spatial 8D" onClick={() => handleTriggerExperience("spatial-8d")}><Activity size={19}/></button>
