@@ -132,8 +132,8 @@ const entries = [
 ];
 
 async function main() {
-  const { default: clientPromise } = await import("../lib/mongodb");
-  const client = await clientPromise;
+  const { default: getMongoClient } = await import("../lib/mongodb");
+  const client = await getMongoClient();
 
   try {
     const db = client.db("moonDB");

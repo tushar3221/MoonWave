@@ -3,8 +3,8 @@ import dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
 
 async function main() {
-  const { default: clientPromise } = await import("../lib/mongodb");
-  const client = await clientPromise;
+  const { default: getMongoClient } = await import("../lib/mongodb");
+  const client = await getMongoClient();
 
   const records = await client
     .db("moonDB")

@@ -6,8 +6,8 @@ dotenv.config({ path: ".env.local" });
 async function main() {
   console.log("1. Environment loaded:", Boolean(process.env.MONGODB_URI));
 
-  const { default: clientPromise } = await import("../lib/mongodb");
-  const client = await clientPromise;
+  const { default: getMongoClient } = await import("../lib/mongodb");
+  const client = await getMongoClient();
 
   console.log("2. MongoDB connected:", typeof client.db);
 

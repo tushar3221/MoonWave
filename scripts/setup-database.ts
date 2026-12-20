@@ -3,10 +3,10 @@ import dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
 
 async function main() {
-  const { default: clientPromise } = await import("../lib/mongodb");
+  const { default: getMongoClient } = await import("../lib/mongodb");
   const { ensureDatabaseIndexes } = await import("../lib/db/indexes");
 
-  const client = await clientPromise;
+  const client = await getMongoClient();
 
   try {
     const result = await ensureDatabaseIndexes();

@@ -5,8 +5,8 @@ import { writeFile } from "node:fs/promises";
 dotenv.config({ path: ".env.local" });
 
 async function main() {
-  const { default: clientPromise } = await import("../lib/mongodb");
-  const client = await clientPromise;
+  const { default: getMongoClient } = await import("../lib/mongodb");
+  const client = await getMongoClient();
 
   try {
     const record = await client.db("moonDB").collection<LyricsDocument>("lyrics").findOne({

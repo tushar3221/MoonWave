@@ -4,7 +4,7 @@ dotenv.config({ path: ".env.local" });
 
 async function main() {
   const [
-    { default: clientPromise },
+    { default: getMongoClient },
     { songs },
     { albums },
     { artists },
@@ -17,7 +17,7 @@ async function main() {
     import("../app/data/playlists"),
   ]);
 
-  const client = await clientPromise;
+  const client = await getMongoClient();
 
   try {
     const db = client.db("moonDB");

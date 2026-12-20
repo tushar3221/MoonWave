@@ -1,5 +1,5 @@
 
-import clientPromise from "../mongodb";
+import getMongoClient from "../mongodb";
 
 import type {
   UserDocument,
@@ -16,7 +16,7 @@ import type {
 } from "./types";
 
 export async function getCollections() {
-  const client = await clientPromise;
+  const client = await getMongoClient();
   const db = client.db("moonDB");
 
   return {
