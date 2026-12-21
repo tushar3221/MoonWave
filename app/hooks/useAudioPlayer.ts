@@ -31,7 +31,30 @@ export type RepeatMode =
   | "all"
   | "one";
 
+export type EditionQueueItem = { key: string; song: Song; edition: BecalvePlaybackId };
+
 export function useAudioPlayer() {
+  const [editionQueue, setEditionQueue] = useState<EditionQueueItem[]>([]);
+  const editionQueueRef = useRef<EditionQueueItem[]>([]);
+  const editionHistory = useRef<EditionQueueItem[]>([]);
+  const updateEditionQueue = useCallback((items: EditionQueueItem[]) => {
+    editionQueueRef.current = items;
+    setEditionQueue(items);
+  }, []);
+  const enqueueEdition = useCallback((song: Song, edition: BecalvePlaybackId = "master", next = false) => {
+    const item = { key: crypto.randomUUID(), song, edition };
+    updateEditionQueue(next ? [item, ...editionQueueRef.current] : [...editionQueueRef.current, item]);
+  }, [updateEditionQueue]);
+  const removeEdition = useCallback((key: string) => updateEditionQueue(editionQueueRef.current.filter(item => item.key !== key)), [updateEditionQueue]);
+  const clearEditions = useCallback(() => updateEditionQueue([]), [updateEditionQueue]);
+  const moveEdition = useCallback((key: string, direction: number) => {
+    const items = [...editionQueueRef.current];
+    const index = items.findIndex(item => item.key === key);
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= items.length) return;
+    [items[index], items[target]] = [items[target], items[index]];
+    updateEditionQueue(items);
+  }, [updateEditionQueue]);
   // =====================================================
   // AUDIO
   // =====================================================
@@ -881,15 +904,27 @@ export function useAudioPlayer() {
     void playSong(currentSong, ids[target]);
   }, [currentSong, playSong]);
 
+  const playQueuedEdition = useCallback((key: string) => {
+    const item = editionQueueRef.current.find(entry => entry.key === key);
+    if (!item) return;
+    editionHistory.current.push({ key: crypto.randomUUID(), song: currentSong, edition: selectedExperienceRef.current });
+    removeEdition(key);
+    void playSong(item.song, item.edition);
+  }, [currentSong, playSong, removeEdition]);
+
   const nextSong = useCallback(() => {
-    if (currentSong.id === "becalive") switchEdition(1);
+    const item = editionQueueRef.current[0];
+    if (item) playQueuedEdition(item.key);
+    else if (currentSong.id === "becalive") switchEdition(1);
     else nextQueueSong();
-  }, [currentSong.id, switchEdition, nextQueueSong]);
+  }, [currentSong.id, switchEdition, nextQueueSong, playQueuedEdition]);
 
   const previousSong = useCallback(() => {
-    if (currentSong.id === "becalive") switchEdition(-1);
+    const item = editionHistory.current.pop();
+    if (item) void playSong(item.song, item.edition);
+    else if (currentSong.id === "becalive") switchEdition(-1);
     else previousQueueSong();
-  }, [currentSong.id, switchEdition, previousQueueSong]);
+  }, [currentSong.id, switchEdition, previousQueueSong, playSong]);
 
   // AUTO NEXT
   // =====================================================
@@ -905,7 +940,9 @@ export function useAudioPlayer() {
     const handleEnded =
       () => {
         wantsPlaybackRef.current = false;
-        void nextQueueSong();
+        const item = editionQueueRef.current[0];
+        if (item && repeatMode !== "one") playQueuedEdition(item.key);
+        else void nextQueueSong();
       };
 
     audio.addEventListener(
@@ -920,7 +957,7 @@ export function useAudioPlayer() {
       );
     };
   }, [
-    nextQueueSong,
+    nextQueueSong, repeatMode, playQueuedEdition,
   ]);
 
   // =====================================================
@@ -942,59 +979,8 @@ export function useAudioPlayer() {
   // QUEUE
   // =====================================================
 
-  const addToQueue =
-    useCallback(
-      (song: Song) => {
-        setQueue(
-          (old) => [
-            ...old,
-            song,
-          ]
-        );
-      },
-      []
-    );
-
-  const playNext = useCallback(
-    (song: Song) => {
-      setQueue((old) => {
-        if (old.length === 0) {
-          return [song];
-        }
-
-        // Remove the song if it already exists.
-        const filteredQueue = old.filter(
-          (item) => item.id !== song.id
-        );
-
-        // Find the current song again
-        // after removing the selected song.
-        const newCurrentIndex =
-          filteredQueue.findIndex(
-            (item) => item.id === currentSong.id
-          );
-
-        // If current song somehow isn't in the queue,
-        // safely put the song at the beginning.
-        if (newCurrentIndex === -1) {
-          return [
-            song,
-            ...filteredQueue,
-          ];
-        }
-
-        // Insert immediately after current song.
-        filteredQueue.splice(
-          newCurrentIndex + 1,
-          0,
-          song
-        );
-
-        return filteredQueue;
-      });
-    },
-    [currentSong.id]
-  );
+  const addToQueue = enqueueEdition;
+  const playNext = useCallback((song: Song, edition: BecalvePlaybackId = "master") => enqueueEdition(song, edition, true), [enqueueEdition]);
 
   const removeFromQueue =
     useCallback(
@@ -1247,6 +1233,7 @@ export function useAudioPlayer() {
     playPlaylist,
 
     // Queue
+    editionQueue, enqueueEdition, removeEdition, clearEditions, moveEdition, playQueuedEdition,
     addToQueue,
     playNext,
     removeFromQueue,

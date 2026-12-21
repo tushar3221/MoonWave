@@ -1,4 +1,5 @@
 "use client";
+import { QueueAdd } from "@/app/components/player/EditionQueue";
 
 
 import {
@@ -548,6 +549,7 @@ export default function LibraryPage() {
                     </span>
                     </button>
                     <div className="relative z-10">
+                      <QueueAdd song={becaliveSong} edition={mode.id} />
                       <button
                         type="button"
                         disabled={libraryLoading}
@@ -619,6 +621,7 @@ export default function LibraryPage() {
                     </button>
 
                     <div className="flex items-center gap-3">
+                      <QueueAdd song={becaliveSong} edition={mode.id} />
                       <button
                         type="button"
                         onClick={() => toggleSavedMode(mode.id)}

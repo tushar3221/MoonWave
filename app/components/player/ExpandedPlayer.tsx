@@ -1,5 +1,6 @@
 "use client";
 
+import EditionQueue from "./EditionQueue";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMoonWaveNavigation } from "@/app/context/NavigationContext";
 import Link from "next/link";
@@ -8,13 +9,13 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   AudioWaveform, Compass, Download, Heart, Info,
   ListMusic, Maximize2, MoreHorizontal, Music2,
-  Play, Search, Share2, X, Crown, Infinity, Headphones,
+  Search, Share2, X, Crown, Infinity, Headphones,
 } from "lucide-react";
 import { getBecalivePlayerIdentity } from "@/app/player/becalivePlayerIdentity";
 import type { Song } from "@/app/types/song";
 import { getActiveLyricIndex } from "@/lib/lyrics/sync";
 import { useSongLyrics } from "@/app/hooks/useSongLyrics";
-import { getBecaliveLyricsNotice, BECALIVE_AUDIO_EXPERIENCES } from "@/app/player/becaliveAudioExperiences";
+import { getBecaliveLyricsNotice } from "@/app/player/becaliveAudioExperiences";
 import { usePlayer } from "@/app/context/AudioProvider";
 import { useLibrary } from "@/app/context/LibraryProvider";
 import { useSearchContext } from "@/app/components/search/SearchProvider";
@@ -52,7 +53,7 @@ export default function ExpandedPlayer({
 
   const {
     spatialOrbit, toggleSpatialOrbit,
-    becaliveExperience, queue, playSong, analyserRef,
+    becaliveExperience, playSong, analyserRef,
   } = usePlayer();
   const { isFavorite, toggleFavorite, isDownloaded, toggleDownload } = useLibrary();
   const { openSearch } = useSearchContext();
@@ -114,7 +115,6 @@ export default function ExpandedPlayer({
     () => getActiveLyricIndex(songLyrics, clampedTime),
     [songLyrics, clampedTime]
   );
-  const upNext = useMemo(() => queue.filter(item => item.id !== songId), [queue, songId]);
 
   useEffect(() => {
     if (!open || activeTab !== "visualizer") return;
@@ -336,14 +336,7 @@ export default function ExpandedPlayer({
               <div className="mw-ep-tab-content">
                 <h2>Now playing</h2>
                 <div className="mw-ep-queue-item mw-ep-current"><Image src={identity.image} alt="" width={43} height={43} unoptimized /><span><strong>{song.title}</strong><small>{identity.label} · {song.artist}</small></span><AudioWaveform size={18} /></div>
-                {isBecalive && <><h3>Choose an experience</h3>{[{ id: "master" as const, label: "Original Master" }, ...BECALIVE_AUDIO_EXPERIENCES].map(item => <button type="button" className="mw-ep-queue-item" aria-pressed={becaliveExperience.id === item.id} key={item.id} onClick={() => void playSong(song, item.id)}><Image src={identity.image} alt="" width={43} height={43} unoptimized /><span><strong>{item.label}</strong><small>Moon · BECALIVE</small></span><Play size={15} /></button>)}</>}
-                {upNext.length > 0 && <h3>Up next</h3>}
-                {upNext.map((item, index) => (
-                  <button type="button" key={`${item.id}-${index}`} className="mw-ep-queue-item" onClick={() => void playSong(item)}>
-                    <Image src={item.id === "becalive" ? "/covers/becalive-official.png" : item.image || "/covers/becalive-official.png"} alt="" width={43} height={43} unoptimized />
-                    <span><strong>{item.title}</strong><small>{item.artist}</small></span><Play size={16} fill="currentColor" />
-                  </button>
-                ))}
+                <EditionQueue />
               </div>
             )}
 

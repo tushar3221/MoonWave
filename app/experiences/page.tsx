@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import CommandPalette from "../components/command/CommandPalette";
+import { QueueAdd } from "@/app/components/player/EditionQueue";
 import { usePlayer } from "../context/AudioProvider";
 import type { BecalveExperienceId } from "../player/sonicEngine";
 import { BECALIVE_AUDIO_EXPERIENCES } from "../player/becaliveAudioExperiences";
@@ -201,6 +202,7 @@ export default function ExperiencesStagePage() {
                 <p>{exp.focus}</p>
 
                 <div className="mw-exp-card-actions">
+                  <QueueAdd song={becaliveSong} edition={exp.id} />
 
                   <button
                     type="button"

@@ -62,7 +62,9 @@ export default function UniversalPlayerDeck({
     cosmic: "#9882d0",
   }[surface];
 
-  const [panel, setPanel] = useState<Panel | null>(null);
+  const [requestedPanel, setPanel] = useState<Panel | null>(null);
+  const showDockQueue = !expanded && current.view !== "now-playing";
+  const panel = !showDockQueue && requestedPanel === "queue" ? null : requestedPanel;
   const dockRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
   const toolsRef = useRef<HTMLButtonElement>(null);
@@ -138,6 +140,7 @@ export default function UniversalPlayerDeck({
   }, []);
 
   const openPanel = (next: Panel, trigger: HTMLButtonElement) => {
+    if (next === "queue" && !showDockQueue) return;
     if (panel === next) {
       closePanel(false);
       return;
@@ -352,12 +355,14 @@ export default function UniversalPlayerDeck({
                   className="mw-up-range mw-up-volume-range" />
                 <span>{muted ? 0 : volumePercent}%</span>
               </div>
+              {showDockQueue && (
               <button type="button" className="mw-up-control mw-up-utility"
                 aria-label="Open queue" aria-expanded={panel === "queue"} title="Queue"
                 onClick={(event) => openPanel("queue", event.currentTarget)}>
                 <ListMusic aria-hidden="true" />
                 <span className="mw-up-tools-label">Queue</span>
               </button>
+              )}
               <button type="button" className="mw-up-control mw-up-utility"
                 aria-label={expandLabel} title={expandLabel}
                 onClick={() => { closePanel(false); onExpand(); }}>
@@ -395,7 +400,7 @@ export default function UniversalPlayerDeck({
           )}
         </div>
       </div>
-      <QueueDrawer open={panel === "queue"} onClose={() => closePanel()} />
+      <QueueDrawer open={showDockQueue && panel === "queue"} onClose={() => closePanel()} />
     </>
   );
 }

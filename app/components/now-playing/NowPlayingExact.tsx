@@ -21,6 +21,7 @@ import { getBecaliveLyricsNotice } from "@/app/player/becaliveAudioExperiences";
 import Image from "next/image";
 import Link from "next/link";
 
+import EditionQueue from "../player/EditionQueue";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bell,
@@ -28,11 +29,9 @@ import {
   Heart,
   Info,
   ListMusic,
-  Check,
   VolumeX,
   Mic2,
-  Play,
-} from "lucide-react";
+  } from "lucide-react";
 
 import { usePlayer } from "@/app/context/AudioProvider";
 import SonicMatrixHUD from "@/app/components/player/SonicMatrixHUD";
@@ -62,7 +61,6 @@ export default function NowPlayingExact() {
     playSong,
     togglePlay,
     toggleLike,
-    queue,
     becaliveExperience,
   } = usePlayer();
   const { isFavorite } = useLibrary();
@@ -166,10 +164,7 @@ export default function NowPlayingExact() {
     });
   }, [activeLyricIdx, activeTab, activeSong?.id, becaliveExperience.id, songLyrics.length]);
 
-  const upNextList = useMemo(
-    () => queue.filter((song) => song.id !== activeSong?.id),
-    [queue, activeSong?.id]
-  );
+
 
   // MoonWave reference-only controls; retain the original player and lyric hooks.
   const { openSearch: premiumOpenSearch } = usePremiumSearch();
@@ -198,6 +193,9 @@ export default function NowPlayingExact() {
   }, [setPremiumMenuOpen, setPremiumModesOpen]);
   const premiumSelectTab = (tab: "lyrics" | "queue" | "about") => {
     setPremiumVisualiser(false);
+    setPremiumMenuOpen(false);
+    setPremiumModesOpen(false);
+    setHeaderPopup(null);
     setActiveTab(tab);
   };
 
@@ -334,42 +332,8 @@ export default function NowPlayingExact() {
           )}
 
           {!premiumVisualiser && activeTab === "queue" && (
-            <div className="mw-np-tab-content mw-np-queue">
-              <div className="mw-np-queue-heading">
-                <h2>{activeSong.id === "becalive" ? "Sonic Editions" : "Your Queue"}</h2>
-                <span>{activeSong.id === "becalive" ? `${editions.length} editions` : `${upNextList.length} queued`}</span>
-              </div>
-              {activeSong.id === "becalive" && (
-                <div className="mw-np-edition-list">
-                  {editions.map((exp) => {
-                    const selected = exp.id === becaliveExperience.id;
-                    const visual = getBecalivePlayerIdentity(exp.id);
-                    return (
-                      <button type="button" key={exp.id} className="mw-np-queue-row mw-np-edition-row"
-                        aria-current={selected ? "true" : undefined}
-                        onClick={() => handleSelectExp(exp)}>
-                        <span className="mw-np-queue-number">{String(exp.number + 1).padStart(2, "0")}</span>
-                        <Image src={visual.image} alt="" width={40} height={40} unoptimized style={{ filter: visual.filter }} />
-                        <span><strong>{exp.label}</strong><small>{selected ? (isPlaying ? "Playing" : "Selected") : exp.focus}</small></span>
-                        {selected ? <Check size={17} /> : <Play size={15} fill="currentColor" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-              {upNextList.length > 0 && (
-                <>
-                  <h3 className="mw-np-queued-heading">Queued songs</h3>
-                  {upNextList.map((song, idx) => (
-                    <button key={`${song.id}-${idx}`} type="button" className="mw-np-queue-row" onClick={() => void playSong(song)}>
-                      <span className="mw-np-queue-number">{String(idx + 1).padStart(2, "0")}</span>
-                      <Image src={song.image || cover} alt="" width={40} height={40} unoptimized />
-                      <span><strong>{song.title}</strong><small>{song.artist}</small></span><Play size={15} fill="currentColor" />
-                    </button>
-                  ))}
-                </>
-              )}
-              {upNextList.length === 0 && activeSong.id !== "becalive" && <p className="mw-np-empty">No additional songs in the queue.</p>}
+            <div key="queue" className="mw-np-tab-content mw-np-queue" aria-label="Now Playing queue">
+              <EditionQueue />
             </div>
           )}
 

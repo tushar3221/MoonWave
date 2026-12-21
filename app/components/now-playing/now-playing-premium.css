@@ -780,3 +780,9 @@ html body .mw-np-gold-stage .mw-np-visualiser {
   html body .mw-np-gold-stage .mw-np-brand-mark { width: 35px; }
   html body .mw-np-gold-stage .mw-np-brand strong { font-size: 14px; }
 }
+
+/* Keep the shared queue and tab controls in the interactive panel. */
+html body .mw-np-gold-stage .mw-np-panel { position: relative; z-index: 2; min-width: 0; }
+html body .mw-np-gold-stage .mw-np-queue { grid-area: content; position: relative; min-height: 0; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 12px; pointer-events: auto; overscroll-behavior: contain; }
+html body .mw-np-gold-stage .mw-np-tabs { position: relative; z-index: 3; pointer-events: auto; }
+html body .mw-np-gold-stage .mw-np-tabs button, html body .mw-np-gold-stage .mw-np-queue button { pointer-events: auto; cursor: pointer; }
