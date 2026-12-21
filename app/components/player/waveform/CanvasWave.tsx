@@ -4,10 +4,16 @@ import { useEffect, useRef } from "react";
 
 import { usePlayer } from "@/app/context/AudioProvider";
 
-import { drawWave } from "./WaveRenderer";
+import { drawWave, type WaveVariant } from "./WaveRenderer";
 
-export default function CanvasWave() {
-  const containerRef = useRef<HTMLDivElement>(null);
+interface CanvasWaveProps {
+  primaryColor?: string;
+  secondaryColor?: string;
+  variant?: WaveVariant;
+}
+
+export default function CanvasWave({ primaryColor, secondaryColor, variant = "bars" }: CanvasWaveProps) {
+  const containerRef = useRef<HTMLSpanElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const {
@@ -28,49 +34,57 @@ export default function CanvasWave() {
 
     if (!ctx) return;
 
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let animationFrame = 0;
+
     const resizeCanvas = () => {
       const rect = container.getBoundingClientRect();
 
-      if (rect.width === 0 || rect.height === 0) return;
+      if (rect.width === 0 || rect.height === 0) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+        return;
+      }
 
       const dpr = window.devicePixelRatio || 1;
 
       canvas.width = Math.round(rect.width * dpr);
       canvas.height = Math.round(rect.height * dpr);
 
-      canvas.style.width = `${rect.width}px`;
-      canvas.style.height = `${rect.height}px`;
+      canvas.style.width = "100%";
+      canvas.style.height = "100%";
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!animationFrame) animationFrame = requestAnimationFrame(render);
     };
 
-    resizeCanvas();
-
-    const observer = new ResizeObserver(resizeCanvas);
-    observer.observe(container);
-
-    let animationFrame: number;
-
     const render = (ts: number) => {
+      animationFrame = 0;
+      if (!canvas.clientWidth || !canvas.clientHeight) return;
       drawWave({
         ctx,
         canvas,
         analyser: analyserRef.current,
         dataArray: dataArrayRef.current,
-        color: currentSong.theme.primary,
-        secondaryColor: currentSong.theme.secondary,
+        color: primaryColor ?? currentSong.theme.primary,
+        secondaryColor: secondaryColor ?? currentSong.theme.secondary,
         playing: isPlaying,
+        variant,
         spatial: spatialOrbit,
-        timeMs: ts,
+        timeMs: reducedMotion.matches ? 0 : ts,
       });
 
-      animationFrame = requestAnimationFrame(render);
+      if (!reducedMotion.matches) animationFrame = requestAnimationFrame(render);
     };
 
-    animationFrame = requestAnimationFrame(render);
+    resizeCanvas();
+    const observer = new ResizeObserver(resizeCanvas);
+    observer.observe(container);
+    reducedMotion.addEventListener("change", resizeCanvas);
 
     return () => {
       observer.disconnect();
+      reducedMotion.removeEventListener("change", resizeCanvas);
       cancelAnimationFrame(animationFrame);
     };
   }, [
@@ -79,17 +93,20 @@ export default function CanvasWave() {
     currentSong,
     isPlaying,
     spatialOrbit,
+    primaryColor,
+    secondaryColor,
+    variant,
   ]);
 
   return (
-    <div
+    <span
       ref={containerRef}
-      className="h-full w-full"
+      className="block h-full w-full min-w-0"
     >
       <canvas
         ref={canvasRef}
-        className="block h-full w-full"
+        className="block h-full w-full min-w-0"
       />
-    </div>
+    </span>
   );
 }

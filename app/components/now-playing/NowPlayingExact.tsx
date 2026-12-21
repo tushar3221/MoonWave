@@ -23,16 +23,22 @@ import Link from "next/link";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowLeft,
-  Disc3,
+  Bell,
+  Settings,
   Heart,
   Info,
   ListMusic,
+  Check,
+  VolumeX,
   Mic2,
   Play,
 } from "lucide-react";
 
 import { usePlayer } from "@/app/context/AudioProvider";
+import SonicMatrixHUD from "@/app/components/player/SonicMatrixHUD";
+import CanvasWave from "@/app/components/player/waveform/CanvasWave";
+import { formatTime } from "@/app/utils/formatTime";
+import { getBecalivePlayerIdentity } from "@/app/player/becalivePlayerIdentity";
 import { useMoonWaveNavigation } from "@/app/context/NavigationContext";
 import { useLibrary } from "@/app/context/LibraryProvider";
 import {
@@ -49,6 +55,9 @@ export default function NowPlayingExact() {
     songs,
     currentSong,
     currentTime,
+    duration,
+    volume,
+    muted,
     isPlaying,
     playSong,
     togglePlay,
@@ -73,6 +82,12 @@ export default function NowPlayingExact() {
   }, [currentSong, songs]);
 
   const isLiked = activeSong ? isFavorite(activeSong.id) : false;
+  const silent = muted || volume === 0;
+  const editions = [BECALIVE_MASTER_EXPERIENCE, ...BECALIVE_EXPERIENCES];
+  const identity = getBecalivePlayerIdentity(becaliveExperience.id);
+  const cover = activeSong?.id === "becalive"
+    ? identity.image
+    : activeSong?.image || identity.image;
 
   const lyricsNotice = activeSong?.id === "becalive" ? getBecaliveLyricsNotice(becaliveExperience.id) : null;
   const songLyrics = useSongLyrics(lyricsNotice ? undefined : activeSong?.id, lyricsNotice ? [] : activeSong?.lyrics ?? []);
@@ -143,21 +158,18 @@ export default function NowPlayingExact() {
     const targetTop =
       container.scrollTop +
       lineRect.top -
-      containerRect.top -
-      container.clientHeight / 2 +
-      lineRect.height / 2;
+      containerRect.top;
 
     container.scrollTo({
       top: Math.max(0, targetTop),
-      behavior: "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
-  }, [activeLyricIdx, activeTab]);
+  }, [activeLyricIdx, activeTab, activeSong?.id, becaliveExperience.id, songLyrics.length]);
 
-  const upNextList = useMemo(() => {
-    const fromQueue = queue.filter((s) => s.id !== activeSong?.id);
-    if (fromQueue.length > 0) return fromQueue.slice(0, 3);
-    return songs.filter((s) => s.id !== activeSong?.id).slice(0, 3);
-  }, [queue, songs, activeSong]);
+  const upNextList = useMemo(
+    () => queue.filter((song) => song.id !== activeSong?.id),
+    [queue, activeSong?.id]
+  );
 
   // MoonWave reference-only controls; retain the original player and lyric hooks.
   const { openSearch: premiumOpenSearch } = usePremiumSearch();
@@ -165,6 +177,25 @@ export default function NowPlayingExact() {
   const [premiumModesOpen, setPremiumModesOpen] = usePremiumState(false);
   const [premiumMenuOpen, setPremiumMenuOpen] = usePremiumState(false);
   const [premiumVisualiser, setPremiumVisualiser] = usePremiumState(false);
+  const [headerPopup, setHeaderPopup] = useState<"status" | "settings" | null>(null);
+
+  const toggleHeaderPopup = (panel: "status" | "settings") => {
+    setHeaderPopup(value => value === panel ? null : panel);
+    setPremiumModesOpen(false);
+    setPremiumMenuOpen(false);
+  };
+
+  useEffect(() => {
+    const closePopovers = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setHeaderPopup(null);
+        setPremiumModesOpen(false);
+        setPremiumMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", closePopovers);
+    return () => window.removeEventListener("keydown", closePopovers);
+  }, [setPremiumMenuOpen, setPremiumModesOpen]);
   const premiumSelectTab = (tab: "lyrics" | "queue" | "about") => {
     setPremiumVisualiser(false);
     setActiveTab(tab);
@@ -179,15 +210,15 @@ export default function NowPlayingExact() {
   }
 
   return (
-    <section className="mw-np-premium" data-playing={isPlaying}>
+    <section className="mw-np-premium mw-np-gold-stage" data-playing={isPlaying}>
       <header className="mw-np-header">
         <div className="mw-np-brand-group">
-          <Link href="/" prefetch title="Press H to go Home" aria-label="Home (H)" className="mw-np-home">
-            <ArrowLeft size={16} /><kbd>H</kbd>
-          </Link>
           <Link href="/" className="mw-np-brand" aria-label="MoonWave Home">
-            <Image src="/moonwave/assets/sidebar-logo.png" alt="" width={92} height={46} unoptimized />
+            <span className="mw-np-brand-mark" aria-hidden="true" />
             <span><strong>MoonWave</strong><small>MUSIC BEYOND MUSIC</small></span>
+          </Link>
+          <Link href="/" prefetch title="Press H to go Home" aria-label="Home (H)" className="mw-np-home">
+            <kbd>H</kbd>
           </Link>
         </div>
         <button type="button" className="mw-np-search" onClick={premiumOpenSearch}>
@@ -196,12 +227,12 @@ export default function NowPlayingExact() {
         </button>
         <div className="mw-np-header-tools">
           <div className="mw-np-popover-anchor">
-            <button type="button" className="mw-np-spatial" aria-expanded={premiumModesOpen} onClick={() => { setPremiumModesOpen(v => !v); setPremiumMenuOpen(false); }}>
+            <button type="button" className="mw-np-spatial" aria-expanded={premiumModesOpen} onClick={() => { setPremiumModesOpen(v => !v); setPremiumMenuOpen(false); setHeaderPopup(null); }}>
               <PremiumWaveIcon size={19} /> <span>SPATIAL</span>
             </button>
             {premiumModesOpen && (
               <div className="mw-np-popover" aria-label="Select sonic experience">
-                {[BECALIVE_MASTER_EXPERIENCE, ...BECALIVE_EXPERIENCES].map(exp => (
+                {editions.map(exp => (
                   <button type="button" key={exp.id}
                     aria-pressed={exp.id === becaliveExperience.id}
                     data-hovered={exp.id === hoveredId}
@@ -214,15 +245,49 @@ export default function NowPlayingExact() {
               </div>
             )}
           </div>
+          <div className="mw-np-popover-anchor mw-np-listening-tool">
+            <button type="button" className="mw-np-header-icon" aria-label="Listening status" aria-expanded={headerPopup === "status"} onClick={() => toggleHeaderPopup("status")}>
+              <Bell size={23} />
+              {isPlaying && <span className="mw-np-status-dot" aria-hidden="true" />}
+            </button>
+            {headerPopup === "status" && (
+              <div className="mw-np-popover mw-np-listening-status" role="status">
+                <strong>{isPlaying ? "Now playing" : "Playback paused"}</strong>
+                <p>{activeSong.title} · {becaliveExperience.label}</p>
+              </div>
+            )}
+          </div>
+          <div className="mw-np-popover-anchor mw-np-settings-tool">
+            <button type="button" className="mw-np-header-icon" aria-label="Sonic settings" aria-expanded={headerPopup === "settings"} onClick={() => toggleHeaderPopup("settings")}>
+              <Settings size={25} />
+            </button>
+            {headerPopup === "settings" && (
+              <div className="mw-np-settings-panel">
+                <SonicMatrixHUD variant="popover" onClose={() => setHeaderPopup(null)} />
+              </div>
+            )}
+          </div>
           <Link href="/becalive" className="mw-np-profile" aria-label="BECALIVE universe">
-            <Image src={activeSong.id === "becalive" ? "/covers/becalive-official.png" : activeSong.image || "/covers/becalive-official.png"} alt="" width={42} height={42} unoptimized />
+            <Image src={cover} alt="" width={42} height={42} unoptimized />
             <PremiumChevronIcon size={16} />
           </Link>
         </div>
       </header>
 
       <div className="mw-np-stage">
-        <div className="mw-np-art-space" aria-hidden="true" />
+        <div className="mw-np-art-space">
+          <div className="mw-np-cover">
+            <Image
+              src={cover}
+              alt={`${activeSong.title} cover artwork`}
+              sizes="(min-width: 1100px) 24vw, 65vw"
+              fill
+              priority
+              unoptimized
+              style={{ objectFit: "contain", filter: activeSong.id === "becalive" ? identity.filter : undefined }}
+            />
+          </div>
+        </div>
         <div className="mw-np-panel">
           <div className="mw-np-status">
             <h1>NOW PLAYING <span>·</span> {becaliveExperience.shortLabel}</h1>
@@ -231,7 +296,7 @@ export default function NowPlayingExact() {
                 <Heart size={21} fill={isLiked ? "currentColor" : "none"} />
               </button>
               <div className="mw-np-popover-anchor">
-                <button type="button" className="mw-np-circle" aria-label="More actions" aria-expanded={premiumMenuOpen} onClick={() => { setPremiumMenuOpen(v => !v); setPremiumModesOpen(false); }}>
+                <button type="button" className="mw-np-circle" aria-label="More actions" aria-expanded={premiumMenuOpen} onClick={() => { setPremiumMenuOpen(v => !v); setPremiumModesOpen(false); setHeaderPopup(null); }}>
                   <PremiumMoreIcon size={21} />
                 </button>
                 {premiumMenuOpen && (
@@ -246,24 +311,22 @@ export default function NowPlayingExact() {
             </div>
           </div>
 
-          <nav className="mw-np-tabs" aria-label="Now Playing sections">
-            <button type="button" aria-pressed={!premiumVisualiser && activeTab === "lyrics"} onClick={() => premiumSelectTab("lyrics")}><Mic2 size={19} /><span>Lyrics</span></button>
-            <button type="button" aria-pressed={!premiumVisualiser && activeTab === "queue"} onClick={() => premiumSelectTab("queue")}><ListMusic size={19} /><span>Queue</span></button>
-            <button type="button" aria-pressed={!premiumVisualiser && activeTab === "about"} onClick={() => premiumSelectTab("about")}><Info size={19} /><span>About</span></button>
-            <button type="button" aria-pressed={premiumVisualiser} onClick={() => { setActiveTab("about"); setPremiumVisualiser(true); }}><PremiumWaveIcon size={19} /><span>Visualiser</span></button>
-          </nav>
-
           {!premiumVisualiser && activeTab === "lyrics" && (
             <div ref={lyricsContainerRef} className="mw-np-lyrics" aria-label="Synchronized lyrics">
               {lyricLines.length > 0 ? lyricLines.map((item, idx) => {
                 const focused = idx === activeLyricIdx;
                 const timed = typeof item.time === "number" && Number.isFinite(item.time);
                 return (
-                  <div key={`${item.line}-${idx}`} ref={focused ? lyricRef : undefined} className="mw-np-lyric-line" data-active={focused}>
+                  <div key={`${item.line}-${idx}`} ref={focused ? lyricRef : undefined} className="mw-np-lyric-line" data-active={focused} data-long={item.line.length > 22} data-very-long={item.line.length > 44}>
                     {item.section && <span className="mw-np-sr-only">{item.section}</span>}
                     {timed ? (
                       <button type="button" onClick={() => premiumSeek(item.time as number)} aria-current={focused ? "true" : undefined}>{item.line}</button>
                     ) : <p>{item.line}</p>}
+                    {focused && (
+                      <div className="mw-np-lyric-flare" aria-hidden="true">
+                        <CanvasWave variant="ribbon" primaryColor="#ffd688" secondaryColor="#f5ad55" />
+                      </div>
+                    )}
                   </div>
                 );
               }) : <p className="mw-np-empty">{lyricsNotice ?? "Lyrics are not available for this track yet."}</p>}
@@ -271,43 +334,76 @@ export default function NowPlayingExact() {
           )}
 
           {!premiumVisualiser && activeTab === "queue" && (
-            <div className="mw-np-tab-content">
-              <h2>Up Next</h2>
-              {upNextList.length === 0 && <p className="mw-np-empty">Your queue is empty.</p>}
-              {upNextList.map((song, idx) => (
-                <button key={song.id} type="button" className="mw-np-queue-row" onClick={() => void playSong(song)}>
-                  <span>{String(idx + 1).padStart(2, "0")}</span>
-                  <Image src={song.id === "becalive" ? "/covers/becalive-official.png" : song.image || "/covers/becalive-official.png"} alt="" width={46} height={46} unoptimized />
-                  <span><strong>{song.title}</strong><small>{song.artist}</small></span><Play size={16} fill="currentColor" />
-                </button>
-              ))}
+            <div className="mw-np-tab-content mw-np-queue">
+              <div className="mw-np-queue-heading">
+                <h2>{activeSong.id === "becalive" ? "Sonic Editions" : "Your Queue"}</h2>
+                <span>{activeSong.id === "becalive" ? `${editions.length} editions` : `${upNextList.length} queued`}</span>
+              </div>
+              {activeSong.id === "becalive" && (
+                <div className="mw-np-edition-list">
+                  {editions.map((exp) => {
+                    const selected = exp.id === becaliveExperience.id;
+                    const visual = getBecalivePlayerIdentity(exp.id);
+                    return (
+                      <button type="button" key={exp.id} className="mw-np-queue-row mw-np-edition-row"
+                        aria-current={selected ? "true" : undefined}
+                        onClick={() => handleSelectExp(exp)}>
+                        <span className="mw-np-queue-number">{String(exp.number + 1).padStart(2, "0")}</span>
+                        <Image src={visual.image} alt="" width={40} height={40} unoptimized style={{ filter: visual.filter }} />
+                        <span><strong>{exp.label}</strong><small>{selected ? (isPlaying ? "Playing" : "Selected") : exp.focus}</small></span>
+                        {selected ? <Check size={17} /> : <Play size={15} fill="currentColor" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              {upNextList.length > 0 && (
+                <>
+                  <h3 className="mw-np-queued-heading">Queued songs</h3>
+                  {upNextList.map((song, idx) => (
+                    <button key={`${song.id}-${idx}`} type="button" className="mw-np-queue-row" onClick={() => void playSong(song)}>
+                      <span className="mw-np-queue-number">{String(idx + 1).padStart(2, "0")}</span>
+                      <Image src={song.image || cover} alt="" width={40} height={40} unoptimized />
+                      <span><strong>{song.title}</strong><small>{song.artist}</small></span><Play size={15} fill="currentColor" />
+                    </button>
+                  ))}
+                </>
+              )}
+              {upNextList.length === 0 && activeSong.id !== "becalive" && <p className="mw-np-empty">No additional songs in the queue.</p>}
             </div>
           )}
 
           {!premiumVisualiser && activeTab === "about" && (
             <div className="mw-np-tab-content mw-np-about">
-              <Disc3 size={30} />
               <h2>{activeSong.title}</h2>
-              <p>{activeSong.artist} · {becaliveExperience.label}</p>
-              <p>{becaliveExperience.tagline}</p>
-              <Link href="/our-message">Discover our message</Link>
+              <p className="mw-np-about-credit">{activeSong.artist} <span>·</span> {becaliveExperience.label}</p>
+              <div className="mw-np-about-rule" aria-hidden="true" />
+              <p className="mw-np-about-message">{activeSong.id === "becalive" ? "A creation for humanity. A message of kindness, love and human connection." : becaliveExperience.tagline}</p>
+              <p className="mw-np-about-meta">{formatTime(duration)} <span>·</span> {becaliveExperience.label}</p>
             </div>
           )}
 
           {premiumVisualiser && (
             <div className="mw-np-tab-content mw-np-visualiser">
-              <div className="mw-np-visualiser-bars" aria-hidden="true">
-                {Array.from({ length: 39 }, (_, i) => (
-                  <span key={i} style={{ animationDelay: `${-i * .067}s`, height: `${18 + 76 * Math.abs(Math.sin(i * .34))}%` }} />
-                ))}
+              <div className="mw-np-live-wave" aria-hidden="true">
+                <CanvasWave variant="orbital" primaryColor="#ffda9e" secondaryColor="#b67aff" />
               </div>
-              <p>{isPlaying ? "Playing" : "Paused"} · {becaliveExperience.shortLabel}</p>
+              <p className="mw-np-visualiser-state">
+                {silent && <VolumeX size={15} />}
+                {silent ? "Muted · Raise volume to see the live spectrum" : isPlaying ? "Audio spectrum" : "Paused · Visualiser on standby"}
+              </p>
             </div>
           )}
 
+          <nav className="mw-np-tabs" aria-label="Now Playing sections">
+            <button type="button" aria-pressed={!premiumVisualiser && activeTab === "lyrics"} onClick={() => premiumSelectTab("lyrics")}><Mic2 size={19} /><span>Lyrics</span></button>
+            <button type="button" aria-pressed={!premiumVisualiser && activeTab === "queue"} onClick={() => premiumSelectTab("queue")}><ListMusic size={19} /><span>Queue</span></button>
+            <button type="button" aria-pressed={!premiumVisualiser && activeTab === "about"} onClick={() => premiumSelectTab("about")}><Info size={19} /><span>About</span></button>
+            <button type="button" aria-pressed={premiumVisualiser} onClick={() => { setActiveTab("about"); setPremiumVisualiser(true); }}><PremiumWaveIcon size={19} /><span>Visualiser</span></button>
+          </nav>
+
           <div className="mw-np-actions">
             <Link href="/experiences"><PremiumCompassIcon size={21} /> Explore Experiences</Link>
-            <span aria-hidden="true" />
             <Link href="/our-message"><PremiumMessageIcon size={21} /> Our Message</Link>
           </div>
         </div>

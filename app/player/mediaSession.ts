@@ -27,7 +27,7 @@ export function updateMediaSession({
   navigator.mediaSession.metadata =
     new MediaMetadata({
       title: song.title,
-      artist: song.artist,
+      artist: song.id === "becalive" || song.artist.trim().toLowerCase() === "moon gupta" ? "Moon" : song.artist,
       album: song.album,
       artwork: [
         {

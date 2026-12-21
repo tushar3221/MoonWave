@@ -6,6 +6,7 @@ import Image from "next/image";
 import "./playlists-reference.css";
 import { getBecaliveAudioExperience } from "../player/becaliveAudioExperiences";
 import {
+  FolderOpen,
   LayoutGrid,
   Heart,
   Footprints,
@@ -258,7 +259,7 @@ export default function PlaylistsPage() {
 
           {/* Luxury Header & Filter Pills */}
           <section className="mw-playlists-heading space-y-4 pt-1">
-            <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="mw-playlists-intro flex flex-col items-start gap-4">
               <div>
                 <div className="mb-1 inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.26em] text-cyan-300">
                   <Sparkles className="h-3.5 w-3.5" />
@@ -464,7 +465,7 @@ export default function PlaylistsPage() {
               <section
                 key={group.key}
                 id={group.official ? undefined : "moonwave-personal-playlists"}
-                className="space-y-3 pt-2 scroll-mt-28"
+                className={`mw-playlists-collection space-y-3 pt-2 scroll-mt-28 ${group.official ? "mw-playlists-official" : ""}`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
@@ -498,14 +499,16 @@ export default function PlaylistsPage() {
                 )}
                 {!group.official && !hydrated && !error && <p role="status" className="text-xs text-violet-200/75">Loading your playlists...</p>}
                 {!group.official && hydrated && group.items.length === 0 && createAt !== "personal" && (
-                  <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.035] px-4 py-3">
-                    <ListMusic size={20} className="shrink-0 text-violet-300" />
-                    <p className="text-xs text-violet-200/75 sm:text-sm">No personal playlists yet. Create one to start your collection.</p>
+                  <div className="mw-playlists-empty-state">
+                    <FolderOpen size={44} aria-hidden="true" />
+                    <h3>No personal playlists yet</h3>
+                    <p>Create one to start your collection.</p>
+                    <button type="button" disabled={pending} onClick={() => { setCreateAt("personal"); setCreateMessage(""); }}>Create Your First Playlist <ArrowRight size={15} /></button>
                   </div>
                 )}
 
                 {group.items.length > 0 && (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className={group.official ? "grid grid-cols-1 gap-3" : "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"}>
                 {group.items.map((pl, idx) => {
                   const tracks = pl.songs.flatMap(id => {
                     const track = songs.find(song => song.id === id);
@@ -528,7 +531,7 @@ export default function PlaylistsPage() {
                   >
                     <Image
                       unoptimized
-                      src={`/moonwave/assets/modes/mode-${String((idx % 8) + 1).padStart(2, "0")}.png`}
+                      src={group.official ? "/moonwave/assets/playlists-premium/card-02.webp" : `/moonwave/assets/modes/mode-${String((idx % 8) + 1).padStart(2, "0")}.png`}
                       alt={pl.title}
                       fill
                       sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 25vw"

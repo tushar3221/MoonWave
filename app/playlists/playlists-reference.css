@@ -614,3 +614,32 @@
   background: linear-gradient(135deg,#191426,#0c1020);
   padding: 18px;
 }
+
+/* Cosmic dashboard — route-local finish */
+.mw-playlists-premium { background: #050615; }
+.mw-playlists-premium .mw-playlists-stage { gap: 26px; max-width: 1600px; margin-inline:auto; }
+.mw-playlists-background { height: 390px; mask-image: linear-gradient(#000 0%,#000 64%,transparent); }
+.mw-playlists-background > div:nth-child(2) { background: linear-gradient(90deg,#050615ed 0%,#050615a0 33%,transparent 74%); }
+.mw-playlists-background > div:last-child { background:linear-gradient(0deg,#050615,transparent 60%); }
+.mw-playlists-premium .mw-playlists-heading h1 { font-style:italic; color:#fff; font-size:clamp(32px,4vw,52px); }
+.mw-playlists-intro { min-height: 220px; justify-content:center; }
+.mw-playlists-intro > div:first-child { max-width: 480px; }
+.mw-playlists-intro > div:last-child > button:first-child,.mw-playlists-collection > div:first-child > button { border-color:#e8bd78; background:linear-gradient(180deg,#322318,#14101d); box-shadow:inset 0 0 12px #eeb56833,0 0 12px #eeb56822; }
+.mw-playlists-premium .mw-playlists-filters { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; padding:6px; border-radius:24px; background:#141022b0; border:1px solid #a28ac82b; }
+.mw-playlists-premium .mw-playlists-filters > button { padding:0 8px; min-width:0; border-color:#ad90d13b; }
+.mw-playlists-premium .mw-playlists-filters > button[aria-pressed=true] { background:linear-gradient(120deg,#fff0b7,#d69b52); box-shadow:inset 0 0 9px #fff8d4,0 0 13px #f8bd6440; }
+.mw-playlists-premium .mw-playlists-card { min-height:190px; height:clamp(190px,18vw,250px); border-color:#a873df80; border-radius:16px; padding:14px; }
+.mw-playlists-premium .mw-playlists-card button { background:linear-gradient(145deg,#d49aff,#7432c9); }
+.mw-playlists-vibe { border-color:#a58bc94d; background:linear-gradient(145deg,#20182f,#101021); }
+.mw-playlists-collection { border-top:1px solid #a58bc922; padding-top:18px; }
+.mw-playlists-empty-state { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:210px; padding:24px; text-align:center; border:1px solid #a58bc94d; border-radius:18px; background:radial-gradient(ellipse at 50% 15%,#9c53d52b,transparent 55%),radial-gradient(ellipse at bottom right,#632dbd38,transparent 60%),#0c0d20; }
+.mw-playlists-empty-state > svg { color:#e4b3ff; filter:drop-shadow(0 0 12px #c47aff88); margin-bottom:6px; }
+.mw-playlists-empty-state h3 { font:600 20px Georgia,serif; }
+.mw-playlists-empty-state p { color:#ccc2db; font-size:13px; }
+.mw-playlists-empty-state button { display:flex; align-items:center; gap:8px; margin-top:8px; padding:10px 24px; border-radius:999px; color:#10091a; font-size:12px; font-weight:700; background:linear-gradient(110deg,#ffce82,#d2a0ff); border:1px solid #f6d3ff; }
+.mw-playlists-empty-state button:disabled { opacity:.5; }
+.mw-playlists-official a { min-height:150px; }
+.mw-playlists-official a img { object-position:center 45%; }
+.mw-playlists-official a p:first-child { font-size:18px; }
+@media(min-width:1024px) { .mw-playlists-main { padding-bottom:32px; } }
+@media(max-width:640px) { .mw-playlists-premium .mw-playlists-stage { gap:20px; } .mw-playlists-intro { min-height:200px; } .mw-playlists-premium .mw-playlists-filters { grid-template-columns:repeat(3,minmax(0,1fr)); border-radius:16px; } .mw-playlists-premium .mw-playlists-filters > button { font-size:11px; } .mw-playlists-premium .mw-playlists-card { height:220px; } }

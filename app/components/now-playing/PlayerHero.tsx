@@ -208,7 +208,7 @@ export default function PlayerHero() {
             {currentSong.title}
           </h1>
 
-          {currentSong.artist === "Moon Gupta" && (
+          {currentSong.id === "becalive" && (
             <BadgeCheck
               size={18}
               fill={CYAN}

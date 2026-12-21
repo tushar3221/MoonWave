@@ -407,3 +407,20 @@ html body .mw-ep-brand::before {
     height: 30px;
   }
 }
+
+/* Expanded stage refinement — scoped to this overlay only. */
+.mw-ep-premium .mw-ep-brand-group {flex-direction:row-reverse;gap:24px}
+.mw-ep-premium .mw-ep-back {border:1px solid #d6ac62;border-radius:9px;padding:5px 10px;color:#ffe1a3;font:600 14px Georgia,serif;background:#07131c}
+.mw-ep-search-field {display:flex;align-items:center;gap:12px;width:min(35vw,570px);padding:10px 15px;border:1px solid #ffffff35;border-radius:30px;background:#06121ddd;text-align:left}
+.mw-ep-search-field span {flex:1;font-size:13px}.mw-ep-search-field kbd {font-size:12px;color:#c6cdd3}
+.mw-ep-premium .mw-ep-tabs {border:1px solid #ffffff25;border-radius:30px;background:#04101bd9;padding:3px;gap:2px}
+.mw-ep-premium .mw-ep-tabs button[aria-pressed=true] {box-shadow:0 0 10px #dba54c65,inset 0 0 8px #dba54c35}
+.mw-ep-premium .mw-ep-visualiser-bars span {animation:none!important;transition:transform 80ms linear;transform-origin:center}
+.mw-ep-premium .mw-ep-tab-content {background:#06131ee8;border:1px solid #d5b16a40;padding:18px;align-content:start}
+.mw-ep-tab-content h3 {font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#d7bd91;margin:16px 0 8px}
+.mw-ep-current,.mw-ep-queue-item[aria-pressed=true] {background:#cba35b22;border:1px solid #d6ac6266;color:#ffe1a3}
+.mw-ep-journey {position:absolute;left:6%;right:6%;bottom:calc(var(--mw-expanded-player-clearance,130px) + 18px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 8px;border:1px solid #c99e58a0;border-radius:20px;background:#03101bea;z-index:5;box-shadow:0 4px 22px #0008}
+.mw-ep-journey > * {display:flex;align-items:center;justify-content:center;gap:14px;text-align:left;padding:5px 8px;min-width:0;border-right:1px solid #ffffff20;font-size:clamp(11px,1vw,16px)}
+.mw-ep-journey > :last-child {border-right:0}.mw-ep-journey svg {color:#edc47a;width:30px;height:30px;flex-shrink:0}.mw-ep-journey small {display:block;color:#b9c6d1;font-size:11px;margin-top:4px}.mw-ep-journey > *:hover {color:#ffda91}
+@media(min-width:1024px) and (min-height:650px){.mw-ep-premium .mw-ep-panel {top:12%;height:51%;right:3%;width:34%}.mw-ep-premium .mw-ep-track {top:50%;}.mw-ep-premium .mw-ep-lyrics {padding-block:clamp(70px,15vh,150px)}}
+@media(max-width:1023px),(max-height:649px){.mw-ep-journey {display:none}.mw-ep-search-field {display:none}.mw-ep-premium .mw-ep-brand-group {gap:8px}}

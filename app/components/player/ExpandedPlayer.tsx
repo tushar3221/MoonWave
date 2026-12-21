@@ -6,22 +6,21 @@ import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowLeft, AudioWaveform, Compass, Download, Headphones, Heart, Info,
+  AudioWaveform, Compass, Download, Heart, Info,
   ListMusic, Maximize2, MessageCircle, MoreHorizontal, Music2,
-  Pause, Play, Repeat, Repeat1, Search, Share2, Shuffle, SkipBack,
-  SkipForward, Volume2, VolumeX, Waves, X,
+  Play, Search, Share2, X, Crown, Infinity, Headphones,
 } from "lucide-react";
-import type { CSSProperties } from "react";
 import { getBecalivePlayerIdentity } from "@/app/player/becalivePlayerIdentity";
 import type { Song } from "@/app/types/song";
 import { getActiveLyricIndex } from "@/lib/lyrics/sync";
 import { useSongLyrics } from "@/app/hooks/useSongLyrics";
-import { getBecaliveLyricsNotice } from "@/app/player/becaliveAudioExperiences";
+import { getBecaliveLyricsNotice, BECALIVE_AUDIO_EXPERIENCES } from "@/app/player/becaliveAudioExperiences";
 import { usePlayer } from "@/app/context/AudioProvider";
 import { useLibrary } from "@/app/context/LibraryProvider";
 import { useSearchContext } from "@/app/components/search/SearchProvider";
 import BecaliveExperienceSelector from "./BecaliveExperienceSelector";
 import "./expanded-player-premium.css";
+import UniversalPlayerDeck from "./UniversalPlayerDeck";
 
 export interface ExpandedPlayerProps {
   open: boolean;
@@ -38,15 +37,8 @@ export interface ExpandedPlayerProps {
 
 type PanelTab = "lyrics" | "queue" | "about" | "visualizer";
 
-function formatClock(sec: number): string {
-  if (!Number.isFinite(sec) || sec < 0) return "0:00";
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60);
-  return `${m}:${s < 10 ? "0" : ""}${s}`;
-}
-
 export default function ExpandedPlayer({
-  open, song, isPlaying, togglePlay, nextSong, previousSong,
+  open, song, isPlaying,
   currentTime, duration, onSeek, onClose,
 }: ExpandedPlayerProps) {
   const [activeTab, setActiveTab] = useState<PanelTab>("lyrics");
@@ -55,13 +47,12 @@ export default function ExpandedPlayer({
   const [showModes, setShowModes] = useState(false);
   const lyricsContainerRef = useRef<HTMLDivElement | null>(null);
   const activeLyricRef = useRef<HTMLButtonElement | null>(null);
+  const spectrumRef = useRef<HTMLDivElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
-  const lastVolume = useRef(0.8);
 
   const {
-    shuffle, toggleShuffle, repeatMode, toggleRepeat,
-    volume, setVolume, spatialOrbit, toggleSpatialOrbit,
-    becaliveExperience, queue, playSong,
+    spatialOrbit, toggleSpatialOrbit,
+    becaliveExperience, queue, playSong, analyserRef,
   } = usePlayer();
   const { isFavorite, toggleFavorite, isDownloaded, toggleDownload } = useLibrary();
   const { openSearch } = useSearchContext();
@@ -113,12 +104,6 @@ export default function ExpandedPlayer({
   const songId = song?.id || "becalive";
   const isBecalive = songId === "becalive";
   const identity = getBecalivePlayerIdentity(becaliveExperience.id);
-  const accent = isBecalive ? identity.accent : "#e6c38a";
-
-  const identityStyle = {
-    "--ep-accent": accent,
-    "--ep-cover-filter": isBecalive ? identity.filter : "none",
-  } as CSSProperties;
   const lyricsNotice = song?.id === "becalive" ? getBecaliveLyricsNotice(becaliveExperience.id) : null;
   const songLyrics = useSongLyrics(lyricsNotice ? undefined : song?.id, lyricsNotice ? [] : song?.lyrics ?? []);
   const liked = isFavorite(songId);
@@ -129,11 +114,28 @@ export default function ExpandedPlayer({
     () => getActiveLyricIndex(songLyrics, clampedTime),
     [songLyrics, clampedTime]
   );
-  const pct = useMemo(
-    () => Math.min(100, Math.max(0, (clampedTime / safeDuration) * 100)),
-    [clampedTime, safeDuration]
-  );
   const upNext = useMemo(() => queue.filter(item => item.id !== songId), [queue, songId]);
+
+  useEffect(() => {
+    if (!open || activeTab !== "visualizer") return;
+    let frame = 0;
+    let bins = new Uint8Array(0);
+    const render = () => {
+      const analyser = analyserRef.current;
+      const bars = spectrumRef.current?.children;
+      if (analyser && bars && isPlaying) {
+        if (bins.length !== analyser.frequencyBinCount) bins = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(bins);
+        Array.from(bars).forEach((bar, i) => {
+          const index = Math.min(bins.length - 1, Math.floor(Math.pow(i / Math.max(1, bars.length - 1), 2) * bins.length * .65));
+          (bar as HTMLElement).style.transform = `scaleY(${Math.max(.035, (bins[index] || 0) / 255)})`;
+        });
+      } else if (bars) Array.from(bars).forEach(bar => { (bar as HTMLElement).style.transform = "scaleY(.035)"; });
+      frame = requestAnimationFrame(render);
+    };
+    render();
+    return () => cancelAnimationFrame(frame);
+  }, [open, activeTab, analyserRef, isPlaying]);
 
   // Keep synchronized lyrics centered during playback and fullscreen changes.
   useEffect(() => {
@@ -232,8 +234,6 @@ export default function ExpandedPlayer({
     }
   };
 
-  const cover = song?.id === "becalive" ? "/covers/becalive-official.png" : song?.image || "/covers/becalive-official.png";
-
   const closePlayer = () => {
     setShowMoreNote(false);
     setShowModes(false);
@@ -261,7 +261,6 @@ export default function ExpandedPlayer({
           <header className="mw-ep-header">
             <div className="mw-ep-brand-group">
               <button type="button" className="mw-ep-back" onClick={goHome} aria-label="Return to Home">
-                <ArrowLeft size={22} />
                 <span>H</span>
               </button>
               <Link href="/" onClick={closePlayer} className="mw-ep-brand" aria-label="MoonWave home">
@@ -279,6 +278,7 @@ export default function ExpandedPlayer({
 
               </Link>
             </div>
+            <button type="button" className="mw-ep-search-field" onClick={() => { closePlayer(); openSearch(); }}><Search size={19} /><span>Search MoonWave...</span><kbd>⌘ K</kbd></button>
             <div className="mw-ep-header-actions">
               <button type="button" aria-label={liked ? "Unlike" : "Like"} aria-pressed={liked} onClick={() => toggleFavorite(songId)}><Heart size={24} fill={liked ? "currentColor" : "none"} /></button>
               <div className="mw-ep-menu-anchor">
@@ -302,11 +302,6 @@ export default function ExpandedPlayer({
             <p>A CREATION FOR HUMANITY</p>
 
             <div className="mw-ep-track-divider" aria-hidden="true" />
-            <div className="mw-ep-track-links">
-              <Link href="/experiences" onClick={closePlayer}><Compass size={37} strokeWidth={1.5} /><span>Explore<br />Experiences</span></Link>
-              <i aria-hidden="true" />
-              <Link href="/our-message" onClick={closePlayer}><MessageCircle size={37} strokeWidth={1.5} /><span>Our<br />Message</span></Link>
-            </div>
           </div>
 
           <section className="mw-ep-panel" aria-label="Expanded player content">
@@ -339,8 +334,10 @@ export default function ExpandedPlayer({
 
             {activeTab === "queue" && (
               <div className="mw-ep-tab-content">
-                <h2>Up Next</h2>
-                {upNext.length === 0 && <p className="mw-ep-empty">Your queue is empty.</p>}
+                <h2>Now playing</h2>
+                <div className="mw-ep-queue-item mw-ep-current"><Image src={identity.image} alt="" width={43} height={43} unoptimized /><span><strong>{song.title}</strong><small>{identity.label} · {song.artist}</small></span><AudioWaveform size={18} /></div>
+                {isBecalive && <><h3>Choose an experience</h3>{[{ id: "master" as const, label: "Original Master" }, ...BECALIVE_AUDIO_EXPERIENCES].map(item => <button type="button" className="mw-ep-queue-item" aria-pressed={becaliveExperience.id === item.id} key={item.id} onClick={() => void playSong(song, item.id)}><Image src={identity.image} alt="" width={43} height={43} unoptimized /><span><strong>{item.label}</strong><small>Moon · BECALIVE</small></span><Play size={15} /></button>)}</>}
+                {upNext.length > 0 && <h3>Up next</h3>}
                 {upNext.map((item, index) => (
                   <button type="button" key={`${item.id}-${index}`} className="mw-ep-queue-item" onClick={() => void playSong(item)}>
                     <Image src={item.id === "becalive" ? "/covers/becalive-official.png" : item.image || "/covers/becalive-official.png"} alt="" width={43} height={43} unoptimized />
@@ -353,18 +350,18 @@ export default function ExpandedPlayer({
             {activeTab === "about" && (
               <div className="mw-ep-tab-content mw-ep-about">
                 <h2>{song?.title || "BECALIVE"}</h2>
-                <p>{song?.artist || "Moon Gupta"} · {identity.label}</p>
+                <p>{song?.artist || "Moon"} · {identity.label}</p>
                 {isBecalive && <p>{identity.description}</p>}
-                <p>A musical message about humanity, kindness and connection.</p>
+                <p>A Creation for Humanity</p><p>Experience Sound Beyond Time. Don’t treat each other like machines. A musical message about humanity, kindness and connection.</p><p>Independent · Pop / Electronic · {Math.floor(safeDuration / 60)}:{String(Math.floor(safeDuration % 60)).padStart(2, "0")}</p>
                 <Link href="/our-message" onClick={closePlayer}>Our Message</Link>
               </div>
             )}
 
             {activeTab === "visualizer" && (
               <div className="mw-ep-tab-content mw-ep-visualiser">
-                <div className="mw-ep-visualiser-bars" aria-hidden="true">
+                <div ref={spectrumRef} className="mw-ep-visualiser-bars" aria-hidden="true">
                   {Array.from({ length: 38 }, (_, i) => (
-                    <span key={i} style={{ height: `${20 + 78 * Math.abs(Math.sin(i * .35))}%`, animationDelay: `${-i * .06}s` }} />
+                    <span key={i} style={{ height: "100%", transform: "scaleY(.035)" }} />
                   ))}
                 </div>
                 <p>{isBecalive ? identity.description : spatialOrbit ? "Spatial 3D Orbit Active" : "Harmonic Field Ready"}</p>
@@ -373,6 +370,12 @@ export default function ExpandedPlayer({
             )}
           </section>
 
+          <nav className="mw-ep-journey" aria-label="Discover BECALIVE">
+            <Link href="/experiences" onClick={closePlayer}><Compass /><span>Explore<small>8 Experiences</small></span></Link>
+            <Link href="/our-message" onClick={closePlayer}><Infinity /><span>The Message<small>Behind BECALIVE</small></span></Link>
+            <button type="button" onClick={() => void playSong(song, "moonwave-signature")}><Crown /><span>MoonWave Signature<small>An Extended Experience</small></span></button>
+            <button type="button" onClick={() => setShowModes(v => !v)}><Headphones /><span>Immersive Audio<small>Spatial · Instrumental · Live</small></span></button>
+          </nav>
           {showModes && (
             <section className="mw-ep-modes" aria-label="Select sonic experience">
               <div><h2>Eight Sonic Experiences</h2><button type="button" aria-label="Close experiences" onClick={() => setShowModes(false)}><X size={19} /></button></div>
@@ -380,57 +383,11 @@ export default function ExpandedPlayer({
             </section>
           )}
 
-          <footer className="mw-ep-footer" style={identityStyle}>
-            <div className="mw-ep-footer-track">
-              <Image
-                src={cover}
-                alt={song?.title || "BECALIVE"}
-                width={78}
-                height={78}
-                unoptimized
-                style={{ filter: isBecalive ? identity.filter : "none" }}
-              />
-              <div><strong>{song?.title || "BECALIVE"}</strong><small>{isBecalive ? identity.label : song?.artist}</small>
-                {isBecalive && (
-                  <span className="mw-ep-footer-description">
-                    {identity.description}
-                  </span>
-                )}</div>
-
-              <button type="button" onClick={() => toggleFavorite(songId)} aria-label={liked ? "Unlike" : "Like"} aria-pressed={liked}><Heart size={25} fill={liked ? "currentColor" : "none"} /></button>
-            </div>
-
-            <div className="mw-ep-transport">
-              <div className="mw-ep-transport-buttons">
-                <button type="button" onClick={toggleShuffle} aria-label="Shuffle" aria-pressed={shuffle}><Shuffle size={23} /></button>
-                <button type="button" onClick={previousSong} aria-label="Previous"><SkipBack size={25} fill="currentColor" /></button>
-                <button className="mw-ep-play" type="button" onClick={togglePlay} aria-label={isPlaying ? "Pause" : "Play"}>{isPlaying ? <Pause size={29} fill="currentColor" /> : <Play size={29} fill="currentColor" />}</button>
-                <button type="button" onClick={nextSong} aria-label="Next"><SkipForward size={25} fill="currentColor" /></button>
-                <button type="button" onClick={toggleRepeat} aria-label="Repeat" aria-pressed={repeatMode !== "off"}>{repeatMode === "one" ? <Repeat1 size={23} /> : <Repeat size={23} />}</button>
-              </div>
-              <div className="mw-ep-timeline">
-                <span>{formatClock(clampedTime)}</span>
-                <div className="mw-ep-progress">
-                  <div className="mw-ep-progress-rail" />
-                  <div className="mw-ep-progress-fill" style={{ width: `${pct}%` }} />
-                  <span className="mw-ep-progress-thumb" style={{ left: `${pct}%` }} aria-hidden="true" />
-                  <input type="range" min={0} max={safeDuration} step={0.5} value={clampedTime} onChange={e => onSeek(Number(e.target.value))} aria-label="Seek" />
-                </div>
-                <span>{formatClock(safeDuration)}</span>
-              </div>
-            </div>
-
-            <div className="mw-ep-sound">
-              <button type="button" aria-label="Toggle spatial audio" aria-pressed={spatialOrbit} title="Spatial audio" onClick={toggleSpatialOrbit}><Headphones size={24} /></button>
-              <button type="button" className="mw-ep-sonic" aria-label="Select sonic experience" aria-expanded={showModes} onClick={() => { setShowModes(v => !v); setShowMoreNote(false); }}><Waves size={49} strokeWidth={1.25} /></button>
-              <button type="button" aria-label={volume > 0 ? "Mute" : "Unmute"} onClick={() => { if (volume > 0) { lastVolume.current = volume; setVolume(0); } else setVolume(lastVolume.current); }}>{volume === 0 ? <VolumeX size={24} /> : <Volume2 size={24} />}</button>
-              <div className="mw-ep-volume">
-                <input type="range" min={0} max={1} step={0.01} value={volume} onChange={e => setVolume(Number(e.target.value))} aria-label="Volume" />
-                <span>{Math.round(volume * 100)}%</span>
-              </div>
-              <button type="button" aria-label="Fullscreen" onClick={() => void toggleFullscreen()}><Maximize2 size={18} /></button>
-            </div>
-          </footer>
+          <UniversalPlayerDeck
+            expanded
+            onExpand={closePlayer}
+            onOpenPanel={() => { setShowMoreNote(false); setShowModes(false); }}
+          />
         </motion.div>
       )}
     </AnimatePresence>

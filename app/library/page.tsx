@@ -354,7 +354,7 @@ export default function LibraryPage() {
           </section>
 
           {/* Original Master — one compact track row */}
-          <section className="relative z-10 rounded-2xl border border-[#d5b57a]/20 bg-[#100b20]/85 px-3 py-2.5 sm:px-4">
+          <section className="mw-library-master relative z-10 rounded-2xl border border-[#d5b57a]/20 bg-[#100b20]/85 px-3 py-2.5 sm:px-4">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
               <div className="flex min-w-0 items-center gap-3">
                 <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-white/10 sm:h-14 sm:w-14">
@@ -557,7 +557,7 @@ export default function LibraryPage() {
                         className={`mt-2 inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold backdrop-blur-md transition disabled:opacity-40 ${liked ? "border-[#f2d29a]/65 bg-black/80 text-[#f2d29a]" : "border-white/25 bg-black/75 text-white hover:border-[#f2d29a]"}`}
                       >
                         <Heart size={13} className="shrink-0" fill={liked ? "#f2d29a" : "none"} />
-                        {liked ? "− Remove" : "+ Add to Library"}
+                        {liked ? "Remove" : "Add to Library"}
                       </button>
                     </div>
                   </div>
@@ -656,12 +656,13 @@ export default function LibraryPage() {
           {/* Saved Transmissions & Tracks (Frameless Rows) */}
           {!libraryLoading && savedTracks.length === 0 && (
             <section className="mw-library-saved space-y-3 pt-2">
+              <div className="mw-library-transmission-copy"><div className="mw-library-transmission-icon"><LibraryLayers size={23} /></div><div>
               <h2 className="text-base font-extrabold tracking-tight text-white sm:text-lg">
                 Saved Transmissions
               </h2>
               <p className="text-xs text-violet-200/65">
                 Save your favorite songs to build your personal library.
-              </p>
+              </p></div></div>
             </section>
           )}
 
