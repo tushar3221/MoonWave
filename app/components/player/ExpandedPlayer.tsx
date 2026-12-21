@@ -7,7 +7,7 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AudioWaveform, Compass, Download, Heart, Info,
-  ListMusic, Maximize2, MessageCircle, MoreHorizontal, Music2,
+  ListMusic, Maximize2, MoreHorizontal, Music2,
   Play, Search, Share2, X, Crown, Infinity, Headphones,
 } from "lucide-react";
 import { getBecalivePlayerIdentity } from "@/app/player/becalivePlayerIdentity";
