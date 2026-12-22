@@ -12,6 +12,7 @@
     "catalogue:seed": "tsx scripts/seed-catalogue.ts"
   },
   "dependencies": {
+    "@vercel/blob": "^3.0.1",
     "bcryptjs": "^3.0.3",
     "fast-average-color": "^9.5.2",
     "framer-motion": "^12.43.0",

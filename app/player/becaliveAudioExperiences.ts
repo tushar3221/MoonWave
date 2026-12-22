@@ -14,7 +14,7 @@ export interface BecaliveAudioExperience {
   status: AudioAssetStatus;
 }
 
-const BECALIVE_REFERENCE = "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-20261220-152146/becalive.mp3";
+const BECALIVE_REFERENCE = "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-20261222-master/BECALIVE-lbS8pDml5Xpsh6fCFav9hCKjeiOH7p.wav";
 
 export const BECALIVE_AUDIO_EXPERIENCES: BecaliveAudioExperience[] = [
   {
@@ -88,9 +88,9 @@ export const BECALIVE_AUDIO_EXPERIENCES: BecaliveAudioExperience[] = [
     number: 7,
     label: "BECALIVE Signature",
     shortLabel: "Signature",
-    tagline: "An approximately eight-minute human-nature journey, beginning with a beautiful melodic instrumental introduction and unfolding through a calm, smooth musical atmosphere.",
+    tagline: "Experience BECALIVE in its original lossless studio quality.",
     focus: "Human Nature · Signature Journey",
-    assetPath: "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-20261220-152146/becalive-signature.mp3",
+    assetPath: "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-20261222-master/BECALIVE-lbS8pDml5Xpsh6fCFav9hCKjeiOH7p.wav",
     fallbackPath: BECALIVE_REFERENCE,
     status: "ready",
   },
@@ -126,14 +126,14 @@ export function getBecaliveAudioSource(id: BecalvePlaybackId): string {
 
 // Expected durations in seconds; the media element supplies the authoritative duration.
 export const BECALIVE_DURATIONS: Record<BecalvePlaybackId, number> = {
-  master: 366.367,
+  master: 366.315782,
   "spatial-8d": 366.401,
   instrumental: 366.393,
   vocal: 366.393,
   atmospheric: 366.393,
   remix: 423.393,
   live: 366.393,
-  "moonwave-signature": 485.198,
+  "moonwave-signature": 366.315782,
   original: 366.393,
 };
 
@@ -142,7 +142,7 @@ export function getBecaliveLyricsNotice(id: BecalvePlaybackId): string | null {
   if (id === "instrumental" || id === "live" || id === "original") {
     return "Instrumental experience · No vocals";
   }
-  if (id === "remix" || id === "moonwave-signature") {
+  if (id === "remix") {
     return "Synchronized lyrics are not available for this version yet.";
   }
   return null;

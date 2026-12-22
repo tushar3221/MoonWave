@@ -172,6 +172,12 @@ export function useAudioPlayer() {
   const selectBecalveExperience = useCallback((id: BecalvePlaybackId) => {
     selectedExperienceRef.current = id;
     setBecalveExperienceId(id);
+
+    // Start each recording with neutral studio processing.
+    setSonicMode("pure");
+    setEqBands(SONIC_PRESETS.pure.eq);
+    setSpatialOrbit(false);
+    setPlaybackRate(1);
   }, []);
 
   const eqBandsRef = useRef<EqBands>(eqBands);
