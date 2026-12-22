@@ -14,7 +14,7 @@ export interface BecaliveAudioExperience {
   status: AudioAssetStatus;
 }
 
-const BECALIVE_REFERENCE = "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-20261222-master/BECALIVE-lbS8pDml5Xpsh6fCFav9hCKjeiOH7p.wav";
+const BECALIVE_REFERENCE = "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-official-master/BECALIVE-WZ8HA4DuPbWVAM098HuZ3V6wcETjNy.wav";
 
 export const BECALIVE_AUDIO_EXPERIENCES: BecaliveAudioExperience[] = [
   {
@@ -90,7 +90,7 @@ export const BECALIVE_AUDIO_EXPERIENCES: BecaliveAudioExperience[] = [
     shortLabel: "Signature",
     tagline: "Experience BECALIVE in its original lossless studio quality.",
     focus: "Human Nature · Signature Journey",
-    assetPath: "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-20261222-master/BECALIVE-lbS8pDml5Xpsh6fCFav9hCKjeiOH7p.wav",
+    assetPath: "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-official-master/BECALIVE-WZ8HA4DuPbWVAM098HuZ3V6wcETjNy.wav",
     fallbackPath: BECALIVE_REFERENCE,
     status: "ready",
   },

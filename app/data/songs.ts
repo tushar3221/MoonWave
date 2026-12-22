@@ -8,7 +8,7 @@ export const songs: Song[] = [
     artist: "Moon",
     album: "BECALIVE",
     image: "/covers/becalive-official.png",
-    audio: "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-20261222-master/BECALIVE-lbS8pDml5Xpsh6fCFav9hCKjeiOH7p.wav",
+    audio: "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-official-master/BECALIVE-WZ8HA4DuPbWVAM098HuZ3V6wcETjNy.wav",
     duration: 366.316,
     durationLabel: "6:06",
     year: 2026,
