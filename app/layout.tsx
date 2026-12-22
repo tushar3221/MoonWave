@@ -1,3 +1,4 @@
+import AdminBoundary from "./components/admin/AdminBoundary";
 import CosmicShell from '../components/CosmicShell';
 import "./globals.css";
 import "./moonwave-responsive.css";
@@ -27,13 +28,11 @@ export const metadata: Metadata = {
 export default function RootLayout(
   props: Readonly<{ children: React.ReactNode }>
 ) {
-  // CosmicShell owns route rendering; Next.js route children are intentionally unused.
-  void props.children;
 
   return (
     <html lang="en">
       <body>
-        <AuthProvider>
+        <AdminBoundary admin={props.children} listener={<AuthProvider>
         <AudioProvider>
           <ThemeProvider>
             <NavigationProvider>
@@ -55,7 +54,7 @@ export default function RootLayout(
             </NavigationProvider>
           </ThemeProvider>
         </AudioProvider>
-        </AuthProvider>
+        </AuthProvider>} />
       </body>
     </html>
   );
