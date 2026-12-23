@@ -233,7 +233,7 @@ export const BECALIVE_EXPERIENCES: BecalveExperience[] = [
     number: 7,
     label: "BECALIVE Signature",
     shortLabel: "Signature",
-    tagline: "Experience BECALIVE in its original lossless studio quality.",
+    tagline: "Experience BECALIVE in its definitive studio master.",
     focus: "Human Nature · Signature Journey",
     accent: "#f4ce83",
     glow: "rgba(244, 206, 131, 0.55)",

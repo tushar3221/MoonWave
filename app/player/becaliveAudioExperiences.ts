@@ -14,7 +14,7 @@ export interface BecaliveAudioExperience {
   status: AudioAssetStatus;
 }
 
-const BECALIVE_REFERENCE = "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-official-master/BECALIVE-WZ8HA4DuPbWVAM098HuZ3V6wcETjNy.wav";
+const BECALIVE_REFERENCE = "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-locked-master/alive-zKX0yiizfheabPwyi5cOvGYU71sJUB.mp3";
 
 export const BECALIVE_AUDIO_EXPERIENCES: BecaliveAudioExperience[] = [
   {
@@ -88,9 +88,9 @@ export const BECALIVE_AUDIO_EXPERIENCES: BecaliveAudioExperience[] = [
     number: 7,
     label: "BECALIVE Signature",
     shortLabel: "Signature",
-    tagline: "Experience BECALIVE in its original lossless studio quality.",
+    tagline: "Experience BECALIVE in its definitive studio master.",
     focus: "Human Nature · Signature Journey",
-    assetPath: "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-official-master/BECALIVE-WZ8HA4DuPbWVAM098HuZ3V6wcETjNy.wav",
+    assetPath: "https://awytogj1pcbskjfx.public.blob.vercel-storage.com/becalive-locked-master/alive-zKX0yiizfheabPwyi5cOvGYU71sJUB.mp3",
     fallbackPath: BECALIVE_REFERENCE,
     status: "ready",
   },
@@ -126,14 +126,14 @@ export function getBecaliveAudioSource(id: BecalvePlaybackId): string {
 
 // Expected durations in seconds; the media element supplies the authoritative duration.
 export const BECALIVE_DURATIONS: Record<BecalvePlaybackId, number> = {
-  master: 366.315782,
+  master: 366.420,
   "spatial-8d": 366.401,
   instrumental: 366.393,
   vocal: 366.393,
   atmospheric: 366.393,
   remix: 423.393,
   live: 366.393,
-  "moonwave-signature": 366.315782,
+  "moonwave-signature": 366.420,
   original: 366.393,
 };
 
